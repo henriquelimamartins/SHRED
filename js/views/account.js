@@ -19,10 +19,10 @@ import { hasFirebase, currentUser } from "../firebase.js?v=5";
 import { state } from "../store.js?v=5";
 import { ui } from "../ui.js?v=2";
 import { listDeviceBackups, formatLocalTime, reasonLabel } from "../logic/backup.js?v=2";
-import { pageHeader, avatar, accountName, syncState, backToMore } from "./shell.js?v=25";
+import { pageHeader, avatar, accountName, syncState, backToMore } from "./shell.js?v=27";
 import { totalStreak, currentStreak, localISO } from "../logic/dates.js?v=7";
-import { renderRail, techniqueRail, improvRail, theoryRail } from "./rails.js?v=27";
-import { phaseSummary } from "./technique.js?v=28";
+import { renderRail, techniqueRail, improvRail, theoryRail } from "./rails.js?v=29";
+import { phaseSummary } from "./technique.js?v=30";
 import { PHASES } from "../data/bhgs.js?v=1";
 import { BHGS_PACK } from "../pack.js?v=1";
 
@@ -40,7 +40,7 @@ var ACCT_ICONS = {
   chevron: 'M9 6l6 6-6 6',
   close: 'M6 6l12 12M18 6L6 18',
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
-  google: 'M20 12.2c0-.6-.1-1.2-.2-1.7H12v3.3h4.5a3.9 3.9 0 0 1-1.7 2.5v2.1h2.7c1.6-1.5 2.5-3.6 2.5-6.2zM12 20c2.3 0 4.2-.8 5.5-2.1l-2.7-2.1c-.7.5-1.7.8-2.8.8a4.9 4.9 0 0 1-4.6-3.4H4.6v2.1A8 8 0 0 0 12 20z'
+  google: 'M18.4 7.2A8 8 0 1 0 20 12h-7.5'
 };
 function acctIcon(name, cls){
   return '<svg class="ico ' + (cls || 'acct-row-ic') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ACCT_ICONS[name] + '"></path></svg>';
@@ -102,7 +102,7 @@ function accountCard(){
   }
   if(!currentUser){
     return '<div class="account-card acct-card"><div class="account-id">'+avatar("lg")+'<div class="account-who">'+
-      '<div class="account-name">Not signed in</div><p class="account-note">Not signed in. Your progress is saved on this device only. Log in to keep it in your account.</p></div>'+
+      '<div class="account-name">Not signed in</div><p class="account-note">Your progress is saved on this device only. Log in to keep it in your account.</p></div>'+
       '<button type="button" class="acct-btn account-auth">Login</button></div></div>';
   }
   var s=syncState();
@@ -165,7 +165,7 @@ export function renderProfilePanel(){
     '<div class="profile-meta"><span class="profile-google">' + acctIcon('google', 'profile-meta-ic') + 'Signed in with Google</span>' +
     '<span class="profile-sync"><i class="sync-dot ' + s.tone + '"></i>' + s.text + '</span></div></div>' +
     '<div class="profile-stats">' +
-      stat('Practising since', since, days.length ? 'first logged day' : '') +
+      stat('Practising since', since) +
       stat('Days logged', String(totalStreak())) +
       stat('Current streak', daysText(currentStreak())) +
       stat('Longest streak', daysText(longestStreak(days))) +

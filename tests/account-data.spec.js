@@ -34,7 +34,7 @@ test('the page holds every button: Save, Load, Download, Restore, Reset (groups 
 test('signed out, the page says progress is saved on this device only', async ({ page }) => {
   await openApp(page);
   const account = await accountPanel(page);
-  await expect(account.locator('.account-card')).toContainText('Not signed in. Your progress is saved on this device only.');
+  await expect(account.locator('.account-card')).toContainText('Your progress is saved on this device only.');
 });
 
 test('signed in, the page names the account', async ({ page }) => {
