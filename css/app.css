@@ -324,7 +324,6 @@ ul.check li:last-child{border-bottom:none;}
 .itxt a:focus-visible { outline: 2px solid var(--red); }
 .itxt.done, .itxt.done a{color:var(--muted); text-decoration:line-through;}
 .itxt.done .tag{text-decoration:none; display:inline-block;}
-.emoji-inline{text-decoration:none;display:inline-block;}
 ul.check li.mrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);}
 ul.check li.mrow:last-child{border-bottom:none;}
 ul.check li.mrow.mrow-stack{flex-direction:column;align-items:stretch;gap:8px;}
@@ -414,7 +413,7 @@ ul.check li.lib-dayrow, ul.check li.lib-dayrow:last-child{display:flex;align-ite
 .s-day.weekend { background:var(--day-weekend); border-color:var(--day-weekend-line); }
 .s-day.past.weekend .s-date { color:var(--text-3); }
 .s-day.other-month { background:var(--day-other); border-color:var(--day-other-line); }
-.s-day.other-month .s-date { color:var(--day-other-num); }
+.s-day.other-month .s-date, .s-day.past.weekend.other-month:not(.hit) .s-date { color:var(--day-other-num); } /* 4.10p (AUDIT 42): another month's number wins over the weekend one */
 .s-day.hit { background:var(--day-hit); border-color:var(--day-hit-line); }
 .s-day.hit .s-date { color:var(--day-hit-num); }
 .s-day.hit .s-wkd { color:var(--green-tint); }
@@ -604,6 +603,8 @@ table.info td.day{font-weight:700;white-space:nowrap;color:var(--red-tint);}
 .tech-settings .tech-note{color:var(--muted);margin-bottom:10px;}
 .tech-settings-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px;}
 .tech-settings-row .tech-note{margin-bottom:0;}
+/* 4.10p (AUDIT 46): on the phone the button goes under the note, full width, 44 px tall. */
+@media (max-width: 767px){ .tech-settings-row{flex-direction:column;align-items:stretch;gap:12px;} #panel-technique .tbtn{min-height:44px;} }
 @media (min-width: 1100px){ .tech-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);} }
 @media (max-width: 767px){
   .tech-tabs{display:grid;}
@@ -904,6 +905,9 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
   .home-col-main .hb-continue { width:100%; }
   .home-col-main .hb-title-long { display:none; }
   .home-col-main .hb-title-short { display:inline; }
+  /* 4.10p (AUDIT 43): the four tile titles stay on one line in the narrow first column, as on the phone. */
+  .home-col-main .hb-tile { padding:14px 2px; }
+  .home-col-main .hb-title { font-size:var(--fs-sm); white-space:nowrap; }
 }
 @media (max-width: 767px){
   .home-brand-row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; }
@@ -1053,10 +1057,6 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 #panel-daily .chop{min-height:54px;padding:6px 0;border-bottom:0;border-top:1px solid var(--line);}
 #panel-daily .chop .nm{font-size:var(--fs-base);text-transform:none;letter-spacing:0;font-family:var(--font-body);font-weight:400;flex:1;min-width:0;}
 #panel-daily .chop .nm b{font-size:var(--fs-sm);font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);}
-#panel-daily .stepper{gap:6px;}
-#panel-daily .stepper button{width:40px;height:40px;border:1px solid var(--ctl-line);border-radius:var(--r-lg);background:transparent;color:var(--text-2);font-size:var(--fs-xl);}
-#panel-daily .stepper .lvl{min-width:54px;height:40px;display:flex;align-items:center;justify-content:center;border:1px solid var(--ctl-line);border-radius:var(--r-lg);background:var(--sunk-2);font-size:15px;font-weight:600;}
-#panel-daily .stepper .lvl.hit{border-color:var(--green-line);background:var(--green-bg);color:var(--green-tint);}
 
 /* "+ 5 min" micro-dose as a dashed box. */
 .daily-micro{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:6px;padding:0 14px;border:1px dashed var(--line-2);border-radius:var(--r-lg);font-size:var(--fs-md);color:var(--muted);}
@@ -1098,8 +1098,6 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
   #panel-daily ul.check li.mrow{min-height:56px;}
   #panel-daily .mbtn{min-height:44px;}
   #panel-daily .chop{min-height:58px;}
-  #panel-daily .stepper button, #panel-daily .stepper .lvl{height:44px;}
-  #panel-daily .stepper button{width:44px;}
 }
 
 /* Companion cards. */
@@ -1123,6 +1121,8 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 #panel-daily .daily-extra-tag{flex:none;padding:3px 9px;border:1px solid var(--purple-edge-2);border-radius:var(--r-pill);font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--purple-tint);}
 #panel-daily .dx-chev{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .15s;}
 #panel-daily .daily-extra[open] .dx-chev{transform:rotate(180deg);}
+/* 4.10p (AUDIT 58): on the phone the closed card's line runs under the title row at full width. */
+@media (max-width: 767px){ #panel-daily .dx-head{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;grid-template-areas:"ic title tag chev" "ic sub sub sub";column-gap:12px;row-gap:2px;align-items:center;} #panel-daily .dx-ic{grid-area:ic;} #panel-daily .dx-text{display:contents;} #panel-daily .daily-extra-title{grid-area:title;} #panel-daily .dx-sub{grid-area:sub;} #panel-daily .daily-extra-tag{grid-area:tag;} #panel-daily .dx-chev{grid-area:chev;} }
 #panel-daily .daily-extra-body{display:flex;flex-direction:column;gap:12px;padding:2px 16px 16px;}
 #panel-daily .dx-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;}
 #panel-daily .dx-tile{min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card2);}
@@ -1506,7 +1506,7 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 .profile-google, .profile-sync{display:inline-flex;align-items:center;gap:6px;}
 .profile-meta-ic{width:14px;height:14px;}
 .profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.profile-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 10px;border-radius:12px;background:var(--card2);}
+.profile-stat{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:12px 10px;border-radius:12px;background:var(--card2);}
 .profile-stat-label{font:600 11px var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
 .profile-stat-val{margin-top:4px;font-family:var(--font-head);font-size:22px;font-weight:600;color:var(--text);}
 .profile-stat-sub{font-size:var(--fs-sm);color:var(--muted);}
@@ -1520,6 +1520,17 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 @media (max-width: 767px){
   .profile-layer{align-items:flex-end;padding:0;}
   .profile-dialog{width:100%;max-height:92vh;border-radius:24px 24px 0 0;border-bottom:0;padding-bottom:calc(24px + env(safe-area-inset-bottom));}
+  /* 4.10p (AUDIT 49, owner): the whole panel, Logout included, fits an iPhone 11 Pro screen without scrolling. */
+  .profile-dialog{padding-top:14px;max-height:calc(100vh - env(safe-area-inset-top, 0px) - 16px);}
+  .profile-id{margin:-6px 0 12px;}
+  .profile-id .avatar-ring.ring-xl{width:96px;height:96px;}
+  .profile-id .avatar-xl{width:84px;height:84px;font-size:32px;}
+  .profile-name{margin-top:10px;}
+  .profile-meta{margin-top:8px;}
+  .profile-stat{padding:10px;}
+  .profile-subhead{margin-top:12px;}
+  .profile-rail{padding:6px 0;}
+  .profile-logout{margin-top:12px;}
   .profile-dialog.is-entering{animation:profile-up .25s ease;}
   @keyframes profile-up{from{transform:translateY(100%);}to{transform:none;}}
   /* the chevron alone on the phone; screen readers still hear "View profile" */

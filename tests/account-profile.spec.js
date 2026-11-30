@@ -84,7 +84,7 @@ test('the panel opens from the card: photo in the ring, name, email, Google, syn
   // Four boxes, centred, from streakDates.
   await expect(d.locator('.profile-stat-label')).toHaveText(['Practising since', 'Days logged', 'Current streak', 'Longest streak']);
   await expect(d.locator('.profile-stat-val')).toHaveText(['Sep 2026', '13', '4 days', '8 days']);
-  await expect(d.locator('.profile-stat').first().locator('.profile-stat-sub')).toHaveText('first logged day');
+  await expect(d.locator('.profile-stat-sub')).toHaveCount(0); // 4.10p (D170): "first logged day" left the Practising since box
   for (const s of await d.locator('.profile-stat').all()) await expect(s).toHaveCSS('text-align', 'center');
   // Rails: values, no percentage.
   await expect(d.locator('.profile-subhead')).toHaveText(/pillars/i);
