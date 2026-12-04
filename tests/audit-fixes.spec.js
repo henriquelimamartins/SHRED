@@ -38,7 +38,8 @@ test('the Account card sync line and the sidebar / MORE line always agree', asyn
   await context.setOffline(false);
 });
 
-test('DAILY "Open Phase test" opens the Phase test on the TECHNIQUE page and writes nothing', async ({ page, isMobile }) => {
+// Slice 4.10s (D174 point 7): it opens TECHNIQUE with step 04 · Prove open, at the top of the page (desktop and phone).
+test('DAILY "Open Phase test" opens the Phase test on the TECHNIQUE page and writes nothing', async ({ page }) => {
   const monitor = await openApp(page, { localState: progressState({ phaseIndex: 1 }) });
   await openView(page, 'daily');
   await page.locator('#panel-daily [data-action="setday"][data-day="Fri"]').click();
@@ -48,27 +49,29 @@ test('DAILY "Open Phase test" opens the Phase test on the TECHNIQUE page and wri
   await btn.click();
   await expect(page.locator('#panel-technique')).toHaveClass(/active/);
   await expect(page.locator('#panel-home')).not.toHaveClass(/active/);
-  const sec = page.locator('#panel-technique .tech-sec-test');
+  const sec = page.locator('#panel-technique .tech-step-prove');
   await expect(sec).toBeVisible();
-  if (isMobile) {
-    await expect(page.locator('#panel-technique .tech-tabs [aria-selected="true"]')).toHaveText('Phase test');
-  } else {
-    await expect(sec).toBeInViewport();
-  }
+  await expect(page.locator('#panel-technique .tech-step-btn[aria-selected="true"]')).toHaveAttribute('data-step', 'prove');
+  await expect(page.locator('#panel-technique .tech-steps')).toBeInViewport();
+  expect(await page.locator('#panel-technique').evaluate((el) => el.scrollTop)).toBe(0);
   await settle(page);
   expect(await localSaved(page)).toEqual(before);
   expect(monitor.pageErrors).toEqual([]);
   expect(unexpectedConsoleErrors(monitor)).toEqual([]);
 });
 
-test('the TECHNIQUE bar button still opens the page on its Checklist after a Phase test link (phone)', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'phone tabs');
+// Slice 4.10s (D174 points 2, 7): after the Phase test link, Prove stays open (as a step chosen by hand) and any other
+// step can be opened from the step bar.
+test('after a Phase test link, Prove stays open on TECHNIQUE and the other steps still open', async ({ page }) => {
   await openApp(page, { localState: progressState({ phaseIndex: 1 }) });
   await openView(page, 'daily');
   await page.locator('#panel-daily [data-action="setday"][data-day="Fri"]').click();
   await page.locator('#panel-daily [data-action="phasetest"]').click();
-  await page.locator('#panel-technique .tech-tabs [data-tab="checklist"]').click();
-  await expect(page.locator('#panel-technique .tech-tabs [aria-selected="true"]')).toHaveText('Checklist');
+  await openView(page, 'home');
+  await openView(page, 'technique');
+  await expect(page.locator('#panel-technique .tech-step-btn[aria-selected="true"]')).toHaveAttribute('data-step', 'prove');
+  await page.locator('#panel-technique [data-action="techstep"][data-step="learn"]').click();
+  await expect(page.locator('#panel-technique .tech-step-btn[aria-selected="true"]')).toHaveAttribute('data-step', 'learn');
 });
 
 test('Phase 0: the DAILY note points to the TECHNIQUE page, not HOME', async ({ page }) => {

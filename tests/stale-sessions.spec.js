@@ -113,7 +113,7 @@ test.describe('a stale session (another device saved after this one read the clo
 
     await bumpTest(page); // stale phone: 3 -> 4
     await expect(toast(page)).toHaveText(STALE_MSG);
-    await expect(altLevel(page)).toHaveText('1/5');
+    await expect(altLevel(page)).toHaveText('1 / 5');
     expect(await cloudWrites(page)).toEqual([]);
     expect((await cloudDoc(page)).testLevel.alt).toBe(1);
     expect((await cloudDoc(page)).syncRev).toBe(5);
@@ -141,7 +141,7 @@ test.describe('a stale session (another device saved after this one read the clo
     await (await accountPanel(page)).locator('[data-action="cloudsave"]').click();
     await expect(toast(page)).toHaveText(STALE_MSG);
     expect(await cloudWrites(page)).toEqual([]);
-    await expect(altLevel(page)).toHaveText('5/5');
+    await expect(altLevel(page)).toHaveText('5 / 5');
   });
 
   test('Reset Everything does not overwrite the newer copy', async ({ page }) => {
@@ -152,7 +152,7 @@ test.describe('a stale session (another device saved after this one read the clo
     await expect(toast(page)).toHaveText(STALE_MSG);
     expect(await cloudWrites(page)).toEqual([]);
     expect((await cloudDoc(page)).testLevel.alt).toBe(5);
-    await expect(altLevel(page)).toHaveText('5/5');
+    await expect(altLevel(page)).toHaveText('5 / 5');
     expect((await backups(page)).some((b) => b.reason === 'before-reset')).toBe(true);
   });
 
@@ -177,7 +177,7 @@ test.describe('write queue', () => {
     await page.waitForFunction(() => typeof window.__SHRED_TEST_RELEASE_TRANSACTION__ === 'function');
     await bumpTest(page); // 2
     await bumpTest(page); // 3
-    await expect(altLevel(page)).toHaveText('3/5');
+    await expect(altLevel(page)).toHaveText('3 / 5');
     let calls = await page.evaluate(() => window.__SHRED_TEST__.calls.filter((c) => c === 'runTransaction').length);
     expect(calls).toBe(1);
 
@@ -203,7 +203,7 @@ test.describe('coming back to the app', () => {
     await otherDeviceWrites(page, 5, 5);
     await becomeVisible(page);
     await expect(toast(page)).toHaveText(UPDATED_MSG);
-    await expect(altLevel(page)).toHaveText('5/5');
+    await expect(altLevel(page)).toHaveText('5 / 5');
     expect(await cloudWrites(page)).toEqual([]);
     const update = (await backups(page)).filter((b) => b.reason === 'before-cloud-update');
     expect(update).toHaveLength(1);
@@ -221,7 +221,7 @@ test.describe('coming back to the app', () => {
     await otherDeviceWrites(page, 0, 6);
     await networkBack(page);
     await expect(toast(page)).toHaveText(UPDATED_MSG);
-    await expect(altLevel(page)).toHaveText('0/5');
+    await expect(altLevel(page)).toHaveText('0 / 5');
   });
 
   test('when nothing changed in the cloud, coming back changes nothing and writes nothing', async ({ page }) => {
@@ -229,7 +229,7 @@ test.describe('coming back to the app', () => {
     await becomeVisible(page);
     await networkBack(page);
     await settle(page);
-    await expect(altLevel(page)).toHaveText('3/5');
+    await expect(altLevel(page)).toHaveText('3 / 5');
     expect(await cloudWrites(page)).toEqual([]);
     expect((await backups(page)).filter((b) => b.reason === 'before-cloud-update')).toHaveLength(0);
   });
@@ -283,7 +283,7 @@ test.describe('changes that could not reach the cloud (offline)', () => {
     await setFlag(page, 'failTransaction', false);
     await networkBack(page);
     await expect(toast(page)).toHaveText(STALE_MSG);
-    await expect(altLevel(page)).toHaveText('1/5');
+    await expect(altLevel(page)).toHaveText('1 / 5');
     expect(await cloudWrites(page)).toEqual([]);
     const stale = (await backups(page)).filter((b) => b.reason === 'before-stale-replace');
     expect(stale).toHaveLength(1);
@@ -295,7 +295,7 @@ test.describe('changes that could not reach the cloud (offline)', () => {
     await seedPending(page, { uid: TEST_USER.uid, baseRev: 4 });
     await openApp(page, { user: TEST_USER, localState: saved(4, 4), docs: { [USER_DOC]: saved(3, 4) } });
     await expect(toast(page)).toHaveText('Local progress saved to cloud!');
-    await expect(altLevel(page)).toHaveText('4/5');
+    await expect(altLevel(page)).toHaveText('4 / 5');
     const writes = await cloudWrites(page);
     expect(writes).toHaveLength(1);
     expect(writes[0].data.syncRev).toBe(5);
@@ -307,7 +307,7 @@ test.describe('changes that could not reach the cloud (offline)', () => {
     await seedPending(page, { uid: TEST_USER.uid, baseRev: 4 });
     await openApp(page, { user: TEST_USER, localState: saved(4, 4), docs: { [USER_DOC]: saved(1, 5) } });
     await expect(toast(page)).toHaveText(STALE_MSG);
-    await expect(altLevel(page)).toHaveText('1/5');
+    await expect(altLevel(page)).toHaveText('1 / 5');
     expect(await cloudWrites(page)).toEqual([]);
     // The local change is in the newest backup: here the start-up's daily snapshot already holds it,
     // so no second copy is made (D102: no backup when nothing would be lost).
@@ -320,7 +320,7 @@ test.describe('changes that could not reach the cloud (offline)', () => {
     await seedPending(page, { uid: 'another-uid', baseRev: 4 });
     await openApp(page, { user: TEST_USER, localState: saved(4, 4), docs: { [USER_DOC]: saved(3, 4) } });
     await expect(toast(page)).toHaveText('Progress synced from cloud!');
-    await expect(altLevel(page)).toHaveText('3/5'); // normal sign-in sync: the cloud wins
+    await expect(altLevel(page)).toHaveText('3 / 5'); // normal sign-in sync: the cloud wins
     expect(await cloudWrites(page)).toEqual([]);
     expect(await pending(page)).toBeNull();
   });
@@ -330,7 +330,7 @@ test.describe('data saved by a newer app version', () => {
   test('a newer cloud copy at sign-in: nothing is replaced or written, and the app says so', async ({ page }) => {
     await openApp(page, { user: TEST_USER, localState: saved(3), docs: { [USER_DOC]: saved(5, 9, { schemaVersion: 2 }) } });
     await expect(toast(page)).toHaveText(NEWER_MSG);
-    await expect(altLevel(page)).toHaveText('3/5');
+    await expect(altLevel(page)).toHaveText('3 / 5');
     const before = await localSaved(page);
 
     await bumpTest(page);
@@ -358,7 +358,7 @@ test.describe('data saved by a newer app version', () => {
     const newer = saved(3, 4, { schemaVersion: 2 });
     await openApp(page, { user: TEST_USER, localState: newer, docs: { [USER_DOC]: saved(1, 4) } });
     await expect(toast(page)).toHaveText(NEWER_MSG);
-    await expect(altLevel(page)).toHaveText('3/5');
+    await expect(altLevel(page)).toHaveText('3 / 5');
     await (await accountPanel(page)).locator('[data-action="reset"]').click();
     await (await accountPanel(page)).locator('[data-action="confirmreset"]').click();
     await expect(toast(page)).toHaveText(NEWER_MSG);

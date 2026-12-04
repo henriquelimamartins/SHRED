@@ -3,12 +3,13 @@
 //   Transition Test or Jump to phase; HOME has a Technique shortcut.
 // - The page shows the current phase with real counts, chop-builders and the test; every other phase opens
 //   from "All phases" with the content LIBRARY had; Essential Skills moved here.
-// - Phone: three tabs (Checklist, Chop-builders, Phase test); page header at most 120 px.
+// - Slice 4.10s (D174): the current phase as four steps (Learn, Drill, Play, Prove), one open at a time on desktop and
+//   phone (it replaced the phone's three tabs); phone page header at most 120 px.
 // - Phase settings (D115): jumping back saves an on-device backup first ("before-phase-jump"); no backup, no jump;
 //   nothing changes over data from a newer app version.
 // The behaviour and numbers themselves are covered by technique.spec.js (D20). Firebase is stubbed.
 const { test, expect } = require('@playwright/test');
-const { openApp, localSaved, settle, openView, accountPanel, cloudWrites, unexpectedConsoleErrors, techPart } = require('./support/app');
+const { openApp, localSaved, settle, openView, accountPanel, cloudWrites, unexpectedConsoleErrors, techPart, techStep } = require('./support/app');
 const { baseState, checksFor, levels } = require('./support/fixtures');
 
 const BACKUP_KEY = 'shredRoadmapBackups_v1';
@@ -53,11 +54,19 @@ test('TECHNIQUE opens with the current phase, its real counts and what is left',
   // Slice 4.10e (D152 points 2, 10): the progress card has no % and no "Left" line; the % stays on the rail.
   await expect(technique(page).locator('.pillar-card [data-rail="technique"]')).toHaveAttribute('data-pct', '54');
   await expect(technique(page).locator('.pillar-card-line')).toHaveText('13 of 24 done in this phase');
-  // Section counts.
-  const counts = await technique(page).locator('.tech-cols .tech-head').evaluateAll((hs) => hs.map((h) => h.textContent.replace(/\s+/g, ' ').trim()));
-  expect(counts).toEqual(['Concept Videos4 of 4', 'Exercises3 of 4', 'Solos2 of 5', 'Chop-Builders3 of 5 at target', 'Phase Transition Test1 of 6 at Level 2']);
-  await expect(technique(page).locator('.tech-sec-test')).toContainText('Reach Level 2 on all 6 to unlock Intermediate.');
-  await expect(technique(page).locator('.tech-sec-chops')).toContainText('Target for this phase: Level 3.');
+  // Slice 4.10s (D174): the step bar's counts (the same real counts, by step).
+  const counts = await technique(page).locator('.tech-step-btn').evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-label')));
+  expect(counts).toEqual([
+    '01 Learn, Concept videos, 4 of 4 done', '02 Drill, Exercises · chop-builders, 6 of 9 done',
+    '03 Play, Solos, 2 of 5 done', '04 Prove, Phase Transition Test, 1 of 6 done',
+  ]);
+  // Learn is complete, so Drill (the first step with something left) is open (D174 point 2).
+  await expect(technique(page).locator('.tech-step-btn[aria-selected="true"]')).toHaveAttribute('data-step', 'drill');
+  await expect(technique(page).locator('.tech-step-drill .tech-list-head')).toHaveText(['Exercises3 of 4', 'Chop-builders3 of 5']);
+  await expect(technique(page).locator('.tech-step-drill .lv-row b').first()).toHaveText('target: level 3');
+  await techStep(page, 'prove');
+  await expect(technique(page).locator('.tech-step-prove .tech-step-head')).toHaveText('04 · ProvePhase Transition Test1 of 6');
+  await expect(technique(page).locator('.tech-step-prove .lv-row b').first()).toHaveText('target: level 2');
   await page.screenshot({ path: testInfo.outputPath('technique.png'), fullPage: true });
   expect(monitor.pageErrors).toEqual([]);
   expect(unexpectedConsoleErrors(monitor)).toEqual([]);
@@ -69,10 +78,19 @@ test('Setup phase: prerequisites, warm-up, lifetime chop levels and the baseline
   await expect(technique(page).locator('.tech-sub')).toHaveText('Setup · 1 of 2');
   await expect(technique(page).locator('.pillar-card-title')).toHaveText('Phase 0 · Setup');
   await expect(technique(page).locator('.pillar-card-line')).toHaveText('1 of 2 done in this phase');
-  await expect(technique(page).locator('.tech-sec-checklist [data-key="p0.pre.0"]')).toHaveText('✓ Completed');
-  await expect(technique(page).locator('.tech-sec-checklist')).toContainText('Ultimate 5-Minute Warm-Up');
-  await expect(technique(page).locator('.tech-sec-chops')).toContainText('lifetime level');
-  await expect(technique(page).locator('.tech-sec-test')).toContainText('Track your baseline here');
+  // Slice 4.10s (D174 point 4): Learn = prerequisites + warm-up (the only step that counts); Drill = lifetime chop
+  // levels; Play dimmed; Prove = the baseline test. Learn has something left, so it is open.
+  await expect(technique(page).locator('.tech-step-btn[aria-selected="true"]')).toHaveAttribute('data-step', 'learn');
+  await expect(technique(page).locator('.tech-step-learn [data-key="p0.pre.0"]')).toHaveText('✓ Completed');
+  await expect(technique(page).locator('.tech-step-learn')).toContainText('Ultimate 5-Minute Warm-Up');
+  await expect(technique(page).locator('#tech-tab-play')).toBeDisabled();
+  await expect(technique(page).locator('#tech-tab-play')).toContainText('Not in this phase');
+  await expect(technique(page).locator('#tech-tab-drill .ts-count, #tech-tab-prove .ts-count')).toHaveText(['', '']);
+  await techStep(page, 'drill');
+  await expect(technique(page).locator('.tech-step-drill .lv-row b')).toHaveText(Array(5).fill('lifetime level'));
+  await techStep(page, 'prove');
+  await expect(technique(page).locator('.tech-step-prove .tech-step-head')).toHaveText('04 · ProveBaseline test');
+  await expect(technique(page).locator('.tech-step-prove .lv-row b').first()).toHaveText('baseline');
 });
 
 test('All phases: the current one is not repeated; another opens with its content and can be marked', async ({ page }) => {
@@ -94,6 +112,10 @@ test('All phases: the current one is not repeated; another opens with its conten
   await technique(page).locator('[data-acc="tp2"]').click();
   const p2 = technique(page).locator('.acc:has(> [data-acc="tp2"]) > .accbody');
   await expect(p2.locator('[data-action="togm"]')).toHaveCount(13);
+  // Slice 4.10s (D174 point 5, option 1): the open phase shows its four steps one under the other, in step order.
+  await expect(p2.locator('.tech-step-h')).toHaveText(['01 · Learn', '02 · Drill', '03 · Play', '04 · Prove']);
+  await expect(p2.locator('.tech-phase-step-drill .lv-row b').first()).toHaveText('target: level 6');
+  await expect(p2.locator('.tech-phase-step-prove .lv-row b').first()).toHaveText('target: level 3');
   await p2.locator('[data-key="p2.s.0"]').click();
   await expect(p2.locator('[data-key="p2.s.0"]')).toHaveText('✓ Mastered');
   const saved = await localSaved(page);
@@ -137,24 +159,27 @@ test('LIBRARY no longer holds the phases or Essential Skills', async ({ page }) 
 test.describe('phone', () => {
   test.skip(({ isMobile }) => !isMobile, 'phone layout');
 
-  test('three tabs show one part of the current phase at a time; the header is at most 120 px', async ({ page }) => {
+  test('four steps, one open at a time; the header is at most 120 px (D174)', async ({ page }) => {
     await openApp(page, { localState: beginner() });
     await openView(page, 'technique');
-    const tabs = technique(page).locator('[data-action="techtab"]');
-    expect(await tabs.allTextContents()).toEqual(['Checklist', 'Chop-builders', 'Phase test']);
-    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
-    await expect(technique(page).locator('.tech-sec-checklist')).toBeVisible();
-    await expect(technique(page).locator('.tech-sec-chops')).toBeHidden();
-    await expect(technique(page).locator('.tech-sec-test')).toBeHidden();
-
-    await technique(page).locator('[data-tab="chops"]').click();
-    await expect(technique(page).locator('.tech-sec-chops')).toBeVisible();
-    await expect(technique(page).locator('.tech-sec-checklist')).toBeHidden();
-    await technique(page).locator('[data-tab="test"]').click();
-    await expect(technique(page).locator('.tech-sec-test')).toBeVisible();
-    await expect(technique(page).locator('.tech-sec-chops')).toBeHidden();
-    // The tab is page state only: nothing saved.
-    expect((await localSaved(page)).techTab).toBeUndefined();
+    const steps = technique(page).locator('.tech-step-btn');
+    // Phone: number + short count on the first line, the name under it (Q1 option 1).
+    expect((await steps.locator('.ts-num').allTextContents())).toEqual(['01', '02', '03', '04']);
+    expect((await steps.locator('.ts-short').allTextContents())).toEqual(['4/4', '6/9', '2/5', '1/6']);
+    await expect(steps.locator('.ts-what').first()).toBeHidden();
+    await expect(technique(page).locator('.tech-step-drill')).toBeVisible();
+    await expect(technique(page).locator('.tech-step:visible')).toHaveCount(1);
+    await techStep(page, 'play');
+    await expect(technique(page).locator('.tech-step-play')).toBeVisible();
+    await expect(technique(page).locator('.tech-step-drill')).toBeHidden();
+    // The step is page state only: nothing saved.
+    const saved = await localSaved(page);
+    expect(saved.techStep).toBeUndefined();
+    expect(saved.techTab).toBeUndefined();
+    // Phone Prove: "Final test · target: level 2" in the line under the name.
+    await techStep(page, 'prove');
+    await expect(technique(page).locator('.lv-final-phone')).toBeVisible();
+    await expect(technique(page).locator('.lv-final-desk')).toBeHidden();
 
     const h = await technique(page).locator('.tech-header').evaluate((el) => el.getBoundingClientRect().height);
     expect(h).toBeLessThanOrEqual(120);
@@ -170,11 +195,22 @@ test.describe('phone', () => {
 test.describe('desktop', () => {
   test.skip(({ isMobile }) => isMobile, 'desktop layout');
 
-  test('no tabs; checklist, chop-builders and the test are all shown', async ({ page }) => {
+  test('four steps, one open at a time (D174); the three tiles at the bottom', async ({ page }) => {
     await openApp(page, { localState: beginner() });
     await openView(page, 'technique');
-    await expect(technique(page).locator('.tech-tabs')).toBeHidden();
-    for (const s of ['.tech-sec-checklist', '.tech-sec-chops', '.tech-sec-test']) await expect(technique(page).locator(s)).toBeVisible();
+    const steps = technique(page).locator('.tech-step-btn');
+    await expect(steps.locator('.ts-what')).toHaveText(['Concept videos', 'Exercises · chop-builders', 'Solos', 'Phase Transition Test']);
+    await expect(steps.locator('.ts-long')).toHaveText(['4 of 4', '6 of 9', '2 of 5', '1 of 6']);
+    await expect(technique(page).locator('.tech-step:visible')).toHaveCount(1);
+    await techStep(page, 'learn');
+    await expect(technique(page).locator('.tech-step-learn .tech-step-head')).toHaveText('01 · LearnConcept videos4 of 4');
+    await techStep(page, 'prove');
+    await expect(technique(page).locator('.lv-final-desk')).toBeVisible();
+    await expect(technique(page).locator('.lv-final-phone')).toBeHidden();
+    const tiles = technique(page).locator('.tech-links .tech-link');
+    await expect(tiles).toHaveCount(3);
+    const tops = await tiles.evaluateAll((ts) => ts.map((t) => Math.round(t.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1); // one row
   });
 });
 
@@ -194,9 +230,8 @@ test.describe('Phase settings (D115)', () => {
     await openApp(page, { localState: advanced() });
     // A change first, so the state differs from the start-up daily snapshot (otherwise it is already safe, D102).
     await openView(page, 'technique');
-    const chopTab = technique(page).locator('[data-action="techtab"][data-tab="chops"]');
-    if (await chopTab.isVisible()) await chopTab.click();
-    await technique(page).locator('.tech-sec-chops [data-action="chop"][data-t="alt"][data-d="1"]').click();
+    await techStep(page, 'drill');
+    await technique(page).locator('.tech-step-drill [data-action="chop"][data-t="alt"][data-d="1"]').click();
     await settle(page);
     await chooseBackTo(page, 1);
     await expect(technique(page)).toContainText('A backup is saved on this device first.');

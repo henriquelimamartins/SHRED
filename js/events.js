@@ -10,7 +10,7 @@
 // Slice 3.8 (D110): Download backup / Restore backup (Home, card "Cloud Sync"). A restore replaces the
 // state like Reset: newer-version stop, cloud read first when signed in, backup first, then a checked write.
 // Slice 4.2a (D119): the sidebar Search and Login/Logout behave like the top-bar ones; the phone More sheet opens and closes.
-// Slice 4.3 (D122): TECHNIQUE page phone tabs ("techtab") and the Phase settings panel ("phasesettings").
+// Slice 4.3 (D122): TECHNIQUE page phone tabs ("techtab", replaced by the step bar "techstep" in 4.10s, D174) and the Phase settings panel ("phasesettings").
 // Slice 4.5b (D126): Login / Logout on the Account & data page (`.account-auth`, same code as the top-bar button);
 // sidebar sub-items ("subnav") opened their page at that part (removed in slice 4.10d, D152 point 4); an account
 // photo that fails to load is replaced by the initial; the account row's sync state is re-read every few seconds and on online/offline.
@@ -21,12 +21,12 @@
 import { defaultState, defaultDojoState, saveState, state, replaceState, backupBeforeReplace, migrate, newerSchema, NEWER_SCHEMA_MSG } from "./store.js?v=5";
 import { hasFirebase, auth, db, googleProvider, currentUser, cloudReady, cloudReadFailed, CLOUD_READ_FAILED_MSG, requestCloudWrite, loadFromCloud, signInWithPopup, signOut } from "./firebase.js?v=5";
 import { ui, showToast } from "./ui.js?v=2";
-import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJumpBack, cancelPhaseJumpBack } from "./logic/technique.js?v=47";
-import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=47";
-import { changeCalMonth, calCanGo } from "./views/calendar.js?v=47";
-import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=38";
-import { updateNav, render, updateAccountRow } from "./render.js?v=48";
-import { initDailySwipe } from "./views/daily-swipe.js?v=25";
+import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJumpBack, cancelPhaseJumpBack } from "./logic/technique.js?v=48";
+import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=48";
+import { changeCalMonth, calCanGo } from "./views/calendar.js?v=48";
+import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=39";
+import { updateNav, render, updateAccountRow } from "./render.js?v=49";
+import { initDailySwipe } from "./views/daily-swipe.js?v=26";
 import { buildBackupFile, backupFileName, listDeviceBackups, parseBackupFile, isNewerCopy, restoredState, formatLocalTime, reasonLabel, MAX_BACKUP_FILE_BYTES, INVALID_BACKUP_MSG, NEWER_BACKUP_MSG } from "./logic/backup.js?v=2";
 
 // Slice 4.8e (D149): Restore and Reset open in place on the same page, so opening one closes the other.
@@ -302,18 +302,19 @@ document.addEventListener("click",function(e){
   if(a==="go"){ openPage(t.dataset.view); return; }
   if(a==="profile"){ openProfile(); return; }
   if(a==="closeprofile"){ closeProfile(); return; }
-  // Slice 4.10a: DAILY's "Retake Phase Test" opens the TECHNIQUE page at its Phase test (the Phase test tab on the
-  // phone; on desktop the page scrolls to it). Page state only, nothing written.
+  // Slice 4.10a: DAILY's "Open Phase test" opens the TECHNIQUE page at its Phase test.
+  // Slice 4.10s (D174 point 7): with step 04 · Prove open, at the top of the page, desktop and phone; it counts as
+  // choosing Prove (kept while the app is open, as any step chosen). Page state only, nothing written.
   if(a==="phasetest"){
-    ui.techTab="test";
+    ui.techStep={ phase: state.phaseIndex, id: "prove" };
     openPage("technique");
-    var testEl=document.querySelector('#panel-technique .tech-sec-test');
-    if(testEl && window.innerWidth>=768) testEl.scrollIntoView({block:'start', behavior:'instant'});
+    var tpanel=document.getElementById('panel-technique'); if(tpanel) tpanel.scrollTo({top:0});
     return;
   }
   
   if(a==="toggleacc"){ui.lib[t.dataset.acc]=!ui.lib[t.dataset.acc]; render(); if(ui.view==="library") focusLibrary(t.dataset.acc, ui.lib[t.dataset.acc]);}
-  else if(a==="techtab"){ ui.techTab=t.dataset.tab; render(); }
+  // Slice 4.10s (D174): the step bar of TECHNIQUE; page state only (ui.techStep), never saved. The focus stays on the step.
+  else if(a==="techstep"){ ui.techStep={ phase: state.phaseIndex, id: t.dataset.step }; render(); var sb=document.getElementById('tech-tab-'+t.dataset.step); if(sb) sb.focus({preventScroll:true}); }
   else if(a==="phasesettings"){ ui.phaseSettingsOpen=!ui.phaseSettingsOpen; render(); }
   // Slice 4.5d (D130): phone sub-pages of TECHNIQUE (All phases, Essential Skills, Phase settings); page state only.
   else if(a==="techsub"){

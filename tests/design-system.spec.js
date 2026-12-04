@@ -127,8 +127,11 @@ test('no visible scrollbars, and pages still scroll (D17)', async ({ page }) => 
     });
     expect(visible, view).toEqual([]);
   }
-  // Slice 4.5c: HOME on a desktop screen can now fit without scrolling, so the check uses TECHNIQUE (always long).
+  // Slice 4.5c: HOME on a desktop screen can now fit without scrolling, so the check uses TECHNIQUE.
+  // Slice 4.10s (D174): with one step open TECHNIQUE can fit too, so All phases is opened with Phase 2 expanded.
   await goTo(page, 'technique');
+  await techPart(page, 'phases');
+  await page.locator('#panel-technique [data-acc="tp2"]').click();
   const scrolled = await page.locator('#panel-technique').evaluate((el) => { el.scrollTop = 400; return el.scrollTop; });
   expect(scrolled).toBeGreaterThan(0);
 });
