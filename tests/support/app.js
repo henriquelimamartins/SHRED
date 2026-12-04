@@ -145,15 +145,26 @@ async function accountPanel(page) {
   return panel;
 }
 
-/** The current-phase Phase Transition Test stepper on the TECHNIQUE page (slice 4.3; it was on HOME before). */
+/** The current-phase Phase Transition Test stepper on the TECHNIQUE page (slice 4.3; it was on HOME before).
+ *  Slice 4.10s (D174): inside step 04 · Prove of the step bar. */
 function testStepper(page, key = 'alt', d = 1) {
-  return page.locator(`#panel-technique .tech-sec-test [data-action="test"][data-t="${key}"][data-d="${d}"]`);
+  return page.locator(`#panel-technique .tech-step-prove [data-action="test"][data-t="${key}"][data-d="${d}"]`);
+}
+
+/** Slice 4.10s (D174): opens one step of the current phase ("learn", "drill", "play", "prove") on the TECHNIQUE page
+ *  (the main page, not a sub-page). Page state only, nothing written. */
+async function techStep(page, step) {
+  const back = page.locator('#panel-technique .tech-back:visible');
+  if (await back.count()) { await back.first().click(); await settle(page); }
+  const btn = page.locator(`#panel-technique [data-action="techstep"][data-step="${step}"]`);
+  if ((await btn.getAttribute('aria-selected')) !== 'true') { await btn.click(); await settle(page); }
+  await expect(page.locator(`#panel-technique .tech-step-${step}`)).toBeVisible();
 }
 
 /**
  * One Phase Transition Test step (a simple Technique change used by many persistence tests).
- * Slice 4.3 (D122): the test moved from HOME to TECHNIQUE; this opens TECHNIQUE (Phase test tab on the
- * phone), clicks the stepper and goes back to the page that was open, so the tests keep their flow.
+ * Slice 4.3 (D122): the test moved from HOME to TECHNIQUE; this opens TECHNIQUE at step 04 · Prove (slice 4.10s,
+ * D174; the Phase test tab before), clicks the stepper and goes back to the page that was open, so the tests keep their flow.
  */
 async function bumpTest(page, key = 'alt', d = 1) {
   const back = await page.evaluate(() => {
@@ -161,8 +172,7 @@ async function bumpTest(page, key = 'alt', d = 1) {
     return p ? p.id.replace('panel-', '') : 'home';
   });
   if (back !== 'technique') await openView(page, 'technique');
-  const tab = page.locator('#panel-technique [data-action="techtab"][data-tab="test"]');
-  if (await tab.isVisible()) { await tab.click(); await settle(page); }
+  await techStep(page, 'prove');
   await testStepper(page, key, d).click();
   await settle(page);
   if (back !== 'technique') await openView(page, back);
@@ -170,10 +180,9 @@ async function bumpTest(page, key = 'alt', d = 1) {
 
 /**
  * Slice 4.5d (D130): on the phone, All phases, Essential Skills and Phase settings of TECHNIQUE are sub-pages opened
- * from link rows ("phases", "essentials", "settings"). On the desktop every part is on the page, so this does nothing.
+ * from link rows ("phases", "essentials", "settings"). Slice 4.10s (D174 point 6): on desktop too, from three tiles.
  */
 async function techPart(page, part) {
-  if ((page.viewportSize() || {}).width >= 768) return;
   const back = page.locator('#panel-technique .tech-back:visible');
   if (await back.count()) { await back.first().click(); await settle(page); } // from another sub-page
   const row = page.locator(`#panel-technique .tech-links [data-sub="${part}"]`);
@@ -193,4 +202,4 @@ async function openAllLibrarySections(page) {
   return accs;
 }
 
-module.exports = { openApp, openAllLibrarySections, unexpectedConsoleErrors, cloudWrites, localSaved, settle, openView, accountPanel, testStepper, bumpTest, techPart, STORAGE_KEY, DEFAULT_NOW };
+module.exports = { openApp, openAllLibrarySections, unexpectedConsoleErrors, cloudWrites, localSaved, settle, openView, accountPanel, testStepper, bumpTest, techPart, techStep, STORAGE_KEY, DEFAULT_NOW };

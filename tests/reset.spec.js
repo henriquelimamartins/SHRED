@@ -123,7 +123,7 @@ test.describe('what is erased and what is kept (signed out)', () => {
     await expect(toast(page)).toHaveText(RESET_DONE);
     await page.reload();
     await expect(page.locator('#splash')).toHaveCount(0);
-    await expect(altLevel(page)).toHaveText('0/5');
+    await expect(altLevel(page)).toHaveText('0 / 5');
     const saved = await localSaved(page);
     expect(saved.schemaVersion).toBe(1);
     expect(saved.streakDates).toEqual(fullState().streakDates);

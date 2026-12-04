@@ -55,7 +55,7 @@ test.describe('sign-in sync', () => {
     const monitor = await openApp(page, { user: TEST_USER, docs: { [USER_DOC]: cloud }, localState: local });
     await settle(page);
 
-    await expect(altLevel(page)).toHaveText('5/5'); // the cloud still wins (D80)
+    await expect(altLevel(page)).toHaveText('5 / 5'); // the cloud still wins (D80)
     const list = await backups(page);
     expect(list.map((b) => b.reason)).toEqual(['daily', 'before-cloud-sync']);
     const sync = byReason(list, 'before-cloud-sync');
@@ -71,7 +71,7 @@ test.describe('sign-in sync', () => {
     const cloud = progressState({ schemaVersion: 1, testLevel: { ...progressState().testLevel, alt: 5 } });
     await openApp(page, { user: TEST_USER, docs: { [USER_DOC]: cloud }, localState: local });
     await settle(page);
-    await expect(altLevel(page)).toHaveText('5/5');
+    await expect(altLevel(page)).toHaveText('5 / 5');
     const list = await backups(page);
     expect(list.map((b) => b.reason)).toEqual(['daily']);
     expect(list[0].state.testLevel.alt).toBe(3); // local progress is safe
@@ -104,7 +104,7 @@ test.describe('sign-in sync', () => {
     const cloud = progressState({ schemaVersion: 1, testLevel: { ...progressState().testLevel, alt: 5 } });
     const monitor = await openApp(page, { user: TEST_USER, docs: { [USER_DOC]: cloud }, localState: progressState({ schemaVersion: 1 }) });
     await settle(page);
-    await expect(altLevel(page)).toHaveText('5/5');
+    await expect(altLevel(page)).toHaveText('5 / 5');
     expect((await localSaved(page)).testLevel.alt).toBe(5);
     expect(monitor.pageErrors).toEqual([]);
   });
@@ -119,7 +119,7 @@ test.describe('manual "Load from cloud"', () => {
 
     await (await accountPanel(page)).locator('[data-action="cloudload"]').click();
     await expect(page.locator('#toast')).toHaveText('Progress loaded from cloud!');
-    await expect(altLevel(page)).toHaveText('1/5');
+    await expect(altLevel(page)).toHaveText('1 / 5');
     const load = byReason(await backups(page), 'before-cloud-load');
     expect(load).toHaveLength(1);
     expect(load[0].state.testLevel.alt).toBe(4);
@@ -140,7 +140,7 @@ test.describe('Reset Everything', () => {
     await bumpTest(page); // differs from the daily snapshot taken at start-up
     await resetEverything(page);
     await expect(page.locator('#toast')).toHaveText(RESET_DONE);
-    await expect(altLevel(page)).toHaveText('0/5');
+    await expect(altLevel(page)).toHaveText('0 / 5');
 
     const reset = byReason(await backups(page), 'before-reset');
     expect(reset).toHaveLength(1);
@@ -166,7 +166,7 @@ test.describe('Reset Everything', () => {
 
     await resetEverything(page);
     await expect(page.locator('#toast')).toHaveText('Could not back up your progress. Nothing was reset.');
-    await expect(altLevel(page)).toHaveText('3/5');
+    await expect(altLevel(page)).toHaveText('3 / 5');
     await expect((await accountPanel(page)).locator('[data-action="confirmreset"]')).toHaveCount(0);
     const saved = await localSaved(page);
     expect(saved.testLevel.alt).toBe(3);

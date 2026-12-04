@@ -15,15 +15,15 @@ const altLevel = (page) => altPlus(page).locator('xpath=preceding-sibling::div[c
 test.describe('local saving (signed out)', () => {
   test('a change is saved in localStorage and survives a reload', async ({ page }) => {
     const monitor = await openApp(page);
-    await expect(altLevel(page)).toHaveText('0/5');
+    await expect(altLevel(page)).toHaveText('0 / 5');
 
     await bumpTest(page);
-    await expect(altLevel(page)).toHaveText('1/5');
+    await expect(altLevel(page)).toHaveText('1 / 5');
     expect((await localSaved(page)).testLevel.alt).toBe(1);
 
     await page.reload();
     await expect(page.locator('#splash')).toHaveCount(0);
-    await expect(altLevel(page)).toHaveText('1/5');
+    await expect(altLevel(page)).toHaveText('1 / 5');
 
     expect(await cloudWrites(page), 'no cloud writes while signed out').toEqual([]);
     expect(monitor.pageErrors).toEqual([]);
@@ -32,7 +32,7 @@ test.describe('local saving (signed out)', () => {
 
   test('saved progress is loaded on start', async ({ page }) => {
     await openApp(page, { localState: progressState() });
-    await expect(altLevel(page)).toHaveText('3/5');
+    await expect(altLevel(page)).toHaveText('3 / 5');
     const saved = await localSaved(page);
     expect(saved.streakDates).toEqual(['2026-11-07', '2026-11-08', '2026-11-09']);
     expect(saved.setupGuitar).toBe('epi');
@@ -43,7 +43,7 @@ test.describe('local saving (signed out)', () => {
     await openApp(page, { localState: local });
 
     await bumpTest(page);
-    await expect(altLevel(page)).toHaveText('3/5');
+    await expect(altLevel(page)).toHaveText('3 / 5');
 
     const saved = await localSaved(page);
     expect(saved.futureField).toEqual({ keep: 'me' });
@@ -58,7 +58,7 @@ test.describe('cloud sync on sign-in', () => {
 
     await openApp(page, { user: TEST_USER, localState: local, docs: { [USER_DOC]: cloud } });
 
-    await expect(altLevel(page)).toHaveText('1/5');
+    await expect(altLevel(page)).toHaveText('1 / 5');
     const saved = await localSaved(page);
     expect(saved.testLevel.alt).toBe(1);
     expect(saved.streakDates).toEqual(['2026-11-01']);
@@ -105,10 +105,10 @@ test.describe('cloud sync on sign-in', () => {
 test.describe('signed in', () => {
   test('every change writes the full state to users/{uid} and nowhere else', async ({ page }) => {
     await openApp(page, { user: TEST_USER, docs: { [USER_DOC]: progressState() } });
-    await expect(altLevel(page)).toHaveText('3/5');
+    await expect(altLevel(page)).toHaveText('3 / 5');
 
     await bumpTest(page);
-    await expect(altLevel(page)).toHaveText('4/5');
+    await expect(altLevel(page)).toHaveText('4 / 5');
     await settle(page);
 
     const writes = await cloudWrites(page);
@@ -147,7 +147,7 @@ test.describe('signed in', () => {
     }, USER_DOC);
     await (await accountPanel(page)).locator('[data-action="cloudload"]').click();
     await expect(page.locator('#toast')).toHaveText('Progress loaded from cloud!');
-    await expect(altLevel(page)).toHaveText('5/5');
+    await expect(altLevel(page)).toHaveText('5 / 5');
     expect((await localSaved(page)).testLevel.alt).toBe(5);
   });
 });
@@ -158,7 +158,7 @@ test.describe('Reset Everything', () => {
     await (await accountPanel(page)).locator('[data-action="reset"]').click();
     await (await accountPanel(page)).locator('[data-action="cancelreset"]').click();
 
-    await expect(altLevel(page)).toHaveText('3/5');
+    await expect(altLevel(page)).toHaveText('3 / 5');
     const saved = await localSaved(page);
     expect(saved.testLevel.alt).toBe(3);
     expect(saved.streakDates).toHaveLength(3);
@@ -171,7 +171,7 @@ test.describe('Reset Everything', () => {
     await (await accountPanel(page)).locator('[data-action="confirmreset"]').click();
     await expect(page.locator('#toast')).toHaveText('Progress has been reset. Streak, calendar and SETUP were kept.');
 
-    await expect(altLevel(page)).toHaveText('0/5');
+    await expect(altLevel(page)).toHaveText('0 / 5');
     const saved = await localSaved(page);
     expect(saved.testLevel.alt).toBe(0);
     expect(saved.chop.alt).toBe(0);

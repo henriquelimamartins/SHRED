@@ -2,6 +2,7 @@
 // Desktop: the rail inside the progress card (status = phase name), no count beside the title, every part on the page.
 // Phone: the pillar header of slice 4.6b (D131: small line, "Beginner · n of N", rail; not sticky), no progress card,
 // link rows to three sub-pages (All phases, Essential Skills, Phase settings) with "‹ Technique" to come back.
+// Slice 4.10s (D174 point 6): on desktop the same three sub-pages open from three tiles at the bottom of the page.
 // Firebase is stubbed; nothing leaves the machine.
 const { test, expect } = require('@playwright/test');
 const { openApp, openView, localSaved, cloudWrites, unexpectedConsoleErrors, STORAGE_KEY } = require('./support/app');
@@ -40,12 +41,17 @@ test.describe('desktop', () => {
     expect(unexpectedConsoleErrors(monitor)).toEqual([]);
   });
 
-  test('every part is on the page; no link rows or back links', async ({ page }) => {
+  test('three tiles open All phases, Essential Skills and Phase settings as sub-pages with "‹ Technique" (D174)', async ({ page }) => {
     await openApp(page, { localState: beginner() });
     await openView(page, 'technique');
-    for (const id of ['phases', 'essentials', 'settings']) await expect(part(page, id)).toBeVisible();
-    await expect(tech(page).locator('.tech-links')).toBeHidden();
+    for (const id of ['phases', 'essentials', 'settings']) await expect(part(page, id)).toBeHidden();
+    await expect(tech(page).locator('.tech-links .tech-link')).toHaveCount(3);
+    await expect(tech(page).locator('.tech-link-dashed')).toHaveCSS('border-top-style', 'dashed');
     await expect(tech(page).locator('.tech-back:visible')).toHaveCount(0);
+    await tech(page).locator('.tech-links [data-sub="settings"]').click();
+    await expect(part(page, 'settings')).toBeVisible();
+    await expect(tech(page).locator('.tech-steps')).toBeHidden();
+    await expect(part(page, 'settings').locator('.tech-back')).toHaveText('Technique');
     await expect(part(page, 'settings').locator('.tech-settings')).toHaveCSS('border-top-style', 'dashed');
     await expect(part(page, 'settings').locator('[data-action="phasesettings"]')).toHaveText('Change phase'); // slice 4.10i (D163 point 5)
   });
@@ -53,11 +59,13 @@ test.describe('desktop', () => {
   test('All phases: every row ends with ›; the current row is a button back to the current phase', async ({ page }) => {
     await openApp(page, { localState: beginner() });
     await openView(page, 'technique');
+    await tech(page).locator('.tech-links [data-sub="phases"]').click();
     await expect(tech(page).locator('.tech-phases .tech-phase .chev')).toHaveCount(5);
     const cur = tech(page).locator('.tech-phases button.tech-phase.cur');
     await expect(cur).toHaveText(/Phase 1\s*Beginner · Levels 1 - 2\s*Current · 54%/);
     await cur.click();
     await expect(tech(page).locator('.pillar-card')).toBeVisible();
+    await expect(part(page, 'phases')).toBeHidden();
   });
 });
 
@@ -106,18 +114,18 @@ test.describe('phone', () => {
     for (const id of ['phases', 'essentials', 'settings']) await expect(part(page, id)).toBeHidden();
   });
 
-  test('All phases opens as a sub-page; "‹ Technique" comes back to the tabs', async ({ page }) => {
+  test('All phases opens as a sub-page; "‹ Technique" comes back to the steps', async ({ page }) => {
     await openApp(page, { localState: beginner() });
     await openView(page, 'technique');
     await tech(page).locator('.tech-links [data-sub="phases"]').click();
     await expect(part(page, 'phases')).toBeVisible();
-    await expect(tech(page).locator('.tech-tabs')).toBeHidden();
+    await expect(tech(page).locator('.tech-steps')).toBeHidden();
     await expect(tech(page).locator('.tech-links')).toBeHidden();
     await expect(tech(page).locator('.tech-header')).toBeVisible(); // the header stays
     await expect(part(page, 'phases').locator('.tech-phase')).toHaveCount(5);
     await part(page, 'phases').locator('.tech-back').click();
     await expect(part(page, 'phases')).toBeHidden();
-    await expect(tech(page).locator('.tech-tabs')).toBeVisible();
+    await expect(tech(page).locator('.tech-steps')).toBeVisible();
   });
 
   test('the current phase row in All phases leads back to the current phase', async ({ page }) => {
@@ -125,7 +133,7 @@ test.describe('phone', () => {
     await openView(page, 'technique');
     await tech(page).locator('.tech-links [data-sub="phases"]').click();
     await part(page, 'phases').locator('button.tech-phase.cur').click();
-    await expect(tech(page).locator('.tech-tabs')).toBeVisible();
+    await expect(tech(page).locator('.tech-steps')).toBeVisible();
   });
 
   test('Essential Skills opens as a sub-page', async ({ page }) => {
@@ -156,7 +164,7 @@ test.describe('phone', () => {
     await tech(page).locator('.tech-links [data-sub="phases"]').click();
     await page.locator('#botnav [data-view="home"]').click();
     await page.locator('#botnav [data-view="technique"]').click();
-    await expect(tech(page).locator('.tech-tabs')).toBeVisible();
+    await expect(tech(page).locator('.tech-steps')).toBeVisible();
     await expect(part(page, 'phases')).toBeHidden();
   });
 

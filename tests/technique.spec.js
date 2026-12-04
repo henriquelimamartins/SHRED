@@ -4,7 +4,7 @@
 // LIBRARY and HOME to the TECHNIQUE page; only where the tests click changed, every expected value is the same.
 // Jumping back now saves a backup first (checked in technique-page.spec.js).
 const { test, expect } = require('@playwright/test');
-const { openApp, localSaved, unexpectedConsoleErrors, openView, settle, techPart } = require('./support/app');
+const { openApp, localSaved, unexpectedConsoleErrors, openView, settle, techPart, techStep } = require('./support/app');
 const {
   baseState, TECHNIQUE_PHASES, CHOP_KEYS, TEST_KEYS, phaseKeys, checksFor, levels,
 } = require('./support/fixtures');
@@ -41,11 +41,11 @@ async function currentPhaseLabel(page) {
 
 async function goTo(page, view) { await openView(page, view); }
 
-/** Opens TECHNIQUE; on the phone, picks the tab that holds `tab` (checklist, chops, test). */
-async function openTechnique(page, tab = 'checklist') {
+/** Opens TECHNIQUE at one step of the current phase (slice 4.10s, D174: learn, drill, play, prove; it picked a phone
+ *  tab before). */
+async function openTechnique(page, step = 'drill') {
   await goTo(page, 'technique');
-  const btn = technique(page).locator(`[data-action="techtab"][data-tab="${tab}"]`);
-  if (await btn.isVisible()) { await btn.click(); await settle(page); }
+  await techStep(page, step);
 }
 
 /** Opens one phase that is not the current one from TECHNIQUE → All phases (it was Library → Shred Roadmap). */
@@ -100,7 +100,7 @@ test.describe('phase percentage', () => {
 test.describe('checklist items', () => {
   test('Mastered stores today\'s date; unmarking stores false', async ({ page }, testInfo) => {
     await openApp(page, { localState: baseState({ phaseIndex: 1 }) });
-    await openTechnique(page, 'checklist');
+    await openTechnique(page, 'drill');
     await page.screenshot({ path: testInfo.outputPath('technique-beginner.png') });
 
     const btn = technique(page).locator('[data-action="togm"][data-key="p1.e.0"]');
@@ -116,7 +116,7 @@ test.describe('checklist items', () => {
 
   test('concept videos use Watched; Setup prerequisites use Completed', async ({ page }) => {
     await openApp(page, { localState: baseState({ phaseIndex: 1 }) });
-    await openTechnique(page, 'checklist');
+    await openTechnique(page, 'learn');
     const video = technique(page).locator('[data-action="togm"][data-key="p1.c.0"]');
     await expect(video).toHaveText('Unwatched');
     await video.click();
@@ -136,35 +136,36 @@ test.describe('checklist items', () => {
 });
 
 test.describe('steppers stay within their limits', () => {
-  test('chop-builders: 0 to 10 (shown as level/phase target)', async ({ page }) => {
+  test('chop-builders: 0 to 10 (shown as "level / 10", green from the phase target; D174)', async ({ page }) => {
     await openApp(page, { localState: baseState({ phaseIndex: 1, chop: { alt: 10, sweep: 0, legato: 4, econ: 0, tap: 0 } }) });
-    await openTechnique(page, 'chops');
-    const scope = technique(page).locator('.tech-sec-chops');
+    await openTechnique(page, 'drill');
+    const scope = technique(page).locator('.tech-step-drill');
 
-    // Beginner chop target is 3: the display is "level/3" and turns "hit" at 3 or more.
+    // Beginner chop target is 3: slice 4.10s (D174) shows "level / 10" with "target: level 3" under the name; it turns
+    // "hit" (green) at 3 or more.
     await stepper(scope, 'chop', 'alt', 1).click();
-    await expect(stepperValue(scope, 'chop', 'alt')).toHaveText('10/3');
+    await expect(stepperValue(scope, 'chop', 'alt')).toHaveText('10 / 10');
     await expect(stepperValue(scope, 'chop', 'alt')).toHaveClass(/hit/);
     await stepper(scope, 'chop', 'sweep', -1).click();
-    await expect(stepperValue(scope, 'chop', 'sweep')).toHaveText('0/3');
+    await expect(stepperValue(scope, 'chop', 'sweep')).toHaveText('0 / 10');
     await expect(stepperValue(scope, 'chop', 'sweep')).not.toHaveClass(/hit/);
     await stepper(scope, 'chop', 'legato', 1).click();
-    await expect(stepperValue(scope, 'chop', 'legato')).toHaveText('5/3');
+    await expect(stepperValue(scope, 'chop', 'legato')).toHaveText('5 / 10');
 
     expect((await localSaved(page)).chop).toEqual({ alt: 10, sweep: 0, legato: 5, econ: 0, tap: 0 });
   });
 
   test('transition tests: 0 to 5', async ({ page }) => {
     await openApp(page, { localState: baseState({ testLevel: { alt: 5, sweep: 0, legato: 2, econ: 0, tap: 0, ult: 0 } }) });
-    await openTechnique(page, 'test');
-    const scope = technique(page).locator('.tech-sec-test');
+    await openTechnique(page, 'prove');
+    const scope = technique(page).locator('.tech-step-prove');
 
     await stepper(scope, 'test', 'alt', 1).click();
-    await expect(stepperValue(scope, 'test', 'alt')).toHaveText('5/5');
+    await expect(stepperValue(scope, 'test', 'alt')).toHaveText('5 / 5');
     await stepper(scope, 'test', 'sweep', -1).click();
-    await expect(stepperValue(scope, 'test', 'sweep')).toHaveText('0/5');
+    await expect(stepperValue(scope, 'test', 'sweep')).toHaveText('0 / 5');
     await stepper(scope, 'test', 'legato', -1).click();
-    await expect(stepperValue(scope, 'test', 'legato')).toHaveText('1/5');
+    await expect(stepperValue(scope, 'test', 'legato')).toHaveText('1 / 5');
 
     expect((await localSaved(page)).testLevel).toEqual({ alt: 5, sweep: 0, legato: 1, econ: 0, tap: 0, ult: 0 });
   });
@@ -191,7 +192,7 @@ test.describe('steppers stay within their limits', () => {
 test.describe('advancing', () => {
   test('completing the last Setup prerequisite moves to Beginner automatically', async ({ page }) => {
     const monitor = await openApp(page, { localState: baseState({ checks: checksFor(['p0.pre.0']) }) });
-    await openTechnique(page, 'checklist');
+    await openTechnique(page, 'learn');
     await technique(page).locator('[data-action="togm"][data-key="p0.pre.1"]').click();
 
     await expect(page.locator('#toast')).toHaveText('Phase unlocked: Beginner!');
@@ -213,7 +214,7 @@ test.describe('advancing', () => {
     await openApp(page, { localState: state });
     expect((await homePhaseStat(page)).pct).toBe('96%'); // 23/24
 
-    await openTechnique(page, 'test');
+    await openTechnique(page, 'prove');
     await stepper(technique(page), 'test', 'ult', 1).click();
     await expect(page.locator('#toast')).toHaveText('Phase unlocked: Intermediate!');
     expect((await localSaved(page)).phaseIndex).toBe(2);
@@ -228,9 +229,9 @@ test.describe('advancing', () => {
       testLevel: { ...levels(TEST_KEYS, 5), ult: 4 },
     });
     await openApp(page, { localState: state });
-    await openTechnique(page, 'test');
+    await openTechnique(page, 'prove');
     await stepper(technique(page), 'test', 'ult', 1).click();
-    await expect(stepperValue(technique(page), 'test', 'ult')).toHaveText('5/5');
+    await expect(stepperValue(technique(page), 'test', 'ult')).toHaveText('5 / 5');
     expect(await homePhaseStat(page)).toEqual({ pct: '100%', label: 'Pro' });
     expect((await localSaved(page)).phaseIndex).toBe(4);
   });

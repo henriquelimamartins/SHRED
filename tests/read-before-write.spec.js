@@ -28,7 +28,7 @@ test.describe('while the first cloud read is still running', () => {
     await openApp(page, { user: TEST_USER, docs: { [USER_DOC]: progressState({ schemaVersion: 1 }) }, localState: progressState({ schemaVersion: 1 }) });
 
     await bumpTest(page);
-    await expect(altLevel(page)).toHaveText('4/5');
+    await expect(altLevel(page)).toHaveText('4 / 5');
     await settle(page);
     expect((await localSaved(page)).testLevel.alt).toBe(4);
     expect(await cloudWrites(page)).toEqual([]);
@@ -45,7 +45,7 @@ test.describe('while the first cloud read is still running', () => {
 
     await page.evaluate(() => window.__SHRED_TEST_RELEASE_GETDOC__());
     await expect(page.locator('#toast')).toHaveText('Progress synced from cloud!');
-    await expect(altLevel(page)).toHaveText('3/5'); // cloud copy (D80)
+    await expect(altLevel(page)).toHaveText('3 / 5'); // cloud copy (D80)
     const sync = (await backups(page)).filter((b) => b.reason === 'before-cloud-sync');
     expect(sync).toHaveLength(1);
     expect(sync[0].state.testLevel.alt).toBe(4);
@@ -80,10 +80,10 @@ test.describe('when the cloud read fails', () => {
     const cloud = progressState({ schemaVersion: 1, testLevel: { ...progressState().testLevel, alt: 5 } });
     const monitor = await openApp(page, { user: TEST_USER, docs: { [USER_DOC]: cloud }, localState: progressState({ schemaVersion: 1 }) });
     await expect(page.locator('#toast')).toHaveText(READ_FAILED);
-    await expect(altLevel(page)).toHaveText('3/5'); // local state, not replaced
+    await expect(altLevel(page)).toHaveText('3 / 5'); // local state, not replaced
 
     await bumpTest(page);
-    await expect(altLevel(page)).toHaveText('4/5');
+    await expect(altLevel(page)).toHaveText('4 / 5');
     await settle(page);
     expect((await localSaved(page)).testLevel.alt).toBe(4);
     expect(await cloudWrites(page)).toEqual([]);
@@ -106,7 +106,7 @@ test.describe('when the cloud read fails', () => {
     await (await accountPanel(page)).locator('[data-action="reset"]').click();
     await (await accountPanel(page)).locator('[data-action="confirmreset"]').click();
     await expect(page.locator('#toast')).toHaveText(READ_FAILED);
-    await expect(altLevel(page)).toHaveText('3/5');
+    await expect(altLevel(page)).toHaveText('3 / 5');
     await settle(page);
     expect((await localSaved(page)).testLevel.alt).toBe(3);
     expect(await cloudWrites(page)).toEqual([]);

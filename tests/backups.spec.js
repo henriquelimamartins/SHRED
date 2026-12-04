@@ -46,7 +46,7 @@ test.describe('schemaVersion migration (signed out)', () => {
     const original = progressState({ futureField: { keep: 'me' } });
     const monitor = await openApp(page, { localState: original });
 
-    await expect(altLevel(page)).toHaveText('3/5');
+    await expect(altLevel(page)).toHaveText('3 / 5');
     // A real change makes the app save, so the stored copy shows the migrated state.
     await bumpTest(page);
     const after = await localSaved(page);
@@ -95,7 +95,7 @@ test.describe('schemaVersion migration (signed out)', () => {
   test('data with a newer schemaVersion is left exactly as it is: no migration, no backup, nothing saved (slice 3.4, D105)', async ({ page }) => {
     const newer = progressState({ schemaVersion: 2, laterField: [1, 2] });
     await openApp(page, { localState: newer });
-    await expect(altLevel(page)).toHaveText('3/5');
+    await expect(altLevel(page)).toHaveText('3 / 5');
     await expect(page.locator('#toast')).toHaveText('Your progress was saved by a newer version of the app. Reload the page to update.');
     expect(await backups(page)).toBeNull(); // D105 point 7: this app writes nothing over newer data
     await bumpTest(page);
@@ -155,9 +155,9 @@ test.describe('when a backup cannot be written', () => {
     const original = progressState({ futureField: 'x' });
     const monitor = await openApp(page, { localState: original });
 
-    await expect(altLevel(page)).toHaveText('3/5');
+    await expect(altLevel(page)).toHaveText('3 / 5');
     await bumpTest(page);
-    await expect(altLevel(page)).toHaveText('4/5');
+    await expect(altLevel(page)).toHaveText('4 / 5');
     const saved = await localSaved(page);
     expect(saved.schemaVersion).toBeUndefined(); // migration skipped
     expect(saved.futureField).toBe('x');
@@ -221,7 +221,7 @@ test.describe('signed in', () => {
     }, USER_DOC);
     await (await accountPanel(page)).locator('[data-action="cloudload"]').click();
     await expect(page.locator('#toast')).toHaveText('Progress loaded from cloud!');
-    await expect(altLevel(page)).toHaveText('5/5');
+    await expect(altLevel(page)).toHaveText('5 / 5');
 
     const saved = await localSaved(page);
     expect(saved.schemaVersion).toBe(1);

@@ -5,7 +5,7 @@
 // - Dates already stored are never rewritten (D33).
 // Lisbon is UTC+1 in summer and UTC+0 in winter; other time zones check days far from UTC.
 const { test, expect } = require('@playwright/test');
-const { openApp, cloudWrites, localSaved, settle, bumpTest, testStepper } = require('./support/app');
+const { openApp, cloudWrites, localSaved, settle, bumpTest, testStepper, techStep } = require('./support/app');
 const { baseState, progressState, TEST_USER, USER_DOC } = require('./support/fixtures');
 
 const home = (page) => page.locator('#panel-home');
@@ -72,6 +72,7 @@ test.describe('Lisbon summer time, between 00:00 and 01:00', () => {
     await openApp(page, { now: LISBON_SUMMER_AFTER_MIDNIGHT, localState: baseState({ phaseIndex: 1, practicedDate: '2026-07-15' }) });
     // Slice 4.3 (D122): the current phase's checklist is on the TECHNIQUE page.
     await goTo(page, 'technique');
+    await techStep(page, 'drill'); // slice 4.10s (D174): the exercises are in step 02 · Drill
     await page.locator('#panel-technique [data-action="togm"][data-key="p1.e.0"]').click();
     expect((await localSaved(page)).checks['p1.e.0']).toBe('2026-07-15');
   });

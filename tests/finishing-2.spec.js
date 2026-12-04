@@ -4,7 +4,7 @@
 // the Bonus round line on one line on the phone. CSS and texts only; nothing is written. Firebase is stubbed; the clock
 // is fixed at Tuesday 2026-11-10.
 const { test, expect } = require('@playwright/test');
-const { openApp, openView, accountPanel, localSaved, settle, techPart } = require('./support/app');
+const { openApp, openView, accountPanel, localSaved, settle, techPart, techStep } = require('./support/app');
 const { baseState, progressState, USER_DOC } = require('./support/fixtures');
 
 test.use({ timezoneId: 'Europe/Lisbon' });
@@ -50,7 +50,7 @@ test('DAILY chop-builder steppers have the size of the TECHNIQUE steppers', asyn
   await openView(page, 'daily');
   const daily = await size('#panel-daily .stepper button');
   await openView(page, 'technique');
-  if (isMobile) await page.locator('#panel-technique [data-action="techtab"][data-tab="chops"]').click(); // phone tab
+  await techStep(page, 'drill'); // slice 4.10s (D174): the step that holds the chop-builders
   await settle(page);
   const tech = await size('#panel-technique .stepper button');
   expect(daily).toEqual(tech);
@@ -59,7 +59,7 @@ test('DAILY chop-builder steppers have the size of the TECHNIQUE steppers', asyn
 test('TECHNIQUE shows no emoji (the Phase Transition Test "Ultimate Technique Workout" row)', async ({ page, isMobile }) => {
   await openApp(page, { localState: baseState({ phaseIndex: 1 }) });
   await openView(page, 'technique');
-  if (isMobile) await page.locator('#panel-technique [data-action="techtab"][data-tab="test"]').click(); // phone tab
+  await techStep(page, 'prove'); // slice 4.10s (D174): the step that holds the Phase Transition Test
   await settle(page);
   await expect(page.locator('#panel-technique')).toContainText('Ultimate Technique Workout');
   const text = await page.locator('#panel-technique').innerText();

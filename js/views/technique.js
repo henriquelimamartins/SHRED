@@ -5,7 +5,12 @@
 // Part of the BHGS pack (D113): with the pack off this page is not reachable and is not drawn.
 // Calculations and state keys are unchanged (D20): it reuses the same helpers and row builders as LIBRARY did.
 // Slice 4.4 (D123): the Technique rail replaces the phase bar in the header.
-// Phone: the current phase is split in three tabs (Checklist, Chop-builders, Phase test); the desktop shows all of it.
+// Slice 4.10s (D174, AUDIT-4.10 point 80): the current phase as four steps, one open at a time on desktop and phone:
+// 01 Learn (concept videos; Phase 0: prerequisites + warm-up), 02 Drill (exercises + chop-builders), 03 Play (solos),
+// 04 Prove (Phase Transition Test). A step with nothing in a phase is shown dimmed and cannot be opened (Phase 0 Play,
+// Phase 4 Learn). The open step is page state only (`ui.techStep`, never saved). All phases, Essential Skills and
+// Phase settings are sub-pages on desktop too, opened from three tiles at the bottom. Calculations, state keys
+// (`checks`, `chop`, `testLevel`, `phaseIndex`), the automatic advance and Phase settings are unchanged (D20, D115).
 // Slice 4.5d (D130): as drawn. Desktop: the rail sits in the progress card (status = phase name), no count beside the
 // title. Phone: a sticky 112 px header (title, "Beginner · n of N", rail), no progress card, and link rows to three
 // sub-pages (All phases, Essential Skills, Phase settings) with "‹ Technique" to come back (`ui.techSub`, page state
@@ -15,16 +20,10 @@ import { DAY_FULL } from "../data/days.js?v=1";
 import { state } from "../store.js?v=5";
 import { ui } from "../ui.js?v=2";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=47";
-import { linked, checkItem, watchItem, prereqItem, chopRow, testRow } from "./components.js?v=47";
-import { pageHeader, backLink } from "./shell.js?v=30";
-import { renderRail, techniqueRail, progressCard } from "./rails.js?v=32";
-
-export const TECH_TABS = [
-  { id: "checklist", label: "Checklist" },
-  { id: "chops", label: "Chop-builders" },
-  { id: "test", label: "Phase test" }
-];
+import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=48";
+import { linked, checkItem, watchItem, prereqItem } from "./components.js?v=48";
+import { pageHeader, backLink } from "./shell.js?v=31";
+import { renderRail, techniqueRail, progressCard } from "./rails.js?v=33";
 
 function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
 
@@ -58,62 +57,145 @@ export function phaseSummary(idx){
   return { done: done, total: total, left: parts };
 }
 
-function sectionHead(title, count){
-  return '<div class="tech-head"><h3>' + title + '</h3>' + (count ? '<span class="tech-count">' + count + '</span>' : '') + '</div>';
-}
-function countOf(keys){ return keys.filter(function(kk){ return !!state.checks[kk]; }).length + " of " + keys.length; }
 
-// Checklist of one phase (concept videos, exercises, solos; Phase 0: prerequisites and warm-up).
-function checklistCards(i){
-  var p = PHASES[i], html = '';
+/* ---------- Slice 4.10s (D174): the four steps ---------- */
+
+// Phase Transition Test in technique order (owner, D174): Alternate, Economy, Sweep, Legato, Tapping; then the
+// Ultimate Technique Workout as the final test (emphasis only: every category still counts the same, D20).
+var PROVE_ORDER = ["alt", "econ", "sweep", "legato", "tap"];
+function proveCats(){
+  return PROVE_ORDER.map(function(key){ return TESTCATS.filter(function(c){ return c.key === key; })[0]; }).filter(Boolean)
+    .concat(TESTCATS.filter(function(c){ return PROVE_ORDER.indexOf(c.key) === -1; }));
+}
+
+function doneCount(keys){ return keys.filter(function(kk){ return !!state.checks[kk]; }).length; }
+function keysOf(p, kind, list){ return (list || []).map(function(_, j){ return k(p.id, kind, j); }); }
+
+// The steps of one phase, with their real counts (the same rules as phaseSummary / phasePercent, D20).
+// done / total are null where a step does not count for the phase (Phase 0 Drill and Prove); off = nothing in it.
+export function phaseSteps(i){
+  var p = PHASES[i];
   if(p.kind === "setup"){
     var pre = PREREQ.map(function(_, j){ return k("p0", "pre", j); });
-    html += '<div class="tech-card">' + sectionHead("Prerequisites", countOf(pre)) + '<ul class="check">' + PREREQ.map(function(pr, j){ return prereqItem(pr.t, k("p0", "pre", j), pr.url); }).join("") + '</ul></div>';
-    html += '<div class="tech-card">' + sectionHead("Warm-Up") + '<p>' + linked("Ultimate 5-Minute Warm-Up", WARMUP_URL) + '</p></div>';
-    return html;
+    return [
+      { id: "learn", num: "01", name: "Learn", what: "Prerequisites · warm-up", done: doneCount(pre), total: pre.length },
+      { id: "drill", num: "02", name: "Drill", what: "Chop-builders", done: null, total: null },
+      { id: "play", num: "03", name: "Play", what: "Not in this phase", off: true },
+      { id: "prove", num: "04", name: "Prove", what: "Baseline test", done: null, total: null }
+    ];
   }
-  if(p.concept && p.concept.length){
-    var ck = p.concept.map(function(_, j){ return k(p.id, "c", j); });
-    html += '<div class="tech-card">' + sectionHead("Concept Videos", countOf(ck)) + '<ul class="check">' + p.concept.map(function(t, j){ return watchItem(t.t, k(p.id, "c", j), t.url); }).join("") + '</ul></div>';
-  }
-  var ek = p.exercises.map(function(_, j){ return k(p.id, "e", j); });
-  html += '<div class="tech-card">' + sectionHead("Exercises", countOf(ek)) + '<ul class="check">' + p.exercises.map(function(t, j){ return checkItem(t.t, k(p.id, "e", j), t.url); }).join("") + '</ul></div>';
-  var sk = p.songs.map(function(_, j){ return k(p.id, "s", j); });
-  html += '<div class="tech-card">' + sectionHead("Solos", countOf(sk)) + '<ul class="check">' + p.songs.map(function(t, j){ return checkItem(t.t, k(p.id, "s", j), t.url); }).join("") + '</ul></div>';
-  return html;
+  var ck = keysOf(p, "c", p.concept), ek = keysOf(p, "e", p.exercises), sk = keysOf(p, "s", p.songs);
+  var chopHit = CHOP.filter(function(c){ return (state.chop[c.key] || 0) >= p.target; }).length;
+  var testHit = TESTCATS.filter(function(c){ return (state.testLevel[c.key] || 0) >= p.testReq; }).length;
+  return [
+    ck.length ? { id: "learn", num: "01", name: "Learn", what: "Concept videos", done: doneCount(ck), total: ck.length }
+              : { id: "learn", num: "01", name: "Learn", what: "Not in this phase", off: true },
+    { id: "drill", num: "02", name: "Drill", what: "Exercises · chop-builders", done: doneCount(ek) + chopHit, total: ek.length + CHOP.length },
+    sk.length ? { id: "play", num: "03", name: "Play", what: "Solos", done: doneCount(sk), total: sk.length }
+              : { id: "play", num: "03", name: "Play", what: "Not in this phase", off: true },
+    { id: "prove", num: "04", name: "Prove", what: "Phase Transition Test", done: testHit, total: TESTCATS.length }
+  ];
 }
 
-function chopCard(i){
-  var p = PHASES[i];
-  if(!p.target) return '<div class="tech-card">' + sectionHead("Chop-Builders") + '<p class="tech-note">No chop-builder target in this phase; levels are your lifetime levels.</p>' + chopRow(null) + '</div>';
-  var hit = CHOP.filter(function(c){ return state.chop[c.key] >= p.target; }).length;
-  return '<div class="tech-card">' + sectionHead("Chop-Builders", hit + " of " + CHOP.length + " at target") +
-    '<p class="tech-note">Target for this phase: Level ' + p.target + '.</p>' + chopRow(p.target) + '</div>';
+// D174 point 2: the step open by default is the first one, 01 to 04, with something left; it is then kept in
+// `ui.techStep` (page state, never saved) so it stays open while the app is open, also after its last item is done.
+// A new phase (automatic advance or Phase settings) or a dimmed step picks again.
+export function openStep(i){
+  var steps = phaseSteps(i), on = steps.filter(function(s){ return !s.off; });
+  var cur = ui.techStep;
+  if(cur && cur.phase === i && on.some(function(s){ return s.id === cur.id; })) return cur.id;
+  var pick = on.filter(function(s){ return s.total !== null && s.done < s.total; })[0] || on[on.length - 1];
+  ui.techStep = { phase: i, id: pick.id };
+  return pick.id;
 }
 
-function testCard(i){
-  var p = PHASES[i], req = p.testReq || null, next = PHASES[i + 1];
-  if(!req) return '<div class="tech-card">' + sectionHead("Phase Transition Test", "baseline") +
-    '<p class="tech-note">Track your baseline here - informational at this stage.</p>' + testRow(null) + '</div>';
-  var hit = TESTCATS.filter(function(c){ return state.testLevel[c.key] >= req; }).length;
-  return '<div class="tech-card">' + sectionHead("Phase Transition Test", hit + " of " + TESTCATS.length + " at Level " + req) +
-    '<p class="tech-note">Reach Level ' + req + ' on all ' + TESTCATS.length + ' to unlock ' + (next ? next.label : "the next phase") + '.</p>' + testRow(req) + '</div>';
+function segs(done, total){
+  if(total === null || total === undefined) return '<span class="ts-bar ts-bar-none" aria-hidden="true"><span></span></span>';
+  var h = '';
+  for(var n = 0; n < total; n++) h += '<span' + (n < done ? ' class="on"' : '') + '></span>';
+  return '<span class="ts-bar" aria-hidden="true">' + h + '</span>';
 }
 
-// One earlier or later phase, opened from "All phases": the same content LIBRARY showed (editable, as before).
-function phaseBody(i){
-  var p = PHASES[i], html = '<div class="accbody">';
+function stepBar(steps, open){
+  return '<div class="tech-steps" role="tablist" aria-label="Phase steps">' + steps.map(function(s){
+    var on = s.id === open, has = s.total !== null && s.total !== undefined && !s.off;
+    var label = s.num + ' ' + s.name + ', ' + (s.off ? 'not in this phase' : s.what + (has ? ', ' + s.done + ' of ' + s.total + ' done' : ''));
+    return '<button type="button" role="tab" class="tech-step-btn' + (on ? ' on' : '') + (s.off ? ' off' : '') + '" id="tech-tab-' + s.id + '"' +
+      ' aria-selected="' + (on ? 'true' : 'false') + '"' + (s.off ? '' : ' aria-controls="tech-step-panel-' + s.id + '"') + ' aria-label="' + label + '"' +
+      (s.off ? ' disabled aria-disabled="true"' : ' data-action="techstep" data-step="' + s.id + '"') + '>' +
+      '<span class="ts-num">' + s.num + '</span><span class="ts-dot" aria-hidden="true">·</span><span class="ts-name">' + s.name + '</span>' +
+      '<span class="ts-count">' + (s.off ? '<span class="ts-dash">—</span>' : has ? '<span class="ts-long">' + s.done + ' of ' + s.total + '</span><span class="ts-short">' + s.done + '/' + s.total + '</span>' : '') + '</span>' +
+      '<span class="ts-what">' + s.what + '</span>' + (s.off ? '<span class="ts-bar ts-bar-off" aria-hidden="true"></span>' : segs(s.done, s.total)) +
+      '</button>';
+  }).join('') + '</div>';
+}
+
+// One level row (chop-builder or test category): the name, the target line under it (D174: "target: level n",
+// lower case; Phase 0: "lifetime level" / "baseline"), and − / + around "n / 10" or "n / 5" (green at the target).
+function levelRow(kind, c, target, max, final){
+  var store = kind === "chop" ? state.chop : state.testLevel;
+  var lvl = store[c.key] || 0, hit = target && lvl >= target;
+  var line = target ? 'target: level ' + target : (kind === "chop" ? 'lifetime level' : 'baseline');
+  var name = final ? '<span class="lv-top">' + linked(c.label, c.url) + '<span class="lv-final lv-final-desk" aria-hidden="true">Final test</span></span>' : linked(c.label, c.url);
+  var sub = final ? '<span class="lv-final lv-final-phone" aria-hidden="true">Final test · </span>' + line : line;
+  return '<div class="chop lv-row' + (final ? ' lv-final-row' : '') + '"><div class="nm">' + name + '<b>' + (final ? '<span class="tech-sr">Final test, </span>' : '') + sub + '</b></div><div class="stepper">' +
+    '<button type="button" data-action="' + kind + '" data-t="' + c.key + '" data-d="-1" aria-label="Lower ' + c.label + ' level">−</button>' +
+    '<div class="lvl' + (hit ? ' hit' : '') + '">' + lvl + ' / ' + max + '</div>' +
+    '<button type="button" data-action="' + kind + '" data-t="' + c.key + '" data-d="1" aria-label="Raise ' + c.label + ' level">+</button></div></div>';
+}
+function chopList(target){ return '<div class="lv-list">' + CHOP.map(function(c){ return levelRow("chop", c, target, 10); }).join('') + '</div>'; }
+function testList(req){
+  return '<div class="lv-list">' + proveCats().map(function(c){ return levelRow("test", c, req, 5, c.key === "ult"); }).join('') + '</div>';
+}
+function listHead(tag, title, count){
+  return '<div class="tech-list-head"><' + tag + '>' + title + '</' + tag + '>' + (count ? '<span class="tech-count">' + count + '</span>' : '') + '</div>';
+}
+// "01 · LEARN" with the list's name on the same line, smaller and muted, and "n of N" at the right (D174).
+function stepHead(s, tag, sub, count){
+  return '<div class="tech-step-head"><span class="tech-step-title"><' + tag + ' class="tech-step-h">' + s.num + ' · ' + s.name + '</' + tag + '>' +
+    (sub ? '<span class="tech-step-sub">' + sub + '</span>' : '') + '</span>' + (count ? '<span class="tech-count">' + count + '</span>' : '') + '</div>';
+}
+function ofCount(keys){ return doneCount(keys) + ' of ' + keys.length; }
+
+// The content of one step of phase i. tag = the heading level of the step title (h2 on the page, h3 in All phases).
+function stepBody(i, s, tag){
+  var p = PHASES[i], sub = tag === 'h2' ? 'h3' : 'h4';
   if(p.kind === "setup"){
-    html += '<div class="list-card"><h3>Prerequisites</h3><ul class="check">' + PREREQ.map(function(pr, j){ return prereqItem(pr.t, k("p0", "pre", j), pr.url); }).join("") + '</ul></div>';
-    html += '<div class="list-card"><h3>Warm-Up</h3><p>' + linked("Ultimate 5-Minute Warm-Up", WARMUP_URL) + '</p></div>';
-  } else {
-    if(p.concept && p.concept.length) html += '<div class="list-card"><h3>Concept Videos</h3><ul class="check">' + p.concept.map(function(t, j){ return watchItem(t.t, k(p.id, "c", j), t.url); }).join("") + '</ul></div>';
-    html += '<div class="list-card"><h3>Exercises</h3><ul class="check">' + p.exercises.map(function(t, j){ return checkItem(t.t, k(p.id, "e", j), t.url); }).join("") + '</ul></div>';
-    html += '<div class="list-card"><h3>Chop-Builders <span class="tag">target: Level ' + p.target + '</span></h3>' + chopRow(p.target) + '</div>';
-    html += '<div class="list-card"><h3>Solos</h3><ul class="check">' + p.songs.map(function(t, j){ return checkItem(t.t, k(p.id, "s", j), t.url); }).join("") + '</ul></div>';
-    html += '<div class="list-card"><h3>Phase Transition Test <span class="tag">target: Level ' + p.testReq + '</span></h3>' + testRow(p.testReq) + '</div>';
+    if(s.id === "learn"){
+      var pre = PREREQ.map(function(_, j){ return k("p0", "pre", j); });
+      return stepHead(s, tag, "Prerequisites", ofCount(pre)) +
+        '<ul class="check">' + PREREQ.map(function(pr, j){ return prereqItem(pr.t, k("p0", "pre", j), pr.url); }).join('') + '</ul>' +
+        listHead(sub, "Warm-up") + '<p class="tech-warmup">' + linked("Ultimate 5-Minute Warm-Up", WARMUP_URL) + '</p>';
+    }
+    if(s.id === "drill") return stepHead(s, tag, "Chop-builders") + chopList(null);
+    if(s.id === "prove") return stepHead(s, tag, "Baseline test") + testList(null);
+    return '';
   }
-  return html + '</div>';
+  if(s.id === "learn"){
+    var ck = keysOf(p, "c", p.concept);
+    return stepHead(s, tag, "Concept videos", ofCount(ck)) + '<ul class="check">' + p.concept.map(function(t, j){ return watchItem(t.t, k(p.id, "c", j), t.url); }).join('') + '</ul>';
+  }
+  if(s.id === "drill"){
+    var ek = keysOf(p, "e", p.exercises);
+    var hit = CHOP.filter(function(c){ return (state.chop[c.key] || 0) >= p.target; }).length;
+    return stepHead(s, tag) + '<div class="tech-step-cols">' +
+      '<div class="tech-step-col">' + listHead(sub, "Exercises", ofCount(ek)) + '<ul class="check">' + p.exercises.map(function(t, j){ return checkItem(t.t, k(p.id, "e", j), t.url); }).join('') + '</ul></div>' +
+      '<div class="tech-step-col">' + listHead(sub, "Chop-builders", hit + ' of ' + CHOP.length) + chopList(p.target) + '</div></div>';
+  }
+  if(s.id === "play"){
+    var sk = keysOf(p, "s", p.songs);
+    return stepHead(s, tag, "Solos", ofCount(sk)) + '<ul class="check">' + p.songs.map(function(t, j){ return checkItem(t.t, k(p.id, "s", j), t.url); }).join('') + '</ul>';
+  }
+  var t = TESTCATS.filter(function(c){ return (state.testLevel[c.key] || 0) >= p.testReq; }).length;
+  return stepHead(s, tag, "Phase Transition Test", t + ' of ' + TESTCATS.length) + testList(p.testReq);
+}
+
+// One earlier or later phase, opened from "All phases" (D174 point 5, option 1): its four steps one under the other,
+// in step order, with the same titles and rows as the page (editable, as before); dimmed steps are left out.
+function phaseBody(i){
+  return '<div class="accbody tech-phase-body">' + phaseSteps(i).filter(function(s){ return !s.off; }).map(function(s){
+    return '<div class="tech-phase-step tech-phase-step-' + s.id + '">' + stepBody(i, s, 'h3') + '</div>';
+  }).join('') + '</div>';
 }
 
 function allPhases(){
@@ -169,7 +251,7 @@ export const TECH_SUBS = [
   { id: "settings", label: "Phase settings", sub: "Change phase by hand", cls: "tech-link-dashed" }
 ];
 
-// Phone sub-page frame: a back link to the main TECHNIQUE page (hidden on the desktop).
+// Sub-page frame: a back link to the main TECHNIQUE page (phone; desktop too since slice 4.10s, D174 point 6).
 // Slice 4.10r (D173, point 68): the shared back control (chevron + "Technique", muted grey; no longer red).
 function part(id, body){
   return '<section class="tech-part tech-part-' + id + '" data-part="' + id + '">' +
@@ -179,32 +261,30 @@ function part(id, body){
 export function renderTechnique(){
   if(!BHGS_PACK) return '';
   var i = state.phaseIndex, cur = PHASES[i], sum = phaseSummary(i);
-  var tab = ui.techTab || "checklist";
   var sub = ui.techSub || "";
+  var steps = phaseSteps(i), open = openStep(i);
   var cardRail = techniqueRail();
   cardRail.status = cur.label; // as drawn: the phase name beside the rail in the card
   var html = '<div class="tech-page' + (sub ? ' tech-in-sub sub-' + sub : '') + '">';
-  html += '<div class="tech-header">' + pageHeader('Pillar · BHGS Roadmap', 'Technique', '<span class="tech-sub">' + cur.label + ' · ' + sum.done + ' of ' + sum.total + '</span>') + renderRail(techniqueRail()) + '</div>';
+  html += '<div class="tech-header">' + pageHeader('Pillar \u00b7 BHGS Roadmap', 'Technique', '<span class="tech-sub">' + cur.label + ' \u00b7 ' + sum.done + ' of ' + sum.total + '</span>') + renderRail(techniqueRail()) + '</div>';
 
   html += '<div class="tech-main">';
-  // Slice 4.10e (D152 points 2, 10): the shared progress card (desktop), no percentage and no "Left" line.
-  html += progressCard(cardRail, 'Phase ' + i + ' · ' + cur.label, sum.done + ' of ' + sum.total + ' done in this phase');
+  // Slice 4.10e (D152 points 2, 10): the shared progress card (desktop), no percentage and no "Left" line (kept, D174 point 3).
+  html += progressCard(cardRail, 'Phase ' + i + ' \u00b7 ' + cur.label, sum.done + ' of ' + sum.total + ' done in this phase');
+  // Slice 4.10s (D174): the step bar and the open step.
+  html += stepBar(steps, open);
+  // Every step is in the page; only the open one shows (the others are hidden tab panels), so a step's values can be
+  // read and its focus kept the same way whichever step is open.
+  steps.forEach(function(s){
+    if(s.off) return;
+    html += '<section class="tech-step card tech-step-' + s.id + '" id="tech-step-panel-' + s.id + '" role="tabpanel" aria-labelledby="tech-tab-' + s.id + '"' + (s.id === open ? '' : ' hidden') + '>' + stepBody(i, s, 'h2') + '</section>';
+  });
 
-  html += '<div class="tech-tabs" role="tablist">' + TECH_TABS.map(function(t){
-    var on = t.id === tab;
-    return '<button role="tab" aria-selected="' + (on ? "true" : "false") + '" class="tech-tab' + (on ? " on" : "") + '" data-action="techtab" data-tab="' + t.id + '">' + t.label + '</button>';
-  }).join("") + '</div>';
-
-  html += '<div class="tech-cols tab-' + tab + '">' +
-    '<div class="tech-col tech-sec-checklist">' + checklistCards(i) + '</div>' +
-    '<div class="tech-col"><div class="tech-sec-chops">' + chopCard(i) + '</div><div class="tech-sec-test">' + testCard(i) + '</div></div>' +
-    '</div>';
-
-  // Phone link rows (hidden on the desktop).
-  html += '<div class="tech-links">' + TECH_SUBS.map(function(l){
+  // All phases, Essential Skills, Phase settings: link rows on the phone, three tiles on desktop (D174 point 6).
+  html += '<nav class="tech-links" aria-label="More in Technique">' + TECH_SUBS.map(function(l){
     return '<button class="tech-link' + (l.cls ? ' ' + l.cls : '') + '" data-action="techsub" data-sub="' + l.id + '">' +
       '<span class="tech-link-text">' + l.label + ' <span class="u-muted">\u00b7 ' + l.sub + '</span></span><span class="tech-link-arrow" aria-hidden="true">\u203a</span></button>';
-  }).join("") + '</div>';
+  }).join("") + '</nav>';
   html += '</div>';
 
   html += part("phases", allPhases());
