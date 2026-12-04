@@ -71,7 +71,7 @@ test.describe('desktop', () => {
     expect(order).toEqual(['home', 'daily', '#Pillars', 'technique', 'improv', 'dojo', '#Resources', 'library', 'setup']);
     await expect(nav.locator('.side-item svg.ico')).toHaveCount(7);
     expect(await nav.locator('.side-item').evaluateAll((els) => els.some((e) => /\p{Extended_Pictographic}/u.test(e.textContent)))).toBe(false);
-    await expect(sideItem(page, 'daily').locator('.side-val')).toHaveText('60m'); // Tuesday: 5 + 35 + 15 + 5
+    await expect(sideItem(page, 'daily').locator('.side-val')).toHaveText('60\u00a0min'); // slice 4.10r (D173, point 55): "60 min" (D107 point 4). Tuesday: 5 + 35 + 15 + 5
     await expect(sideItem(page, 'technique').locator('.side-val')).toHaveText('P2');
     await expect(sideItem(page, 'improv').locator('.side-val')).toHaveText('G2');
     await expect(sideItem(page, 'dojo').locator('.side-val')).toHaveText('L1');
@@ -86,8 +86,8 @@ test.describe('desktop', () => {
 
   // Slice 4.10d (D152 point 4, point 8): the sub-items and the Today block left the sidebar; the DAILY value stays.
   for (const c of [
-    { name: 'Saturday', now: '2026-11-14T12:00:00Z', phase: 1, mins: '60m' },
-    { name: 'Monday', now: '2026-11-09T12:00:00Z', phase: 1, mins: '60m' },
+    { name: 'Saturday', now: '2026-11-14T12:00:00Z', phase: 1, mins: '60\u00a0min' },
+    { name: 'Monday', now: '2026-11-09T12:00:00Z', phase: 1, mins: '60\u00a0min' },
     { name: 'the Setup phase', now: '2026-11-10T12:00:00Z', phase: 0, mins: null },
   ]) {
     test(`DAILY menu value on ${c.name}`, async ({ page }) => {

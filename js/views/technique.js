@@ -15,10 +15,10 @@ import { DAY_FULL } from "../data/days.js?v=1";
 import { state } from "../store.js?v=5";
 import { ui } from "../ui.js?v=2";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=46";
-import { linked, checkItem, watchItem, prereqItem, chopRow, testRow } from "./components.js?v=46";
-import { pageHeader } from "./shell.js?v=29";
-import { renderRail, techniqueRail, progressCard } from "./rails.js?v=31";
+import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=47";
+import { linked, checkItem, watchItem, prereqItem, chopRow, testRow } from "./components.js?v=47";
+import { pageHeader, backLink } from "./shell.js?v=30";
+import { renderRail, techniqueRail, progressCard } from "./rails.js?v=32";
 
 export const TECH_TABS = [
   { id: "checklist", label: "Checklist" },
@@ -170,9 +170,10 @@ export const TECH_SUBS = [
 ];
 
 // Phone sub-page frame: a back link to the main TECHNIQUE page (hidden on the desktop).
+// Slice 4.10r (D173, point 68): the shared back control (chevron + "Technique", muted grey; no longer red).
 function part(id, body){
   return '<section class="tech-part tech-part-' + id + '" data-part="' + id + '">' +
-    '<button class="tech-back" data-action="techsub" data-sub="">\u2039 Technique</button>' + body + '</section>';
+    backLink('Technique', 'data-action="techsub" data-sub=""', 'tech-back') + body + '</section>';
 }
 
 export function renderTechnique(){

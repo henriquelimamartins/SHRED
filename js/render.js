@@ -23,19 +23,45 @@
 import { ui } from "./ui.js?v=2";
 import { BHGS_PACK } from "./pack.js?v=1";
 import { ensureDailyReset } from "./logic/dates.js?v=7";
-import { initCalCarousel } from "./views/calendar.js?v=46";
-import { renderHome, watchHomeHeader } from "./views/home.js?v=46";
-import { renderTechnique } from "./views/technique.js?v=32";
-import { renderDaily, watchDailyHeader } from "./views/daily.js?v=46";
-import { renderImprov } from "./views/improv.js?v=37";
-import { renderLibrary } from "./views/library.js?v=47";
-import { renderSetup } from "./views/setup.js?v=36";
-import { renderDojoView } from "./views/dojo.js?v=37";
-import { renderRails } from "./views/rails.js?v=31";
-import { renderAccount, renderProfilePanel } from "./views/account.js?v=30";
+import { initCalCarousel } from "./views/calendar.js?v=47";
+import { renderHome, watchHomeHeader } from "./views/home.js?v=47";
+import { renderTechnique } from "./views/technique.js?v=33";
+import { renderDaily, watchDailyHeader } from "./views/daily.js?v=47";
+import { renderImprov } from "./views/improv.js?v=38";
+import { renderLibrary } from "./views/library.js?v=48";
+import { renderSetup } from "./views/setup.js?v=37";
+import { renderDojoView } from "./views/dojo.js?v=38";
+import { renderRails } from "./views/rails.js?v=32";
+import { renderAccount, renderProfilePanel } from "./views/account.js?v=31";
 import { currentUser } from "./firebase.js?v=5";
-import { renderMore } from "./views/more.js?v=29";
-import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=29";
+import { renderMore } from "./views/more.js?v=30";
+import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=30";
+
+// Slice 4.10r (D173, AUDIT point 56): the sidebar's middle part (menu + rails) scrolls between the fixed logo / Search
+// and the fixed account row. While it holds more than it shows, its last visible line fades (`is-overflow`); scrolled
+// to the end, nothing fades (`at-end`). Classes only (CSP: no inline styles); nothing is stored.
+var sidebarObserver = null;
+function fitSidebar(){
+  var mid = document.getElementById('sidebar-mid'); if(!mid) return;
+  var over = mid.scrollHeight > mid.clientHeight + 1;
+  mid.classList.toggle('is-overflow', over);
+  mid.classList.toggle('at-end', !over || mid.scrollTop + mid.clientHeight >= mid.scrollHeight - 1);
+}
+function watchSidebar(){
+  var mid = document.getElementById('sidebar-mid'); if(!mid) return;
+  if(!mid.dataset.watched){
+    mid.dataset.watched = '1';
+    mid.addEventListener('scroll', fitSidebar, { passive: true });
+    if(typeof ResizeObserver === 'function'){
+      sidebarObserver = new ResizeObserver(fitSidebar);
+      sidebarObserver.observe(mid);
+      Array.prototype.forEach.call(mid.children, function(c){ sidebarObserver.observe(c); });
+    }
+    window.addEventListener('resize', fitSidebar);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitSidebar);
+  }
+  fitSidebar();
+}
 
 export function initAppLayout() {
   var root = document.getElementById("root");
@@ -43,9 +69,11 @@ export function initAppLayout() {
     <nav id="sidebar" class="sidebar">
       <div class="sidebar-header">${sidebarLogo()}</div>
       <div id="sidebar-search" class="sidebar-search"></div>
-      <div id="sidebar-nav-inner" class="sidebar-nav"></div>
-      <div class="side-sep side-sep-rails" aria-hidden="true"></div>
-      <div id="sidebar-rails" class="sidebar-rails" aria-label="Progress" role="region"></div>
+      <div id="sidebar-mid" class="sidebar-mid">
+        <div id="sidebar-nav-inner" class="sidebar-nav"></div>
+        <div class="side-sep side-sep-rails" aria-hidden="true"></div>
+        <div id="sidebar-rails" class="sidebar-rails" aria-label="Progress" role="region"></div>
+      </div>
       <div id="sidebar-account" class="sidebar-account"></div>
     </nav>
     <main class="main-area">
@@ -190,6 +218,8 @@ export function render(){
     watchDailyHeader();
     // Slice 4.10j (D164 point 1): HOME's long title and date, the same rule.
     watchHomeHeader();
+    // Slice 4.10r (D173, point 56): the sidebar's middle fades its last line while it holds more than it shows.
+    watchSidebar();
     
     initCalCarousel();
 

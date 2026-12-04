@@ -11,7 +11,7 @@ import { BHGS_PACK } from "../pack.js?v=1";
 import { PHASES } from "../data/bhgs.js?v=1";
 import { IMPROV_GATES } from "../data/improv.js?v=4";
 import { activeDay } from "../logic/dates.js?v=7";
-import { sessionPlan } from "../logic/daily.js?v=46";
+import { sessionPlan } from "../logic/daily.js?v=47";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 
@@ -48,10 +48,16 @@ export function sidebarLogo(cls){
     '<span class="side-logo-bottom">ROADMAP</span></div></div>';
 }
 
+// Slice 4.10r (D173, AUDIT point 68): one back control everywhere: a chevron + the parent page's name, muted grey,
+// 44 px tall (the LIBRARY / Setup / Account pattern). `attrs` carries the data-action; `cls` adds the place's class.
+export function backLink(label, attrs, cls){
+  return '<button type="button" class="back-link' + (cls ? ' ' + cls : '') + '" ' + attrs + '><svg class="ico back-link-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>' + label + '</button>';
+}
+
 // Phone only (CSS): "‹ More" back to MORE, for pages reached from MORE (LIBRARY with the BHGS pack, TOOLS).
 // Slice 4.8a drew it in LIBRARY; 4.8b moved it here so TOOLS uses the same link (D137).
 export function backToMore(){
-  return '<button type="button" class="page-back" data-action="more"><svg class="ico page-back-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>More</button>';
+  return backLink('More', 'data-action="more"', 'page-back');
 }
 
 // Page header as drawn: muted eyebrow + large title, optional detail on the right.
@@ -62,11 +68,12 @@ export function pageHeader(eyebrow, title, right){
 
 // ---------- sidebar menu ----------
 
-// Minutes of today's session (sum of the blocks that have minutes), e.g. "60m"; empty when none have minutes.
+// Minutes of today's session (sum of the blocks that have minutes), e.g. "60 min" (slice 4.10r, D173, AUDIT point 55:
+// as the board; was "60m"); empty when none have minutes. A non-breaking space keeps the number and the unit together.
 function sessionMinutes(){
   var total = 0;
   sessionPlan(activeDay(), state.phaseIndex).forEach(function(b){ if(b.min) total += b.min; });
-  return total ? total + "m" : "";
+  return total ? total + "\u00a0min" : "";
 }
 function currentGate(){ return Math.min(state.improvIndex, IMPROV_GATES.length - 1) + 1; }
 

@@ -7,8 +7,8 @@
 // without repeats. THEORY itself writes nothing; the sound switch (dojo.audioMuted) is on Account & data since slice 4.8e (D149). The view ids (`dojo`, `dojo-*`) and the
 // data-action names are unchanged.
 import { CODEX_DATA, HARMONIC_QUESTIONS } from "../data/dojo.js?v=2";
-import { pageHeader } from "./shell.js?v=29";
-import { theoryPageRail, theoryCard, theorySub } from "./rails.js?v=31";
+import { pageHeader, backLink } from "./shell.js?v=30";
+import { theoryPageRail, theoryCard, theorySub } from "./rails.js?v=32";
 
 // Line icons (24 x 24, stroke), the shapes of the 4.6 THEORY boards.
 const TH_ICONS = {
@@ -17,7 +17,6 @@ const TH_ICONS = {
   target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
   rhythm: 'M3 12h3l2-6 4 12 3-9 2 3h4',
   chevron: 'M9 6l6 6-6 6',
-  back: 'M15 6l-6 6 6 6',
   tick: 'M5 12l5 5 9-10',
   cross: 'M6 6l12 12M18 6L6 18'
 };
@@ -25,11 +24,13 @@ function thIcon(name, cls){
   return '<svg class="ico ' + cls + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + TH_ICONS[name] + '"></path></svg>';
 }
 
-// A title with a "‹ Back" button (Codex list, a module, the game), as drawn.
-function subHead(title, action, target){
-  return '<div class="theory-sub-head"><h2 class="theory-sub-title" tabindex="-1">' + title + '</h2>' +
-    '<button type="button" class="theory-back" data-action="' + action + '"' + (target ? ' data-target="' + target + '"' : '') + '>' +
-    thIcon('back', 'theory-back-ic') + 'Back</button></div>';
+// A title with the back control above it (Codex list, a module, the game). Slice 4.10r (D173, AUDIT point 68): the shared
+// back control (chevron + the parent page's name, muted grey) above the title, instead of the bordered "Back" beside
+// it: "‹ Theory" from the Codex and the game, "‹ Library of the Architect" from a module (its parent is the Codex list).
+function subHead(title, action, target, parent){
+  return '<div class="theory-sub-head">' +
+    backLink(parent || 'Theory', 'data-action="' + action + '"' + (target ? ' data-target="' + target + '"' : ''), 'theory-back') +
+    '<h2 class="theory-sub-title" tabindex="-1">' + title + '</h2></div>';
 }
 
 // A card row: icon tile, title and line, then tags and ›. A row that is not built yet is not a button (D148 point 7).
@@ -162,7 +163,7 @@ export function renderCodexList() {
 
 export function renderCodexReader(id) {
   if(!CODEX_DATA[id]) return '';
-  return subHead(CODEX_DATA[id].title, 'dojoopen', 'codex-list') + '<div class="codex-content">' + CODEX_DATA[id].content + '</div>';
+  return subHead(CODEX_DATA[id].title, 'dojoopen', 'codex-list', 'Library of the Architect') + '<div class="codex-content">' + CODEX_DATA[id].content + '</div>';
 }
 
 export function renderDojoView() {

@@ -72,7 +72,7 @@ test('Codex list and module as drawn: title with Back, intro, rows with a book i
   await dojo(page).locator('[data-target="codex-list"]').click();
   const list = dojo(page).locator('#dojo-codex-list');
   await expect(list.locator('.theory-sub-title')).toHaveText('Library of the Architect');
-  await expect(list.locator('.theory-back')).toHaveText('Back');
+  await expect(list.locator('.theory-back')).toHaveText('Theory'); // slice 4.10r (D173, point 68): "‹ Theory" above the title (D107 point 4)
   await expect(list.locator('.theory-lede')).toHaveText('Read these contextualized theory scrolls before playing the mini-games.');
   expect(await list.locator('.theory-codex-title').allTextContents()).toEqual([
     'Module 1: Fretboard Foundations & Syncopation', 'Module 2: Classic Tension & Basic Modes', 'Module 3: The Dark Side of Harmony',
