@@ -6,7 +6,7 @@
 // - Small coloured text uses the light tints; filled buttons use the filled colours (D117 point 8).
 // - The main text colour pairs meet WCAG AA contrast (4.5:1).
 const { test, expect } = require('@playwright/test');
-const { openApp, settle, techPart, eachLibrarySection } = require('./support/app');
+const { openApp, settle, techPart, openAllLibrarySections } = require('./support/app');
 const { progressState } = require('./support/fixtures');
 
 const TOKENS = {
@@ -87,9 +87,9 @@ test('no inline style attributes in any view or panel', async ({ page }) => {
   await click(page, '#panel-improv [data-action="toggleacc"]'); await check('improv (passed gate open)');
 
   await goTo(page, 'library');
-  // Slice 4.10q (D171): each section in turn (on desktop an open section fills the page and hides the others).
   await check('library');
-  await eachLibrarySection(page, async (acc) => { await settle(page); await check(`library: ${acc} open`); });
+  await openAllLibrarySections(page); await settle(page);
+  await check('library (every section open)');
 
   await goTo(page, 'dojo'); await check('dojo');
   await click(page, '#panel-dojo [data-action="dojoopen"]'); await check('dojo: codex');

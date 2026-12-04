@@ -15,10 +15,10 @@ import { DAY_FULL } from "../data/days.js?v=1";
 import { state } from "../store.js?v=5";
 import { ui } from "../ui.js?v=2";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=45";
-import { linked, checkItem, watchItem, prereqItem, chopRow, testRow } from "./components.js?v=45";
-import { pageHeader } from "./shell.js?v=28";
-import { renderRail, techniqueRail, progressCard } from "./rails.js?v=30";
+import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=46";
+import { linked, checkItem, watchItem, prereqItem, chopRow, testRow } from "./components.js?v=46";
+import { pageHeader } from "./shell.js?v=29";
+import { renderRail, techniqueRail, progressCard } from "./rails.js?v=31";
 
 export const TECH_TABS = [
   { id: "checklist", label: "Checklist" },

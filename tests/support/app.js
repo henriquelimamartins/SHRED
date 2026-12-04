@@ -180,20 +180,17 @@ async function techPart(page, part) {
   if (await row.isVisible()) { await row.click(); await settle(page); }
 }
 
-// Slice 4.10q (D171): opens each LIBRARY section in turn, runs `fn(acc)` while it is open, then closes it again by its
-// row. On desktop an open section fills the page and hides the others, so sections can no longer all be open at once.
-async function eachLibrarySection(page, fn) {
+// Slice 4.10r (D173, point 53 reversed): every LIBRARY section opens in place (desktop and phone), so all of them can
+// be open at once. Opens each closed section by its row and returns the sections it found.
+async function openAllLibrarySections(page) {
   const lib = page.locator('#panel-library');
   const accs = await lib.locator('.lib-head[data-action="toggleacc"]').evaluateAll((hs) => hs.map((h) => h.dataset.acc));
   for (const acc of accs) {
     const row = lib.locator(`.lib-head[data-acc="${acc}"]`);
-    await row.click();
+    if ((await row.getAttribute('aria-expanded')) !== 'true') await row.click();
     await expect(row).toHaveAttribute('aria-expanded', 'true');
-    if (fn) await fn(acc);
-    await row.click();
-    await expect(row).toHaveAttribute('aria-expanded', 'false');
   }
   return accs;
 }
 
-module.exports = { openApp, eachLibrarySection, unexpectedConsoleErrors, cloudWrites, localSaved, settle, openView, accountPanel, testStepper, bumpTest, techPart, STORAGE_KEY, DEFAULT_NOW };
+module.exports = { openApp, openAllLibrarySections, unexpectedConsoleErrors, cloudWrites, localSaved, settle, openView, accountPanel, testStepper, bumpTest, techPart, STORAGE_KEY, DEFAULT_NOW };

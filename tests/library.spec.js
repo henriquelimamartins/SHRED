@@ -67,7 +67,6 @@ test('Theory Track: the Modes document, 13 videos in 4 groups (the two PDFs are 
   expect(await body.locator('[data-action="togm"]').evaluateAll((els) => els.map((e) => e.dataset.key))).toEqual(THEORY_KEYS);
   expect(await body.locator('.lib-group h3').allTextContents()).toEqual(['Start Here', 'Ear Training', 'Modes', 'Chords & Soloing']);
   await expect(body.locator('a[href="./music-theory-cheat-sheet.pdf"]')).toHaveCount(0);
-  await section(page, 'theory').click(); // slice 4.10q: on desktop an open section hides the others
   await section(page, 'documents').click();
   await expect(library(page).locator('.acc:has([data-acc="documents"]) a[href="./music-theory-cheat-sheet.pdf"]')).toHaveCount(1);
   await expect(library(page).locator('.acc:has([data-acc="documents"]) a[href="./scales-handbook.pdf"]')).toHaveCount(1);
@@ -90,7 +89,6 @@ test('Theory and Creative marks do not change Technique %, the phase or the stre
   await goTo(page, 'library');
   await section(page, 'theory').click();
   for (const key of THEORY_KEYS) await mark(page, key).click();
-  await section(page, 'theory').click(); // slice 4.10q: on desktop an open section hides the others
   await section(page, 'creative').click();
   await mark(page, 'creative.sw.0').click();
   const saved = await localSaved(page);

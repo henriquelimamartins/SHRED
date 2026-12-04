@@ -3,7 +3,7 @@
 // Expression Track is not in LIBRARY any more (it is on IMPROVISATION). Phone: "‹ More" leads back to MORE with or
 // without the pack, and LIBRARY is reached from MORE in both cases.
 const { test, expect } = require('@playwright/test');
-const { openApp, openView, unexpectedConsoleErrors, cloudWrites, localSaved, eachLibrarySection } = require('./support/app');
+const { openApp, openView, unexpectedConsoleErrors, cloudWrites, localSaved, openAllLibrarySections } = require('./support/app');
 const { progressState } = require('./support/fixtures');
 
 const lib = (page) => page.locator('#panel-library');
@@ -32,10 +32,9 @@ test('desktop (pack on): two groups side by side, the BHGS pack group holds Theo
 test('the Expression Track is not in LIBRARY; its five Gates stay on IMPROVISATION', async ({ page }) => {
   await openApp(page);
   await openView(page, 'library');
-  await eachLibrarySection(page, async () => { // slice 4.10q: one section open at a time
-    await expect(lib(page).locator('text=Expression Track')).toHaveCount(0);
-    await expect(lib(page).locator('.lib-gate')).toHaveCount(0);
-  });
+  await openAllLibrarySections(page);
+  await expect(lib(page).locator('text=Expression Track')).toHaveCount(0);
+  await expect(lib(page).locator('.lib-gate')).toHaveCount(0);
   await openView(page, 'improv');
   await expect(page.locator('#panel-improv .gate, #panel-improv [data-gate], #panel-improv .gates').first()).toBeVisible();
 });
@@ -66,17 +65,11 @@ test('pack off: LIBRARY shows only "Listening & guide", with the pack-free guide
   await openView(page, 'library');
   expect(await groupTitles(page)).toEqual(['Listening & guide']);
   expect(await sectionTitles(page, 1)).toEqual(['Listening Vault', 'Guide & Info']);
-  let guideSeen = false;
-  await eachLibrarySection(page, async (acc) => { // slice 4.10q: one section open at a time
-    await expect(lib(page).locator('text=Theory Track, Creative, Bonus Content')).toHaveCount(0);
-    await expect(lib(page).locator('.lib-group-docs')).toHaveCount(0);
-    await expect(lib(page).locator('text=Expression Track')).toHaveCount(0);
-    if (acc === 'guide') {
-      await expect(lib(page).locator('text=Here in LIBRARY, the Listening Vault gathers listening references.')).toHaveCount(1);
-      guideSeen = true;
-    }
-  });
-  expect(guideSeen).toBe(true);
+  await openAllLibrarySections(page);
+  await expect(lib(page).locator('text=Theory Track, Creative, Bonus Content')).toHaveCount(0);
+  await expect(lib(page).locator('.lib-group-docs')).toHaveCount(0);
+  await expect(lib(page).locator('text=Expression Track')).toHaveCount(0);
+  await expect(lib(page).locator('text=Here in LIBRARY, the Listening Vault gathers listening references.')).toHaveCount(1);
 });
 
 test('phone: LIBRARY is reached from MORE with or without the pack, and "‹ More" leads back to MORE', async ({ page }) => {
@@ -102,7 +95,7 @@ test('LIBRARY is read-only: opening it writes nothing (signed out)', async ({ pa
   const monitor = await openApp(page, { localState: progressState({ phaseIndex: 1 }) });
   const before = await localSaved(page);
   await openView(page, 'library');
-  await eachLibrarySection(page); // slice 4.10q: one section open at a time
+  await openAllLibrarySections(page);
   expect(await localSaved(page)).toEqual(before);
   expect(await cloudWrites(page)).toEqual([]);
   expect(await unexpectedConsoleErrors(monitor)).toEqual([]);

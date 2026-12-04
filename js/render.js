@@ -23,19 +23,19 @@
 import { ui } from "./ui.js?v=2";
 import { BHGS_PACK } from "./pack.js?v=1";
 import { ensureDailyReset } from "./logic/dates.js?v=7";
-import { initCalCarousel } from "./views/calendar.js?v=45";
-import { renderHome, watchHomeHeader } from "./views/home.js?v=45";
-import { renderTechnique } from "./views/technique.js?v=31";
-import { renderDaily, watchDailyHeader } from "./views/daily.js?v=45";
-import { renderImprov } from "./views/improv.js?v=36";
-import { renderLibrary } from "./views/library.js?v=46";
-import { renderSetup } from "./views/setup.js?v=35";
-import { renderDojoView } from "./views/dojo.js?v=36";
-import { renderRails } from "./views/rails.js?v=30";
-import { renderAccount, renderProfilePanel } from "./views/account.js?v=29";
+import { initCalCarousel } from "./views/calendar.js?v=46";
+import { renderHome, watchHomeHeader } from "./views/home.js?v=46";
+import { renderTechnique } from "./views/technique.js?v=32";
+import { renderDaily, watchDailyHeader } from "./views/daily.js?v=46";
+import { renderImprov } from "./views/improv.js?v=37";
+import { renderLibrary } from "./views/library.js?v=47";
+import { renderSetup } from "./views/setup.js?v=36";
+import { renderDojoView } from "./views/dojo.js?v=37";
+import { renderRails } from "./views/rails.js?v=31";
+import { renderAccount, renderProfilePanel } from "./views/account.js?v=30";
 import { currentUser } from "./firebase.js?v=5";
-import { renderMore } from "./views/more.js?v=28";
-import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=28";
+import { renderMore } from "./views/more.js?v=29";
+import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=29";
 
 export function initAppLayout() {
   var root = document.getElementById("root");
