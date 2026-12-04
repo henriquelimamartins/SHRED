@@ -21,12 +21,12 @@
 import { defaultState, defaultDojoState, saveState, state, replaceState, backupBeforeReplace, migrate, newerSchema, NEWER_SCHEMA_MSG } from "./store.js?v=5";
 import { hasFirebase, auth, db, googleProvider, currentUser, cloudReady, cloudReadFailed, CLOUD_READ_FAILED_MSG, requestCloudWrite, loadFromCloud, signInWithPopup, signOut } from "./firebase.js?v=5";
 import { ui, showToast } from "./ui.js?v=2";
-import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJumpBack, cancelPhaseJumpBack } from "./logic/technique.js?v=44";
-import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=44";
-import { changeCalMonth, calCanGo } from "./views/calendar.js?v=44";
-import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=35";
-import { updateNav, render, updateAccountRow } from "./render.js?v=45";
-import { initDailySwipe } from "./views/daily-swipe.js?v=22";
+import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJumpBack, cancelPhaseJumpBack } from "./logic/technique.js?v=45";
+import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=45";
+import { changeCalMonth, calCanGo } from "./views/calendar.js?v=45";
+import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=36";
+import { updateNav, render, updateAccountRow } from "./render.js?v=46";
+import { initDailySwipe } from "./views/daily-swipe.js?v=23";
 import { buildBackupFile, backupFileName, listDeviceBackups, parseBackupFile, isNewerCopy, restoredState, formatLocalTime, reasonLabel, MAX_BACKUP_FILE_BYTES, INVALID_BACKUP_MSG, NEWER_BACKUP_MSG } from "./logic/backup.js?v=2";
 
 // Slice 4.8e (D149): Restore and Reset open in place on the same page, so opening one closes the other.
@@ -211,6 +211,14 @@ function showAccountRow(id){ var r=document.querySelector('#panel-account [data-
 function focusAccount(sel){ var b=document.querySelector('#panel-account '+sel); if(b) b.focus({preventScroll:true}); }
 
 // Slice 4.7: after the page is drawn again, keep the keyboard focus on the KEY circle.
+// Slice 4.10q (D171): LIBRARY focus after a section opens or closes. On desktop an open section fills the page: the
+// page goes back to its top and "‹ Library" takes the focus; otherwise the section's row keeps it (as before, phone).
+function focusLibrary(acc, opened){
+  var p=document.getElementById('panel-library'); if(!p) return;
+  var back=opened ? p.querySelector('.lib-back') : null;
+  if(back && back.offsetParent){ p.scrollTo({top:0}); back.focus({preventScroll:true}); return; }
+  var row=p.querySelector('.lib-head[data-acc="'+acc+'"]'); if(row) row.focus({preventScroll:opened});
+}
 function focusDaily(sel){ var b=document.querySelector('#panel-daily '+sel); if(b) b.focus({preventScroll:true}); }
 // Slice 4.10m (D167): focus after a Mastered button in the IMPROVISATION Gates list (see "togimprov").
 function focusImprovMark(g, e){
@@ -306,7 +314,9 @@ document.addEventListener("click",function(e){
     return;
   }
   
-  if(a==="toggleacc"){ui.lib[t.dataset.acc]=!ui.lib[t.dataset.acc]; render();}
+  if(a==="toggleacc"){ui.lib[t.dataset.acc]=!ui.lib[t.dataset.acc]; render(); if(ui.view==="library") focusLibrary(t.dataset.acc, ui.lib[t.dataset.acc]);}
+  // Slice 4.10q (D171): "‹ Library" on desktop closes the section that fills the page (page state only).
+  else if(a==="libback"){ ui.lib[t.dataset.sec]=false; render(); focusLibrary(t.dataset.sec, false); }
   else if(a==="techtab"){ ui.techTab=t.dataset.tab; render(); }
   else if(a==="phasesettings"){ ui.phaseSettingsOpen=!ui.phaseSettingsOpen; render(); }
   // Slice 4.5d (D130): phone sub-pages of TECHNIQUE (All phases, Essential Skills, Phase settings); page state only.

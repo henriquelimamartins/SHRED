@@ -1,20 +1,12 @@
 // Slice 4.8a (D132 point 4, D137): LIBRARY as drawn on the 4.6 boards, and the rewritten Guide texts (D120).
 // Behaviour (marks, stored keys, Bonus steppers) is covered by library.spec.js, improv.spec.js and bhgs-pack.spec.js.
 const { test, expect } = require('@playwright/test');
-const { openApp, openView, localSaved, cloudWrites, unexpectedConsoleErrors } = require('./support/app');
+const { openApp, openView, localSaved, cloudWrites, unexpectedConsoleErrors, eachLibrarySection } = require('./support/app');
 const { baseState, TEST_USER, USER_DOC } = require('./support/fixtures');
 
 const lib = (page) => page.locator('#panel-library');
-const head = (page, acc) => lib(page).locator(`[data-acc="${acc}"]`);
+const head = (page, acc) => lib(page).locator(`.lib-head[data-acc="${acc}"]`);
 const body = (page, acc) => lib(page).locator(`.acc:has(> [data-acc="${acc}"]) > .accbody`);
-
-async function openAll(page) {
-  for (let i = 0; i < 20; i++) {
-    const closed = lib(page).locator('[data-action="toggleacc"][aria-expanded="false"]');
-    if (!(await closed.count())) break;
-    await closed.first().click();
-  }
-}
 
 // Slice 4.10m (D167): the HOME sentence names Today's key (changed on purpose, D107 point 4).
 const GUIDE_PACK = [
@@ -41,6 +33,7 @@ test('sections are buttons that say whether they are open, and open with the key
   await head(page, 'listening').click();
   await expect(head(page, 'listening')).toHaveAttribute('aria-expanded', 'true');
   await expect(lib(page).locator('.lib-sec.open')).toHaveCount(1);
+  await head(page, 'listening').click(); // slice 4.10q: on desktop the open section hides the others, so close it first
   await head(page, 'guide').focus();
   await page.keyboard.press('Enter');
   await expect(head(page, 'guide')).toHaveAttribute('aria-expanded', 'true');
@@ -149,18 +142,20 @@ test('desktop: no "‹ More" (the sidebar is there); eyebrow and title as before
   await expect(lib(page).locator('.page-eyebrow')).toBeVisible();
 });
 
+// Slice 4.10q (D171): each section open in turn (on desktop only one can be open at a time).
 test('every section open: no sideways overflow, no errors, nothing written (signed in too)', async ({ page }) => {
   const monitor = await openApp(page, { user: TEST_USER, docs: { [USER_DOC]: baseState() } });
   await openView(page, 'library');
   const before = await localSaved(page);
   const writes = (await cloudWrites(page)).length;
-  await openAll(page);
-  await expect(lib(page).locator('[data-action="toggleacc"][aria-expanded="false"]')).toHaveCount(0);
-  const overflow = await page.evaluate(() => {
-    const p = document.querySelector('#panel-library');
-    return [...p.querySelectorAll('*')].some((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1);
+  const opened = await eachLibrarySection(page, async (acc) => {
+    const overflow = await page.evaluate(() => {
+      const p = document.querySelector('#panel-library');
+      return [...p.querySelectorAll('*')].some((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1);
+    });
+    expect(overflow, acc).toBe(false);
   });
-  expect(overflow).toBe(false);
+  expect(opened).toHaveLength(6);
   expect(await localSaved(page)).toEqual(before);
   expect((await cloudWrites(page)).length).toBe(writes);
   expect(monitor.pageErrors).toEqual([]);
