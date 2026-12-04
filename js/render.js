@@ -22,20 +22,20 @@
 // PILLARS, a thin line, RESOURCES), a thin line, the rails, the account row. The Today block and the sub-items leave.
 import { ui } from "./ui.js?v=2";
 import { BHGS_PACK } from "./pack.js?v=1";
-import { ensureDailyReset } from "./logic/dates.js?v=7";
-import { initCalCarousel } from "./views/calendar.js?v=48";
-import { renderHome, watchHomeHeader } from "./views/home.js?v=48";
-import { renderTechnique } from "./views/technique.js?v=34";
-import { renderDaily, watchDailyHeader } from "./views/daily.js?v=48";
-import { renderImprov } from "./views/improv.js?v=39";
-import { renderLibrary } from "./views/library.js?v=49";
-import { renderSetup } from "./views/setup.js?v=38";
-import { renderDojoView } from "./views/dojo.js?v=39";
-import { renderRails } from "./views/rails.js?v=33";
-import { renderAccount, renderProfilePanel } from "./views/account.js?v=32";
-import { currentUser } from "./firebase.js?v=5";
-import { renderMore } from "./views/more.js?v=31";
-import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=31";
+import { ensureDailyReset } from "./logic/dates.js?v=8";
+import { initCalCarousel } from "./views/calendar.js?v=49";
+import { renderHome, watchHomeHeader } from "./views/home.js?v=49";
+import { renderTechnique } from "./views/technique.js?v=35";
+import { renderDaily, watchDailyHeader } from "./views/daily.js?v=49";
+import { renderImprov } from "./views/improv.js?v=40";
+import { renderLibrary } from "./views/library.js?v=50";
+import { renderSetup } from "./views/setup.js?v=39";
+import { renderDojoView } from "./views/dojo.js?v=40";
+import { renderRails } from "./views/rails.js?v=34";
+import { renderAccount, renderProfilePanel } from "./views/account.js?v=33";
+import { currentUser } from "./firebase.js?v=6";
+import { renderMore } from "./views/more.js?v=32";
+import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=32";
 
 // Slice 4.10r (D173, AUDIT point 56): the sidebar's middle part (menu + rails) scrolls between the fixed logo / Search
 // and the fixed account row. While it holds more than it shows, its last visible line fades (`is-overflow`); scrolled

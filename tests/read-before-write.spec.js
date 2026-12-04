@@ -44,8 +44,9 @@ test.describe('while the first cloud read is still running', () => {
     await bumpTest(page); // local alt 4, not sent
 
     await page.evaluate(() => window.__SHRED_TEST_RELEASE_GETDOC__());
-    await expect(page.locator('#toast')).toHaveText('Progress synced from cloud!');
     await expect(altLevel(page)).toHaveText('3 / 5'); // cloud copy (D80)
+    // Slice 4.10t (D175, AUDIT point 81): a sync that works shows no notification.
+    await expect(page.locator('.toast-card')).toHaveCount(0);
     const sync = (await backups(page)).filter((b) => b.reason === 'before-cloud-sync');
     expect(sync).toHaveLength(1);
     expect(sync[0].state.testLevel.alt).toBe(4);
@@ -66,7 +67,9 @@ test.describe('while the first cloud read is still running', () => {
     expect(await cloudWrites(page)).toEqual([]);
 
     await page.evaluate(() => window.__SHRED_TEST_RELEASE_GETDOC__());
-    await expect(page.locator('#toast')).toHaveText('Local progress saved to cloud!');
+    await expect.poll(async () => (await cloudWrites(page)).length).toBe(1);
+    // Slice 4.10t (D175, AUDIT point 81): a sync that works shows no notification.
+    await expect(page.locator('.toast-card')).toHaveCount(0);
     const writes = await cloudWrites(page);
     expect(writes).toHaveLength(1);
     expect(writes[0].path).toBe(USER_DOC);
@@ -136,6 +139,8 @@ test.describe('when the cloud read fails', () => {
     // The test flags are set again on every load; turn the failure off for the next start-up.
     await page.addInitScript(() => { window.__SHRED_TEST_FLAGS__ = {}; });
     await page.reload();
-    await expect(page.locator('#toast')).toHaveText('Progress synced from cloud!');
+    await expect((await accountPanel(page)).locator('.account-sync')).toHaveText('Synced');
+    // Slice 4.10t (D175, AUDIT point 81): a sync that works shows no notification.
+    await expect(page.locator('.toast-card')).toHaveCount(0);
   });
 });

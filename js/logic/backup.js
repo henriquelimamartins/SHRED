@@ -3,7 +3,7 @@
 // state a restore produces. Nothing here saves or replaces anything; js/events.js does that, in the
 // same order as Reset Everything (D106): newer-version stop, cloud read first, backup first.
 // Slice 4.3 (D115): label for the "before-phase-jump" snapshot.
-import { STORAGE_KEY, SCHEMA_VERSION, defaultState, defaultDojoState, readBackups } from "../store.js?v=5";
+import { STORAGE_KEY, SCHEMA_VERSION, defaultState, defaultDojoState, readBackups } from "../store.js?v=6";
 
 export const BACKUP_APP = "shred-roadmap";
 export const BACKUP_KIND = "backup";

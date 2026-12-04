@@ -2,10 +2,10 @@
 // the title with the account photo (opens Account & data), then rows grouped as RESOURCES, TOOLS and ACCOUNT & DATA.
 // Rows only open pages or panels (and Download backup, which changes nothing); showing this page writes nothing.
 // Not drawn yet, so left out: Key & Scale Explorer (Phase 5) and Metronome (Phase 8). No rails here (D125 point 1).
-import { state } from "../store.js?v=5";
+import { state } from "../store.js?v=6";
 import { BHGS_PACK } from "../pack.js?v=1";
 import { setupData } from "../data/setup.js?v=1";
-import { pageHeader, avatar, syncState } from "./shell.js?v=31";
+import { pageHeader, avatar, syncState } from "./shell.js?v=32";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 

@@ -7,11 +7,11 @@
 // on the circle lives in `ui.dailyKey` (page state, back to today's key on reload) and is never saved.
 import { PHASES, ESSENTIAL, ESSENTIAL_URL } from "../data/bhgs.js?v=1";
 import { DAY_FULL } from "../data/days.js?v=1";
-import { state } from "../store.js?v=5";
+import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=2";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { todayName, isWeekendDay, localISO } from "../logic/dates.js?v=7";
-import { improvKeyOfDay } from "./improv.js?v=39";
+import { todayName, isWeekendDay, localISO } from "../logic/dates.js?v=8";
+import { improvKeyOfDay } from "./improv.js?v=40";
 
 function svg(path, cls){
   return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"></path></svg>';

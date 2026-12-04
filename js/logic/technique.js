@@ -4,11 +4,11 @@
 // no backup, no jump. Nothing is changed over data saved by a newer app version.
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
 import { PHASES, CHOP, TESTCATS, PREREQ } from "../data/bhgs.js?v=1";
-import { saveState, state, backupBeforeReplace, newerSchema, NEWER_SCHEMA_MSG } from "../store.js?v=5";
+import { saveState, state, backupBeforeReplace, newerSchema, NEWER_SCHEMA_MSG } from "../store.js?v=6";
 import { ui, showToast } from "../ui.js?v=2";
-import { todayISO, ensureDailyReset, updateStreakStatus } from "./dates.js?v=7";
-import { isFullyDoneToday } from "./daily.js?v=48";
-import { render } from "../render.js?v=49";
+import { todayISO, ensureDailyReset, updateStreakStatus } from "./dates.js?v=8";
+import { isFullyDoneToday } from "./daily.js?v=49";
+import { render } from "../render.js?v=50";
 
 export function k(){return Array.prototype.slice.call(arguments).join(".");}
 

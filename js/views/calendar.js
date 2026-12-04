@@ -3,10 +3,10 @@
 // Slice 4.10f (D152 point 5, D154 point 2): shades as the 4.10 canvas board Calendar, no month tag inside a cell,
 // month white / year red, and a month picker opened from the title (page state only, nothing written).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
-import { state } from "../store.js?v=5";
+import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=2";
-import { todayISO } from "../logic/dates.js?v=7";
-import { render } from "../render.js?v=49";
+import { todayISO } from "../logic/dates.js?v=8";
+import { render } from "../render.js?v=50";
 
 export function getEarliestYearMonth() {
   if(!state.streakDates || state.streakDates.length === 0) return { y: new Date().getFullYear(), m: new Date().getMonth() };

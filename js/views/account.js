@@ -15,14 +15,14 @@
 // signed out the card keeps Login. The panel shows the photo in the sync-state ring, name, email, "Signed in with
 // Google", the sync state, four boxes from `streakDates` and the three rails without a percentage. Page state only
 // (`ui.profileOpen`); nothing is written. Buttons end without punctuation ("Restore", "Reset", "From file").
-import { hasFirebase, currentUser } from "../firebase.js?v=5";
-import { state } from "../store.js?v=5";
+import { hasFirebase, currentUser } from "../firebase.js?v=6";
+import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=2";
-import { listDeviceBackups, formatLocalTime, reasonLabel } from "../logic/backup.js?v=2";
-import { pageHeader, avatar, accountName, syncState, backToMore } from "./shell.js?v=31";
-import { totalStreak, currentStreak, localISO } from "../logic/dates.js?v=7";
-import { renderRail, techniqueRail, improvRail, theoryRail } from "./rails.js?v=33";
-import { phaseSummary } from "./technique.js?v=34";
+import { listDeviceBackups, formatLocalTime, reasonLabel } from "../logic/backup.js?v=3";
+import { pageHeader, avatar, accountName, syncState, backToMore } from "./shell.js?v=32";
+import { totalStreak, currentStreak, localISO } from "../logic/dates.js?v=8";
+import { renderRail, techniqueRail, improvRail, theoryRail } from "./rails.js?v=34";
+import { phaseSummary } from "./technique.js?v=35";
 import { PHASES } from "../data/bhgs.js?v=1";
 import { BHGS_PACK } from "../pack.js?v=1";
 

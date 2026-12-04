@@ -4,14 +4,14 @@
 // Slice 4.10d (D152 points 1, 3, 4, 8; D154 point 1): the sidebar logo (ridge mark + wordmark), thin lines between
 // the menu groups, no sub-items (the menu never changes height), no Today block, a ring round the photo in the
 // colour of the sync state.
-import { state, newerSchema } from "../store.js?v=5";
-import { hasFirebase, currentUser, cloudReady, cloudReadFailed, SYNC_PENDING_KEY } from "../firebase.js?v=5";
+import { state, newerSchema } from "../store.js?v=6";
+import { hasFirebase, currentUser, cloudReady, cloudReadFailed, SYNC_PENDING_KEY } from "../firebase.js?v=6";
 import { ui } from "../ui.js?v=2";
 import { BHGS_PACK } from "../pack.js?v=1";
 import { PHASES } from "../data/bhgs.js?v=1";
 import { IMPROV_GATES } from "../data/improv.js?v=4";
-import { activeDay } from "../logic/dates.js?v=7";
-import { sessionPlan } from "../logic/daily.js?v=48";
+import { activeDay } from "../logic/dates.js?v=8";
+import { sessionPlan } from "../logic/daily.js?v=49";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 
