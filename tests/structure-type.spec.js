@@ -103,13 +103,25 @@ test.describe('55 · 56 · desktop sidebar', () => {
     expect((await box(theory)).bottom).toBeLessThanOrEqual((await box(acct)).top + 1);
   });
 
-  test('1440 × 900: everything fits, nothing fades', async ({ page }) => {
+  // The fit depends on the body font: with Inter (the app's font) the middle uses about 517 of 684 px at 1440 × 900,
+  // but Inter is not installed on the CI server and the tests block web fonts other than Oswald, so the fallback font
+  // fills it to the edge there. So: everything fits at the boards' height (1440 × 1080) with any font, and at any height
+  // the fade follows the overflow exactly.
+  test('1440 × 1080 (the boards): everything fits, nothing fades; the fade always follows the overflow', async ({ page }) => {
     await openApp(page, { oswald: true, localState: progressState({ phaseIndex: 1 }) });
-    await settle(page);
     const mid = page.locator('#sidebar-mid');
+    await page.setViewportSize({ width: 1440, height: 1080 });
+    await settle(page);
     expect(await mid.evaluate((m) => m.scrollHeight <= m.clientHeight + 1)).toBe(true);
     await expect(mid).not.toHaveClass(/is-overflow/);
     expect(await css(mid, 'maskImage')).toBe('none');
+    for (const h of [900, 768, 640]) {
+      await page.setViewportSize({ width: 1440, height: h });
+      await settle(page);
+      const over = await mid.evaluate((m) => m.scrollHeight > m.clientHeight + 1);
+      if (over) await expect(mid, `${h} px`).toHaveClass(/is-overflow/);
+      else await expect(mid, `${h} px`).not.toHaveClass(/is-overflow/);
+    }
   });
 });
 
