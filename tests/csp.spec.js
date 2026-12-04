@@ -1,7 +1,7 @@
 // Phase 2.6: Content Security Policy (DECISIONS D96, D98). The app must run with no policy violations,
 // and code that does not come from the allowed places must be refused by the browser.
 const { test, expect } = require('@playwright/test');
-const { openApp, unexpectedConsoleErrors, techPart, eachLibrarySection } = require('./support/app');
+const { openApp, unexpectedConsoleErrors, techPart, openAllLibrarySections } = require('./support/app');
 const { TEST_USER, USER_DOC, progressState } = require('./support/fixtures');
 
 const VIEWS = ['home', 'daily', 'technique', 'improv', 'dojo', 'library', 'setup'];
@@ -54,7 +54,7 @@ for (const signed of ['out', 'in']) {
     }
     // Open the Library sections and the Dojo Codex too, so their content is drawn.
     await goTo(page, 'library');
-    await eachLibrarySection(page); // slice 4.10q: each section in turn (on desktop one fills the page)
+    await openAllLibrarySections(page);
     // Slice 4.3: the TECHNIQUE page's other phases, Essential Skills and Phase settings.
     await goTo(page, 'technique');
     // Slice 4.5d: on the phone these parts are sub-pages (techPart does nothing on the desktop).

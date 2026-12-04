@@ -22,7 +22,10 @@ async function signedIn(page, overrides = {}) {
 }
 
 test('header: today\'s date as the eyebrow and "HOME · LEARNING HUB" on one line; screen readers hear "Home · Learning Hub"', async ({ page }) => {
-  const monitor = await openApp(page, { localState: progressState() });
+  // Slice 4.10r (D173, point 54): with the 26 px phone title the fit is measured with the real Oswald (the stand-in font is
+  // wider and would show the short title on the phone).
+  const monitor = await openApp(page, { localState: progressState(), oswald: true });
+  await page.evaluate(() => document.fonts.ready);
   await expect(head(page).locator('.home-date')).toHaveAttribute('datetime', '2026-11-10');
   await expect(head(page).locator('.home-date-long')).toBeVisible();
   await expect(head(page).locator('.home-date-long')).toHaveText('Tuesday · November 10th, 2026');
