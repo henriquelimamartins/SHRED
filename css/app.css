@@ -1240,13 +1240,15 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 #panel-library .lib-lede{font-size:var(--fs-base);line-height:1.55;color:var(--text-soft);text-align:left;max-width:760px;margin:0 0 22px;}
 #panel-library .lib-sec{margin-bottom:10px;background:var(--card);border:1px solid var(--border);border-radius:14px;}
 #panel-library .lib-sec.open{border-color:var(--border-open);}
-#panel-library .lib-head{width:100%;min-height:60px;padding:0 18px;gap:14px;background:transparent;border:0;border-radius:14px;text-align:left;color:var(--text);font:inherit;}
+#panel-library .lib-head{width:100%;min-height:76px;padding:12px 18px;gap:14px;background:transparent;border:0;border-radius:14px;text-align:left;color:var(--text);font:inherit;box-sizing:border-box;}
 #panel-library .lib-head:hover{background:var(--sunk-2);}
 #panel-library .lib-head:focus-visible, #panel-library .lib-gate-head:focus-visible{outline:2px solid var(--red);outline-offset:2px;}
-#panel-library .lib-head b{font-size:17px;font-weight:600;letter-spacing:.06em;}
-#panel-library .lib-sec-improv > .lib-head b{color:var(--purple-tint);}
-#panel-library .acc-right{gap:14px;}
-#panel-library .acc-sub{font-size:var(--fs-sm);font-weight:400;}
+#panel-library .lib-head b{flex:none;font-size:17px;font-weight:600;letter-spacing:.06em;line-height:1.25;}
+/* Slice 4.10q (D171, AUDIT points 50-51): icon tile on the left, the line under the title (left-aligned, one line). */
+#panel-library .lib-tile{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 36px;border-radius:var(--r-md);background:var(--card2);color:var(--text-3);}
+#panel-library .lib-tile-ic{width:18px;height:18px;}
+#panel-library .lib-head-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+#panel-library .lib-sub{font-size:var(--fs-md);font-weight:400;line-height:1.35;text-align:left;color:var(--muted);}
 #panel-library .chev{display:flex;color:var(--muted);}
 #panel-library .lib-chev{width:18px;height:18px;flex:0 0 18px;}
 #panel-library .lib-body{padding:0 18px 18px;margin:0;border:0;}
@@ -1289,6 +1291,22 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 #panel-library .lib-gate-desc{margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--text-soft);}
 #panel-library .lib-gate ul.check li.mrow{padding:12px 0;border-bottom:0;border-top:1px solid var(--line);}
 #panel-library hr.lib-divider{margin:4px 0 14px;border-top-color:var(--line);}
+/* Slice 4.10q (D171 point 4, AUDIT point 53): on desktop an open section takes the whole page under "‹ Library";
+   the other sections, the page header, the lede and the group headings are hidden. The phone keeps the accordion. */
+#panel-library .lib-back{display:none;}
+@media (min-width:768px){
+  #panel-library .lib-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;margin:-6px 0 6px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;}
+  #panel-library .lib-back:hover{color:var(--text-2);}
+  #panel-library .lib-back:focus-visible{outline:2px solid var(--red);outline-offset:2px;}
+  #panel-library .lib-back-ic{width:16px;height:16px;flex:0 0 16px;}
+  #panel-library .lib-has-focus .page-head, #panel-library .lib-has-focus .lib-lede,
+  #panel-library .lib-has-focus .lib-col-head, #panel-library .lib-has-focus .lib-col:not(.lib-col-focus),
+  #panel-library .lib-has-focus .lib-sec:not(.lib-sec-focus){display:none;}
+  #panel-library .lib-has-focus .lib-cols{grid-template-columns:minmax(0,1fr);}
+}
+@media (min-width:1024px){
+  #panel-library .lib-has-focus .lib-groups-wide{grid-template-columns:repeat(2,minmax(0,1fr));} /* the Vault's four cards 2 × 2 */
+}
 @media (max-width: 767px){
   #panel-library .lib-lede{margin-bottom:14px;}
   #panel-library .lib-group ul.check li.mrow{min-height:56px;}

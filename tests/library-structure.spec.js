@@ -3,20 +3,12 @@
 // Expression Track is not in LIBRARY any more (it is on IMPROVISATION). Phone: "‹ More" leads back to MORE with or
 // without the pack, and LIBRARY is reached from MORE in both cases.
 const { test, expect } = require('@playwright/test');
-const { openApp, openView, unexpectedConsoleErrors, cloudWrites, localSaved } = require('./support/app');
+const { openApp, openView, unexpectedConsoleErrors, cloudWrites, localSaved, eachLibrarySection } = require('./support/app');
 const { progressState } = require('./support/fixtures');
 
 const lib = (page) => page.locator('#panel-library');
 const groupTitles = (page) => lib(page).locator('.lib-col-title').allTextContents();
-const sectionTitles = (page, col) => lib(page).locator(`.lib-col:nth-child(${col}) .lib-sec .lib-head > b`).allTextContents();
-
-async function openAll(page) {
-  for (let i = 0; i < 20; i++) {
-    const closed = lib(page).locator('[data-action="toggleacc"][aria-expanded="false"]');
-    if (!(await closed.count())) break;
-    await closed.first().click();
-  }
-}
+const sectionTitles = (page, col) => lib(page).locator(`.lib-col:nth-child(${col}) .lib-sec .lib-head b`).allTextContents();
 
 // Opens LIBRARY from MORE on the phone, or from the sidebar on desktop.
 async function openLibraryFromMore(page) {
@@ -40,9 +32,10 @@ test('desktop (pack on): two groups side by side, the BHGS pack group holds Theo
 test('the Expression Track is not in LIBRARY; its five Gates stay on IMPROVISATION', async ({ page }) => {
   await openApp(page);
   await openView(page, 'library');
-  await openAll(page);
-  await expect(lib(page).locator('text=Expression Track')).toHaveCount(0);
-  await expect(lib(page).locator('.lib-gate')).toHaveCount(0);
+  await eachLibrarySection(page, async () => { // slice 4.10q: one section open at a time
+    await expect(lib(page).locator('text=Expression Track')).toHaveCount(0);
+    await expect(lib(page).locator('.lib-gate')).toHaveCount(0);
+  });
   await openView(page, 'improv');
   await expect(page.locator('#panel-improv .gate, #panel-improv [data-gate], #panel-improv .gates').first()).toBeVisible();
 });
@@ -73,11 +66,17 @@ test('pack off: LIBRARY shows only "Listening & guide", with the pack-free guide
   await openView(page, 'library');
   expect(await groupTitles(page)).toEqual(['Listening & guide']);
   expect(await sectionTitles(page, 1)).toEqual(['Listening Vault', 'Guide & Info']);
-  await openAll(page);
-  await expect(lib(page).locator('text=Theory Track, Creative, Bonus Content')).toHaveCount(0);
-  await expect(lib(page).locator('.lib-group-docs')).toHaveCount(0);
-  await expect(lib(page).locator('text=Expression Track')).toHaveCount(0);
-  await expect(lib(page).locator('text=Here in LIBRARY, the Listening Vault gathers listening references.')).toHaveCount(1);
+  let guideSeen = false;
+  await eachLibrarySection(page, async (acc) => { // slice 4.10q: one section open at a time
+    await expect(lib(page).locator('text=Theory Track, Creative, Bonus Content')).toHaveCount(0);
+    await expect(lib(page).locator('.lib-group-docs')).toHaveCount(0);
+    await expect(lib(page).locator('text=Expression Track')).toHaveCount(0);
+    if (acc === 'guide') {
+      await expect(lib(page).locator('text=Here in LIBRARY, the Listening Vault gathers listening references.')).toHaveCount(1);
+      guideSeen = true;
+    }
+  });
+  expect(guideSeen).toBe(true);
 });
 
 test('phone: LIBRARY is reached from MORE with or without the pack, and "‹ More" leads back to MORE', async ({ page }) => {
@@ -103,7 +102,7 @@ test('LIBRARY is read-only: opening it writes nothing (signed out)', async ({ pa
   const monitor = await openApp(page, { localState: progressState({ phaseIndex: 1 }) });
   const before = await localSaved(page);
   await openView(page, 'library');
-  await openAll(page);
+  await eachLibrarySection(page); // slice 4.10q: one section open at a time
   expect(await localSaved(page)).toEqual(before);
   expect(await cloudWrites(page)).toEqual([]);
   expect(await unexpectedConsoleErrors(monitor)).toEqual([]);

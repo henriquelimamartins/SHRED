@@ -3,7 +3,7 @@
 // Out of scope (D113): DAILY content without the pack (Phase 8); DAILY is only checked to open without errors.
 // Slice 4.3 (D113, D122): with the pack off there is no TECHNIQUE destination and no Technique shortcut on HOME.
 const { test, expect } = require('@playwright/test');
-const { openApp, unexpectedConsoleErrors, cloudWrites, STORAGE_KEY } = require('./support/app');
+const { openApp, unexpectedConsoleErrors, cloudWrites, STORAGE_KEY, eachLibrarySection } = require('./support/app');
 const { TEST_USER, USER_DOC, progressState } = require('./support/fixtures');
 
 const BHGS_LINK = /patreon\.com|tinyurl\.com|music-theory-cheat-sheet\.pdf|scales-handbook\.pdf/i;
@@ -21,28 +21,21 @@ async function openView(page, view) {
   await expect(page.locator(`#panel-${view}`)).toHaveClass(/active/);
 }
 
-/** Opens every LIBRARY section that exists, including the gates inside the Expression Track. */
-async function openAllLibrarySections(page) {
-  const lib = page.locator('#panel-library');
-  for (let round = 0; round < 3; round++) {
-    const closed = lib.locator('[data-action="toggleacc"]:has(.chev:not(.open))');
-    const n = await closed.count();
-    if (!n) break;
-    for (let i = 0; i < n; i++) await lib.locator('[data-action="toggleacc"]:has(.chev:not(.open))').first().click();
-  }
-}
-
 test('pack off: every page outside DAILY opens with content, no errors and no BHGS link or text', async ({ page }) => {
   const monitor = await openApp(page, { bhgsPack: false, localState: progressState({ phaseIndex: 2 }) });
   for (const view of VIEWS) {
     await openView(page, view);
-    if (view === 'library') await openAllLibrarySections(page);
     const panel = page.locator(`#panel-${view} .panel-content`);
-    await expect(panel).not.toBeEmpty();
-    expect((await panel.innerText()).trim().length, view).toBeGreaterThan(40);
-    const hrefs = await page.locator(`#panel-${view} a[href]`).evaluateAll((as) => as.map((a) => a.href));
-    expect(hrefs.filter((h) => BHGS_LINK.test(h)), view).toEqual([]);
-    expect(await panel.innerText(), view).not.toMatch(BHGS_TEXT);
+    const check = async (where) => {
+      await expect(panel).not.toBeEmpty();
+      expect((await panel.innerText()).trim().length, where).toBeGreaterThan(40);
+      const hrefs = await page.locator(`#panel-${view} a[href]`).evaluateAll((as) => as.map((a) => a.href));
+      expect(hrefs.filter((h) => BHGS_LINK.test(h)), where).toEqual([]);
+      expect(await panel.innerText(), where).not.toMatch(BHGS_TEXT);
+    };
+    // Slice 4.10q (D171): LIBRARY sections are checked one at a time (on desktop an open section hides the others).
+    if (view === 'library') await eachLibrarySection(page, (acc) => check(`library · ${acc}`));
+    await check(view);
   }
   await expect(page.getByText('Render Error:')).toHaveCount(0);
   expect(monitor.pageErrors).toEqual([]);
@@ -114,7 +107,7 @@ test('pack off: stored BHGS progress is never changed, locally or in the cloud',
   for (const view of VIEWS) await openView(page, view);
   if (await page.locator('#panel-library [data-acc="guide"]').count()) {
     await openView(page, 'library');
-    await openAllLibrarySections(page);
+    await eachLibrarySection(page); // slice 4.10q: one section open at a time
   }
   expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toBe(before);
   const saved = JSON.parse(before);

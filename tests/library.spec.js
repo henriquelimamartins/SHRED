@@ -25,7 +25,7 @@ async function goTo(page, view) {
   await expect(page.locator(`#panel-${view}`)).toHaveClass(/active/);
 }
 
-const section = (page, acc) => library(page).locator(`[data-acc="${acc}"]`);
+const section = (page, acc) => library(page).locator(`.lib-head[data-acc="${acc}"]`);
 const mark = (page, key) => library(page).locator(`[data-action="togm"][data-key="${key}"]`);
 
 // Theory Track "Watched" keys on main, in display order (root items, then Ear Training, Modes, Chords & Soloing).
@@ -40,7 +40,7 @@ test('Library shows its 6 sections in two groups, all closed', async ({ page }, 
   const monitor = await openApp(page);
   await goTo(page, 'library');
   // Slice 4.10k (D165): two groups; the Expression Track left LIBRARY, Documents is its own section.
-  expect(await library(page).locator('.acc > .acchead > b').allTextContents()).toEqual([
+  expect(await library(page).locator('.acc > .acchead b').allTextContents()).toEqual([
     'Listening Vault', 'Guide & Info', 'Theory Track', 'Creative', 'Bonus Content', 'Documents',
   ]);
   await expect(library(page).locator('.accbody')).toHaveCount(0);
@@ -67,6 +67,7 @@ test('Theory Track: the Modes document, 13 videos in 4 groups (the two PDFs are 
   expect(await body.locator('[data-action="togm"]').evaluateAll((els) => els.map((e) => e.dataset.key))).toEqual(THEORY_KEYS);
   expect(await body.locator('.lib-group h3').allTextContents()).toEqual(['Start Here', 'Ear Training', 'Modes', 'Chords & Soloing']);
   await expect(body.locator('a[href="./music-theory-cheat-sheet.pdf"]')).toHaveCount(0);
+  await section(page, 'theory').click(); // slice 4.10q: on desktop an open section hides the others
   await section(page, 'documents').click();
   await expect(library(page).locator('.acc:has([data-acc="documents"]) a[href="./music-theory-cheat-sheet.pdf"]')).toHaveCount(1);
   await expect(library(page).locator('.acc:has([data-acc="documents"]) a[href="./scales-handbook.pdf"]')).toHaveCount(1);
@@ -89,6 +90,7 @@ test('Theory and Creative marks do not change Technique %, the phase or the stre
   await goTo(page, 'library');
   await section(page, 'theory').click();
   for (const key of THEORY_KEYS) await mark(page, key).click();
+  await section(page, 'theory').click(); // slice 4.10q: on desktop an open section hides the others
   await section(page, 'creative').click();
   await mark(page, 'creative.sw.0').click();
   const saved = await localSaved(page);

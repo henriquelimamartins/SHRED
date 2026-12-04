@@ -220,7 +220,7 @@ test('LIBRARY intro with the pack; the Guide names Today\'s key on HOME', async 
   await openApp(page, { localState: baseState() });
   await openView(page, 'library');
   const lib = page.locator('#panel-library');
-  await expect(lib.locator('.lib-lede')).toHaveText('Browse and check off any item, anytime - it all counts toward the same progress as Daily Practice.');
+  await expect(lib.locator('.lib-lede')).toHaveText('Browse and check off any item, anytime: it all counts toward the same progress as Daily Practice.'); // slice 4.10q (D171): colon (D107 point 4)
   await lib.locator('[data-acc="guide"]').click();
   await expect(lib.getByText("HOME shows today's session, today's key with its chords, your streak and the calendar.", { exact: false })).toHaveCount(1);
 });
