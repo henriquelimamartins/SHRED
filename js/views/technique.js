@@ -17,13 +17,13 @@
 // only, never saved). The desktop shows every part on the page as before.
 import { PHASES, CHOP, TESTCATS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=1";
 import { DAY_FULL } from "../data/days.js?v=1";
-import { state } from "../store.js?v=5";
+import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=2";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=48";
-import { linked, checkItem, watchItem, prereqItem } from "./components.js?v=48";
-import { pageHeader, backLink } from "./shell.js?v=31";
-import { renderRail, techniqueRail, progressCard } from "./rails.js?v=33";
+import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=50";
+import { linked, checkItem, watchItem, prereqItem } from "./components.js?v=50";
+import { pageHeader, backLink } from "./shell.js?v=33";
+import { renderRail, techniqueRail, progressCard } from "./rails.js?v=35";
 
 function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
 

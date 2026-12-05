@@ -217,8 +217,8 @@ test('IMPROVISATION: new intro line; Gate 1 and Gate 5 descriptions rewritten', 
   await expect(lede).toHaveText("Use the boxes and positions you know without being tied to them. Five Gates of constraints train your ear to lead your hands, in a new key every day. Mark every exercise of a Gate Mastered to open the next; mastered exercises come back in DAILY as review.");
   if (isMobile) await expect(lede).toBeHidden(); // not on the phone board (4.8c)
   await expect(page.locator('#panel-improv')).not.toContainText('muscle memory');
-  await expect(page.locator('#panel-improv .improv-gate-desc')).toHaveText(
-    'Break the habit of running up and down the pentatonic boxes. Play melodies along the neck and make every note expressive.');
-  const g5 = await page.evaluate(async () => (await import('/js/data/improv.js?v=4')).IMPROV_GATES[4].desc);
-  expect(g5).toBe('The Master Level. Your ear leads and your hands follow: solos come from what you hear, not from shapes under your fingers.');
+  // Slice 4.10t (D175, AUDIT point 72): the Gate descriptions approved in D171 point 3 (still free of the old texts).
+  await expect(page.locator('#panel-improv .improv-gate-desc')).toHaveText('Leave the boxes: expressive melodies along the neck.');
+  const g5 = await page.evaluate(async () => (await import('/js/data/improv.js?v=5')).IMPROV_GATES[4].desc);
+  expect(g5).toBe('The Master Level: your ear leads and your hands follow.');
 });

@@ -4,7 +4,7 @@
 // Slice 3.6 (D108): on a new day, ticks left from an earlier day are logged under that day, never today.
 // Slice 3.7 (D109): "today" is the device's local calendar day (was the UTC date).
 import { DAYS } from "../data/days.js?v=1";
-import { saveLocal, state } from "../store.js?v=5";
+import { saveLocal, state } from "../store.js?v=6";
 
 // Slice 3.7 (D109): a date as YYYY-MM-DD in the device's local calendar (not UTC).
 export function localISO(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }

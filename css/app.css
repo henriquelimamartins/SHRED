@@ -814,7 +814,8 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 .u-block{display:block !important;}
 .u-left{text-align:left !important;}
 .u-center{text-align:center !important;}
-.u-justify{text-align:justify !important;}
+/* Slice 4.10t (D175, reading rule): justified only on desktop; the phone is always left-aligned. */
+@media (min-width: 768px){ .u-justify{text-align:justify !important;hyphens:auto;-webkit-hyphens:auto;} }
 .u-muted{color:var(--muted) !important;}
 .u-fs-13{font-size:var(--fs-md) !important;}
 .u-fs-18{font-size:var(--fs-xl) !important;}
@@ -1629,3 +1630,77 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
   #panel-account .profile-card-more-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 }
 @media (prefers-reduced-motion: reduce){ .profile-dialog.is-entering{animation:none;} }
+
+/* ---- Slice 4.10t (D175): touch and layout ---- */
+
+/* Point 79: a hover state for every clickable control that had none, only where there is a mouse (touch unchanged).
+   Colour, border or underline only; nothing moves or changes size. Intensity B (owner): borders light to --muted. */
+@media (hover: hover){
+  .hb-continue:hover{background:var(--red);}
+  .hk-open:hover{color:var(--white);}
+  .blkcheck:hover, #panel-daily .blkcheck:hover{color:var(--text);}
+  .blkcheck:hover .box:not(.on){border-color:var(--muted);}
+  .itxt a:hover, #panel-daily .blk a:hover, .tech-warmup a:hover, #panel-technique .lv-row .nm a:hover,
+  #panel-library .lib-group .itxt a:hover{text-decoration-color:currentColor;}
+  .mbtn:hover{border-color:var(--muted);color:var(--text);}
+  .mbtn.on:hover{border-color:var(--green-tint);color:var(--green-tint);}
+  .mbtn.blue.on:hover{border-color:var(--blue-tint);color:var(--blue-tint);}
+  .mbtn.purple.on:hover{border-color:var(--purple-tint);color:var(--purple-tint);}
+  .stepper button:hover{border-color:var(--muted);}
+  button.tech-phase.cur:hover{border-color:var(--red);}
+  #panel-setup .setup-select:hover{border-color:var(--muted);}
+  #panel-account .acct-switch:hover .acct-switch-track{border-color:var(--muted);}
+  #panel-account .acct-switch.on:hover .acct-switch-track{background:var(--blue-tint);border-color:var(--blue-tint);}
+}
+
+/* Point 57: 44 px tap areas on the phone, same look. Inline links: vertical padding on an inline box widens the tap
+   area without moving the lines (14 px each side: the 17 px text box becomes 45 px). */
+@media (max-width: 767px){
+  .toast-close{width:44px;height:44px;margin:-8px -8px -8px 0;}
+  .itxt a, #panel-daily .blk a, .tech-warmup a, #panel-technique .lv-row .nm a{padding:14px 0;}
+}
+
+/* Points 60 / 69: Guitar Setup. Intro and note centred against each other (intro balanced); a compact red video
+   button with a large play icon above "Setup Guide", as tall as the note; step paragraphs about 68 characters. */
+#panel-setup .setup-lede{text-wrap:balance;}
+#panel-setup .setup-video{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 18px;}
+#panel-setup .setup-video-play{width:34px;height:34px;flex:none;}
+#panel-setup .setup-video-label{line-height:1.1;}
+#panel-setup .setup-step-body p{max-width:68ch;}
+@media (min-width: 768px){
+  #panel-setup .setup-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"lede note video" "steps steps steps";align-items:stretch;}
+  #panel-setup .setup-video{justify-self:stretch;}
+  #panel-setup .setup-lede{align-self:center;}
+  #panel-setup .setup-tiles{grid-template-columns:repeat(3,minmax(0,1fr));}
+  #panel-setup .setup-tiles.n7{grid-template-columns:repeat(4,minmax(0,1fr));}
+}
+@media (min-width: 1280px){
+  #panel-setup .setup-tiles{grid-template-columns:repeat(6,minmax(0,1fr));}
+  #panel-setup .setup-tiles.n7{grid-template-columns:repeat(7,minmax(0,1fr));}
+}
+@media (max-width: 767px){
+  #panel-setup .setup-video{flex-direction:row;min-height:48px;padding:0 16px;}
+  #panel-setup .setup-video-play{width:24px;height:24px;}
+}
+
+/* Point 72: the Gate card's count is hidden on desktop (the rail, the card and the Gates list already show it). */
+@media (min-width: 768px){
+  #panel-improv .improv-gate-count{display:none;}
+}
+
+/* Point 73 + the reading rule (D171 point 3): running-text paragraphs justified with hyphenation on desktop;
+   labels, buttons, notifications and short lines stay left; the phone is always left-aligned. */
+@media (min-width: 768px){
+  #panel-setup .setup-note, #panel-setup .setup-step-body p,
+  #panel-library .lib-lede, #panel-library .lib-group-text p, #panel-library .lib-credit,
+  #panel-improv .improv-lede, #panel-improv .improv-target-help, #panel-improv .ex-line-rule dd,
+  #panel-dojo .theory-lede, #panel-dojo #dojo-codex-reader p:not(.codex-ref), #panel-dojo .feedback-box p,
+  #panel-technique .tech-note, #panel-daily .daily-review-help, #panel-daily .daily-review-note,
+  #panel-account .account-note{text-align:justify;hyphens:auto;-webkit-hyphens:auto;}
+}
+
+/* Point 75: on the phone the profile sheet's content is always 1 px taller than the sheet, so iOS lets it
+   rubber-band like the rest of the app; nothing visible changes. */
+@media (max-width: 767px){
+  .profile-dialog::after{content:"";position:absolute;left:0;top:100%;width:1px;height:1px;pointer-events:none;}
+}

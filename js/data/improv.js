@@ -18,7 +18,7 @@
 export const IMPROV_GATES = [
   {
     title: "The Horizontal Prison",
-    desc: "Break the habit of running up and down the pentatonic boxes. Play melodies along the neck and make every note expressive.",
+    desc: "Leave the boxes: expressive melodies along the neck.",
     exercises: [
       { t: "1. One-String Doom",
         track: "Heavy Stoner/Doom drone",
@@ -50,7 +50,7 @@ export const IMPROV_GATES = [
   },
   {
     title: "The Chord Tone Architect",
-    desc: "Eliminate the 4-second mental lag. Train your ear and fingers to land on the changes exactly as they happen.",
+    desc: "Kill the lag: land on the changes exactly as they happen.",
     exercises: [
       { t: "1. The Target 3rd",
         changes: "i – VI – III – VII",
@@ -94,7 +94,7 @@ export const IMPROV_GATES = [
   },
   {
     title: "The Rhythmic Displacer",
-    desc: "Break the 'square' playing. Stop ending phrases where the ear expects them to end. Inject groove.",
+    desc: "Break the square: end phrases where the ear doesn't expect.",
     exercises: [
       { t: "1. The Groove Metal Shift",
         track: "90bpm Groove Metal (Pantera style)",
@@ -127,7 +127,7 @@ export const IMPROV_GATES = [
   },
   {
     title: "The Modal Alchemist",
-    desc: "Translate theory directly into emotion. Command specific colors without leaving the key.",
+    desc: "Turn theory into emotion: command colors without leaving the key.",
     exercises: [
       { t: "1. Desert Rock Dorian",
         changes: "i – IV",
@@ -180,7 +180,7 @@ export const IMPROV_GATES = [
   },
   {
     title: "Total Audiation",
-    desc: "The Master Level. Your ear leads and your hands follow: solos come from what you hear, not from shapes under your fingers.",
+    desc: "The Master Level: your ear leads and your hands follow.",
     exercises: [
       { t: "1. The Slash Sing-Along",
         track: "Any melodic backing track",

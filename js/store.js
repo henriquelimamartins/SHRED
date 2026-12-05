@@ -10,7 +10,7 @@
 // Phase 3, slice 3.4 (DECISIONS D105): cloud writes go through requestCloudWrite() (firebase.js),
 // a checked transaction on `syncRev`. Data with a newer schemaVersion than this app knows is never
 // written over (newerSchema): nothing is saved on the device or in the cloud.
-import { hasFirebase, currentUser, cloudReady, db, requestCloudWrite } from './firebase.js?v=5';
+import { hasFirebase, currentUser, cloudReady, db, requestCloudWrite } from './firebase.js?v=6';
 
 export const STORAGE_KEY="shredRoadmapState_v10";
 

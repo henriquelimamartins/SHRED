@@ -16,22 +16,22 @@
 // the Progress card with the rails on the phone only (D127). Slice 4.5b2 (D128): HOME's own phone header.
 // Slice 4.5a (D124): the Cloud Sync card moved to the Account & data page (js/views/account.js).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
-import { state } from "../store.js?v=5";
+import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=2";
-import { hasFirebase, currentUser } from "../firebase.js?v=5";
+import { hasFirebase, currentUser } from "../firebase.js?v=6";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { renderRails } from "./rails.js?v=33";
-import { streakLine, streakPill } from "./streak.js?v=12";
-import { icon, sidebarLogo, avatar, syncState } from "./shell.js?v=31";
+import { renderRails } from "./rails.js?v=35";
+import { streakLine, streakPill } from "./streak.js?v=14";
+import { icon, sidebarLogo, avatar, syncState } from "./shell.js?v=33";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { ESSENTIAL } from "../data/bhgs.js?v=1";
-import { todayName, todayISO, activeDay, isWeekendDay, localISO, currentStreak, totalStreak } from "../logic/dates.js?v=7";
-import { renderStreakCalendar } from "./calendar.js?v=48";
-import { IMPROV_GATES } from "../data/improv.js?v=4";
-import { sessionPlan, isBlockPracticed } from "../logic/daily.js?v=48";
-import { improvKeyOfDay, improvDayContext, boxFrets } from "./improv.js?v=39";
-import { todayKey, keyLabel, homeCircle, chordRow, RING, spellKey, pretty, NUMERALS, QUALITY } from "./daily-side.js?v=27";
-import { loggedDays, longestStreak } from "./account.js?v=32";
+import { todayName, todayISO, activeDay, isWeekendDay, localISO, currentStreak, totalStreak } from "../logic/dates.js?v=8";
+import { renderStreakCalendar } from "./calendar.js?v=50";
+import { IMPROV_GATES } from "../data/improv.js?v=5";
+import { sessionPlan, isBlockPracticed } from "../logic/daily.js?v=50";
+import { improvKeyOfDay, improvDayContext, boxFrets } from "./improv.js?v=41";
+import { todayKey, keyLabel, homeCircle, chordRow, RING, spellKey, pretty, NUMERALS, QUALITY } from "./daily-side.js?v=29";
+import { loggedDays, longestStreak } from "./account.js?v=34";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 function svg(path, cls){

@@ -16,7 +16,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, runTransaction, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { state, replaceState, defaultState, STORAGE_KEY, migrate, backupBeforeReplace, sameData, saveLocal, newerSchema, isNewerSchema, markNewerSchema, NEWER_SCHEMA_MSG } from './store.js?v=5';
+import { state, replaceState, defaultState, STORAGE_KEY, migrate, backupBeforeReplace, sameData, saveLocal, newerSchema, isNewerSchema, markNewerSchema, NEWER_SCHEMA_MSG } from './store.js?v=6';
 
 // Firebase functions the rest of the app uses, so only this file loads the Firebase SDK.
 export { doc, getDoc, signInWithPopup, signOut };
@@ -261,20 +261,21 @@ if(hasFirebase) {
               knownRev = revOf(cloud);
               markCloudRead();
               render();
-              const outcome = await requestCloudWrite();
-              if(outcome === "ok") showToast("Local progress saved to cloud!");
+              // Slice 4.10t (D175, AUDIT point 81): no notification when this works; the sync state says it.
+              await requestCloudWrite();
               return;
             }
             // Slice 3.1 (D101) migrate, slice 3.2 (D102) backup first; the cloud wins (D80).
             // Unsent changes on top of an older cloud copy: the cloud still wins (D105 point 6).
             if(pending) adoptCloud(cloud, "before-stale-replace", STALE_REPLACED_MSG);
-            else if(adoptCloud(cloud, "before-cloud-sync", null)) showToast("Progress synced from cloud!");
+            // Slice 4.10t (D175, AUDIT point 81): loading the cloud copy at sign-in shows no notification
+            // (the green "Synced" state says it); only problems do.
+            else adoptCloud(cloud, "before-cloud-sync", null);
             markCloudRead();
           } else {
             markCloudRead();
             knownRev = 0;
-            const outcome = await requestCloudWrite();
-            if(outcome === "ok") showToast("Local progress saved to cloud!");
+            await requestCloudWrite(); // slice 4.10t (D175): no notification when this works
           }
         } catch(e) { console.error("Sync error:", e); }
       }

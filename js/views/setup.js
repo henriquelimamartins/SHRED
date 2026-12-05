@@ -6,8 +6,8 @@
 // Slice 4.5b (D125, D126): the drawn page header (muted eyebrow + large title).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
 import { setupData } from "../data/setup.js?v=1";
-import { pageHeader, backToMore } from "./shell.js?v=31";
-import { state } from "../store.js?v=5";
+import { pageHeader, backToMore } from "./shell.js?v=33";
+import { state } from "../store.js?v=6";
 
 // Tunings offered, in menu order (owner, D138: all six kept until I01).
 export const TUNINGS = [
@@ -38,7 +38,8 @@ export function gaugeInches(g){
 
 function esc(t){ return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
 
-var VIDEO_ICON = '<svg class="ico btn-video-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM10 9.5l5 2.5-5 2.5z"></path></svg>';
+// Slice 4.10t (D175): a large play icon (circle + triangle) for the Setup Guide button.
+var PLAY_ICON = '<svg class="setup-video-play" viewBox="0 0 34 34" fill="none" aria-hidden="true"><circle cx="17" cy="17" r="15.5" stroke="currentColor" stroke-width="2"></circle><path d="M13.5 10.5l10 6.5-10 6.5z" fill="currentColor"></path></svg>';
 
 function field(label, action, options, value){
   return '<label class="setup-field"><span class="setup-field-label">' + label + '</span><span class="setup-select-wrap">' +
@@ -127,7 +128,7 @@ export function renderSetup(){
     field('Tuning', 'setTuning', TUNINGS, tuning) + '</div>';
 
   html += '<section class="setup-measure" aria-labelledby="setup-measure-title"><h2 id="setup-measure-title" class="setup-measure-title">Recommended Measurements</h2>' +
-    '<div class="setup-tiles">' + setupTiles(guitar, conf).join('') + '</div></section>';
+    '<div class="setup-tiles n' + setupTiles(guitar, conf).length + '">' + setupTiles(guitar, conf).join('') + '</div></section>';
 
   var steps = setupSteps(guitar, conf);
   var vidUrl = isPrs ? 'https://www.youtube.com/watch?v=wmoc9ksdZdE' : 'https://www.youtube.com/watch?v=3Dhn56ybQHg';
@@ -140,7 +141,10 @@ export function renderSetup(){
     return '<li class="setup-step"><span class="setup-num" aria-hidden="true">' + (i + 1) + '</span><div class="setup-step-body">' +
       '<h3 class="setup-step-title">' + s.title + '</h3>' + s.paras.map(function(p){ return '<p>' + p + '</p>'; }).join('') + '</div></li>';
   }).join('') + '</ol>';
-  html += '<button class="tbtn primary btn-video setup-video" data-action="openvideo" data-url="' + esc(vidUrl) + '">' + VIDEO_ICON + vidTitle + '</button>';
+  // Slice 4.10t (D175, AUDIT points 60 / 69): a compact red button, the play icon above "Setup Guide";
+  // its accessible name keeps the video's full title.
+  html += '<button class="tbtn primary btn-video setup-video" data-action="openvideo" data-url="' + esc(vidUrl) + '" aria-label="' + esc(vidTitle) + '">' +
+    PLAY_ICON + '<span class="setup-video-label">Setup Guide</span></button>';
   html += '</div>';
   return html;
 }

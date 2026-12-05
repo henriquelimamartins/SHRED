@@ -52,7 +52,7 @@ for (const [guitar, video] of Object.entries(VIDEOS)) {
     if (guitar !== 'prs') await page.locator('#panel-setup select[data-action="setGuitar"]').selectOption(guitar);
     const [popup] = await Promise.all([
       page.waitForEvent('popup'),
-      page.locator('#panel-setup button', { hasText: video.title }).click(),
+      page.locator('#panel-setup').getByRole('button', { name: video.title }).click(), // 4.10t (D175): full title as the button's name
     ]);
     await popup.waitForLoadState();
     expect(popup.url()).toBe(video.url);

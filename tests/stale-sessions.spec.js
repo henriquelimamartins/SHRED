@@ -88,7 +88,9 @@ test.describe('syncRev: every cloud write is checked and numbered', () => {
 
   test('a new account uploads its local state with syncRev 1', async ({ page }) => {
     await openApp(page, { user: TEST_USER, localState: saved(3) });
-    await expect(toast(page)).toHaveText('Local progress saved to cloud!');
+    await expect.poll(async () => (await cloudWrites(page)).length).toBe(1);
+    // Slice 4.10t (D175, AUDIT point 81): a sync that works shows no notification.
+    await expect(page.locator('.toast-card')).toHaveCount(0);
     const writes = await cloudWrites(page);
     expect(writes).toHaveLength(1);
     expect(writes[0].via).toBe('transaction');
@@ -294,8 +296,10 @@ test.describe('changes that could not reach the cloud (offline)', () => {
   test('at the next start-up they are kept and sent if the cloud has not moved on', async ({ page }) => {
     await seedPending(page, { uid: TEST_USER.uid, baseRev: 4 });
     await openApp(page, { user: TEST_USER, localState: saved(4, 4), docs: { [USER_DOC]: saved(3, 4) } });
-    await expect(toast(page)).toHaveText('Local progress saved to cloud!');
+    await expect.poll(async () => (await cloudWrites(page)).length).toBe(1);
     await expect(altLevel(page)).toHaveText('4 / 5');
+    // Slice 4.10t (D175, AUDIT point 81): a sync that works shows no notification.
+    await expect(page.locator('.toast-card')).toHaveCount(0);
     const writes = await cloudWrites(page);
     expect(writes).toHaveLength(1);
     expect(writes[0].data.syncRev).toBe(5);
@@ -319,8 +323,9 @@ test.describe('changes that could not reach the cloud (offline)', () => {
   test('a pending mark for another account is never used', async ({ page }) => {
     await seedPending(page, { uid: 'another-uid', baseRev: 4 });
     await openApp(page, { user: TEST_USER, localState: saved(4, 4), docs: { [USER_DOC]: saved(3, 4) } });
-    await expect(toast(page)).toHaveText('Progress synced from cloud!');
     await expect(altLevel(page)).toHaveText('3 / 5'); // normal sign-in sync: the cloud wins
+    // Slice 4.10t (D175, AUDIT point 81): a sync that works shows no notification.
+    await expect(page.locator('.toast-card')).toHaveCount(0);
     expect(await cloudWrites(page)).toEqual([]);
     expect(await pending(page)).toBeNull();
   });
