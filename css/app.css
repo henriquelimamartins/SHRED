@@ -123,6 +123,8 @@ body{
 button,a,img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
 h1,h2,h3,h4{font-family:var(--font-head);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin:0;}
 p{margin:0;line-height:1.5;color:var(--muted);font-size:var(--fs-base);}
+/* Slice 4.10v (D177, AUDIT-4.10 point 70): paragraphs avoid a single word on their last line where the browser can. */
+p{text-wrap:pretty;}
 button{font-family:inherit;cursor:pointer;}
 a{color:inherit;}
 button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
@@ -334,6 +336,8 @@ ul.check li:last-child{border-bottom:none;}
 .itxt a:focus-visible { outline: 2px solid var(--red); }
 .itxt.done, .itxt.done a{color:var(--muted); text-decoration:line-through;}
 .itxt.done .tag{text-decoration:none; display:inline-block;}
+/* Slice 4.10v (D177): a solo's band on its own muted line under the name; inline-block, so the row's underline or line-through never reaches it. */
+.itxt-by{display:inline-block;width:100%;margin-top:2px;font-size:var(--fs-sm);line-height:1.35;color:var(--muted);}
 ul.check li.mrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);}
 ul.check li.mrow:last-child{border-bottom:none;}
 ul.check li.mrow.mrow-stack{flex-direction:column;align-items:stretch;gap:8px;}
@@ -1516,8 +1520,22 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 .ex-today{color:var(--text);font-weight:600;}
 
 /* ---------- ACCOUNT & DATA as drawn (slice 4.8e, D132 point 7, D149) ---------- */
-#panel-account .acct-cols{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;}
-#panel-account .acct-col{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:22px;}
+#panel-account .acct-cols{display:flex;flex-direction:column;gap:22px;}
+#panel-account .acct-cols > .acct-group{min-width:0;}
+/* Slice 4.10v (D177, AUDIT-4.10 point 77): two columns from the same width as before (two 400 px columns + the gap),
+   with the groups in level pairs; Profile and Settings stretch to one height, Reset keeps its own. */
+@media (min-width:1150px){
+  #panel-account .acct-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;row-gap:22px;align-items:start;
+    grid-template-areas:"profile settings" "cloud reset" "backups .";}
+  #panel-account .acct-cols.no-cloud{grid-template-areas:"profile settings" "backups reset";}
+  #panel-account .acct-group[data-group="profile"]{grid-area:profile;align-self:stretch;}
+  #panel-account .acct-group[data-group="settings"]{grid-area:settings;align-self:stretch;}
+  #panel-account .acct-group[data-group="cloud"]{grid-area:cloud;}
+  #panel-account .acct-group[data-group="reset"]{grid-area:reset;}
+  #panel-account .acct-group[data-group="backups"]{grid-area:backups;}
+  #panel-account .acct-group[data-group="profile"] > .acct-card,
+  #panel-account .acct-group[data-group="settings"] > .acct-card{flex:1;}
+}
 #panel-account .acct-group{display:flex;flex-direction:column;gap:8px;}
 #panel-account .acct-group-title{margin:0;font-family:var(--font-head);font-size:var(--fs-sm);font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
 #panel-account .acct-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);}
@@ -1556,7 +1574,7 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 #panel-account .acct-switch.on .acct-switch-knob{background:var(--white);}
 #panel-account .acct-switch:focus-visible{outline:2px solid var(--blue-tint);outline-offset:2px;border-radius:var(--r-pill);}
 @media (max-width: 767px){
-  #panel-account .acct-cols, #panel-account .acct-col{gap:14px;}
+  #panel-account .acct-cols{gap:14px;}
   #panel-account .acct-btn{padding:0 12px;}
   #panel-account .acct-panel{padding-left:0;}
 }
@@ -1571,7 +1589,7 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 #panel-account .profile-card .account-name{font-size:20px;}
 #panel-account .profile-card .account-sync{font-size:var(--fs-md);}
 .avatar-ring.ring-xl { width:112px; height:112px; border-width:3px; padding:3px; }
-#panel-account .acct-cols > .acct-col > .acct-group:first-child{margin-top:0;}
+#panel-account .acct-cols > .acct-group:first-child{margin-top:0;}
 #panel-account .profile-card{display:block;width:100%;padding:18px 20px;text-align:left;color:inherit;font:inherit;cursor:pointer;}
 #panel-account .profile-card:hover{border-color:var(--ctl-line-hover);}
 #panel-account .profile-card:focus-visible{outline:2px solid var(--text-2);outline-offset:2px;}

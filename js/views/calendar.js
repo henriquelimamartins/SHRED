@@ -4,9 +4,9 @@
 // month white / year red, and a month picker opened from the title (page state only, nothing written).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
 import { state } from "../store.js?v=6";
-import { ui } from "../ui.js?v=2";
+import { ui } from "../ui.js?v=3";
 import { todayISO } from "../logic/dates.js?v=8";
-import { render } from "../render.js?v=52";
+import { render } from "../render.js?v=53";
 
 export function getEarliestYearMonth() {
   if(!state.streakDates || state.streakDates.length === 0) return { y: new Date().getFullYear(), m: new Date().getMonth() };

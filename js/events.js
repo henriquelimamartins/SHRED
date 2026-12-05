@@ -20,13 +20,13 @@
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
 import { defaultState, defaultDojoState, saveState, state, replaceState, backupBeforeReplace, migrate, newerSchema, NEWER_SCHEMA_MSG } from "./store.js?v=6";
 import { hasFirebase, auth, db, googleProvider, currentUser, cloudReady, cloudReadFailed, CLOUD_READ_FAILED_MSG, requestCloudWrite, loadFromCloud, signInWithPopup, signOut } from "./firebase.js?v=6";
-import { ui, showToast } from "./ui.js?v=2";
-import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJumpBack, cancelPhaseJumpBack } from "./logic/technique.js?v=51";
-import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=51";
-import { changeCalMonth, calCanGo } from "./views/calendar.js?v=51";
-import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=42";
-import { updateNav, render, updateAccountRow } from "./render.js?v=52";
-import { initDailySwipe } from "./views/daily-swipe.js?v=29";
+import { ui, showToast } from "./ui.js?v=3";
+import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJumpBack, cancelPhaseJumpBack } from "./logic/technique.js?v=52";
+import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=52";
+import { changeCalMonth, calCanGo } from "./views/calendar.js?v=52";
+import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=43";
+import { updateNav, render, updateAccountRow } from "./render.js?v=53";
+import { initDailySwipe } from "./views/daily-swipe.js?v=30";
 import { buildBackupFile, backupFileName, listDeviceBackups, parseBackupFile, isNewerCopy, restoredState, formatLocalTime, reasonLabel, MAX_BACKUP_FILE_BYTES, INVALID_BACKUP_MSG, NEWER_BACKUP_MSG } from "./logic/backup.js?v=3";
 
 // Slice 4.8e (D149): Restore and Reset open in place on the same page, so opening one closes the other.
@@ -71,7 +71,7 @@ export function confirmReset(){
   saveState();
   ui.resetConfirm=false;
   render();
-  showToast("Progress has been reset. Streak, calendar and SETUP were kept.");
+  showToast("Progress has been reset. Streak, calendar and Guitar Setup were kept.");
 }
 
 // --- Download / Restore backup (slice 3.8, D110) ---
@@ -283,7 +283,7 @@ document.addEventListener("click",function(e){
   if(t.classList.contains("account-auth")){
     ui.profileOpen = false; // slice 4.10i: Logout sits in the profile panel, which closes with it
     if(currentUser){ signOut(auth).then(() => { showToast("Logged out"); render(); }); } 
-    else { signInWithPopup(auth, googleProvider).catch(err => showToast("Login failed")); }
+    else { signInWithPopup(auth, googleProvider).catch(err => showToast("Sign-in failed")); }
     return;
   }
   if(t.classList.contains("side-search")){
@@ -352,7 +352,7 @@ document.addEventListener("click",function(e){
   else if(a==="activateday"){ setActiveDay(t.dataset.day); }
   else if(a==="resetactiveday"){ resetActiveDay(); }
   else if(a==="cloudsave"){ 
-    if(!currentUser) { showToast("Please login first to save to cloud."); return; }
+    if(!currentUser) { showToast("Please sign in first to save to cloud."); return; }
     if(newerSchema) { showToast(NEWER_SCHEMA_MSG); return; } // slice 3.4 (D105)
     // Slice 3.3 (D103): never write over cloud data this session has not read.
     if(!cloudReady) { showToast(cloudReadFailed ? CLOUD_READ_FAILED_MSG : "Cloud progress is still loading. Try again in a moment."); return; }
@@ -363,7 +363,7 @@ document.addEventListener("click",function(e){
     });
   }
   else if(a==="cloudload"){ 
-    if(!currentUser) { showToast("Please login first to load from cloud."); return; }
+    if(!currentUser) { showToast("Please sign in first to load from cloud."); return; }
     if(newerSchema) { showToast(NEWER_SCHEMA_MSG); return; } // slice 3.4 (D105)
     // Slice 3.1 (D101) migrate, 3.2 (D102) backup first, 3.3 (D103) read allows writes, 3.4 (D105) syncRev:
     // all inside loadFromCloud().

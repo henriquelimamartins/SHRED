@@ -21,7 +21,7 @@ test('the page holds every button: Save, Load, Download, Restore, Reset (groups 
   await expect(account.locator('.page-eyebrow')).toHaveText('Settings'); // slice 4.10i (D163 point 1)
   await expect(account.locator('.page-title')).toHaveText('Account & data');
   const cloud = account.locator('[data-group="cloud"]');
-  await expect(cloud).toContainText('Your progress syncs automatically when logged in.');
+  await expect(cloud).toContainText('Your progress syncs automatically when signed in.');
   await expect(cloud.locator('[data-action="cloudsave"]')).toHaveText('Save');
   await expect(cloud.locator('[data-action="cloudload"]')).toHaveText('Load');
   await expect(account.locator('[data-group="backups"] [data-action="downloadbackup"]')).toHaveText('Download');
@@ -45,7 +45,7 @@ test('signed in, the page names the account', async ({ page }) => {
   await expect(account.locator('.account-card .account-email')).toHaveText('tester@example.com');
   await expect(account.locator('.account-card .account-auth')).toHaveCount(0);
   await account.locator('.profile-card').click();
-  await expect(page.locator('#profile-dialog .account-auth')).toHaveText('Logout');
+  await expect(page.locator('#profile-dialog .account-auth')).toHaveText('Sign out');
 });
 
 test('opening the page writes nothing (device or cloud)', async ({ page }) => {
@@ -92,7 +92,7 @@ test.describe('desktop', () => {
     // Not part of the menu (not one of the 7 destinations, D11).
     await expect(page.locator('#sidebar-nav-inner [data-view="account"]')).toHaveCount(0);
     await row.click();
-    await expect(page.locator('#panel-account .account-auth')).toHaveText('Login');
+    await expect(page.locator('#panel-account .account-auth')).toHaveText('Sign in');
   });
 
   test('clicking it opens the page; the button shows as active and no menu item is', async ({ page }) => {
@@ -133,8 +133,8 @@ test.describe('phone', () => {
   test('Login is on the page and nowhere else on the phone (D125 point 4, D128)', async ({ page }) => {
     await openApp(page);
     const account = await accountPanel(page);
-    await expect(account.locator('.account-auth')).toHaveText('Login');
+    await expect(account.locator('.account-auth')).toHaveText('Sign in');
     await expect(page.locator('#authBtn')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: /^(Login|Logout)$/ })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: /^(Sign in|Sign out)$/ })).toHaveCount(1);
   });
 });

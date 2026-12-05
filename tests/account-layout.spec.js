@@ -39,11 +39,11 @@ test('rows as drawn: name, description and button; Reset in the dashed box; no e
   await openApp(page);
   const account = await accountPanel(page);
   const rows = {
-    save: ['Save to cloud', 'Your progress syncs automatically when logged in. Push a save by hand.', 'cloudsave', 'Save'],
+    save: ['Save to cloud', 'Your progress syncs automatically when signed in. Push a save by hand.', 'cloudsave', 'Save'],
     load: ['Load from cloud', 'Pull your latest cloud progress. A backup is saved on this device first.', 'cloudload', 'Load'],
     download: ['Download backup', 'Save a copy of your progress as a file.', 'downloadbackup', 'Download'],
     restore: ['Restore backup', 'From a copy on this device or from a file.', 'openrestore', 'Restore'],
-    reset: ['Reset progress', 'Erases Technique, Improv, Theory and Creative progress. Your streak, calendar and SETUP are kept. A backup is saved on this device first.', 'reset', 'Reset'],
+    reset: ['Reset progress', 'Erases Technique, Improv, Theory and Creative progress. Keeps your streak, calendar and Guitar Setup; backs up first.', 'reset', 'Reset'],
   };
   for (const [id, [name, sub, action, label]] of Object.entries(rows)) {
     const row = account.locator(`[data-row="${id}"]`);
@@ -64,9 +64,9 @@ test('signed out (B1): Cloud sync stays and its buttons ask for login, nothing w
   const account = await accountPanel(page);
   await expect(account.locator('[data-group="cloud"]')).toBeVisible();
   await account.locator('[data-action="cloudsave"]').click();
-  await expect(toast(page)).toHaveText('Please login first to save to cloud.');
+  await expect(toast(page)).toHaveText('Please sign in first to save to cloud.');
   await account.locator('[data-action="cloudload"]').click();
-  await expect(toast(page)).toHaveText('Please login first to load from cloud.');
+  await expect(toast(page)).toHaveText('Please sign in first to load from cloud.');
   expect(await localSaved(page)).toEqual(before);
 });
 

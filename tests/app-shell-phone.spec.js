@@ -53,10 +53,12 @@ test.describe('phone', () => {
     for (const view of ['home', 'daily', 'technique', 'improv', 'dojo', 'library', 'setup', 'more']) {
       if (view === 'more') await openMore(page); else await openView(page, view);
       await expect(page.locator('.side-search:visible')).toHaveCount(0);
-      await expect(page.getByRole('button', { name: /^(Login|Logout)$/ })).toHaveCount(0);
+      // Slice 4.10v (D177): Login / Logout are now "Sign in" / "Sign out"; HOME's own "Sign in" button (4.10j) only
+      // opens Account & data, so the check looks for the page's sign-in control itself.
+      await expect(page.locator('.account-auth:visible')).toHaveCount(0);
     }
     await openView(page, 'account');
-    await expect(page.getByRole('button', { name: /^(Login|Logout)$/ })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: /^(Sign in|Sign out)$/ })).toHaveCount(1);
   });
 
   // Slice 4.10j (D164 points 1 and 2): the brand row (logo + account button) above the page header (date, title, pill).
@@ -96,7 +98,7 @@ test.describe('phone', () => {
     await expect(more.locator('[data-rail]')).toHaveCount(0);
     expect(await more.locator('.more-group').evaluateAll((g) => g.map((x) => x.dataset.group))).toEqual(['resources', 'tools', 'account']);
     expect(await rowTexts(more.locator('[data-group="resources"] .more-row'))).toEqual(['Library']);
-    expect(await rowTexts(more.locator('[data-group="tools"] .more-row'))).toEqual(['Guitar setup']);
+    expect(await rowTexts(more.locator('[data-group="tools"] .more-row'))).toEqual(['Guitar Setup']);
     expect(await rowTexts(more.locator('[data-group="account"] .more-row'))).toEqual(['Cloud sync', 'Download backup', 'Restore backup', 'Reset progress']);
     await expect(more.locator('[data-group="tools"] .more-row-sub')).toHaveText('PRS SE CE 24 · E Standard');
     await expect(more.locator('[data-row="reset"] .more-row-label')).toHaveCSS('color', 'rgb(255, 92, 97)');

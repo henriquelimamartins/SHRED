@@ -94,7 +94,7 @@ test('done items stay visible in grey, without a line through', async ({ page })
   await openApp(page, { localState: beginner(['p1.c.0']) });
   await openView(page, 'technique');
   const done = tech(page).locator('.itxt.done a').first();
-  await expect(done).toHaveText('Alt Picking Pt. 1');
+  await expect(done).toHaveText('Alternate Picking (Part 1)');
   const deco = await done.evaluate((a) => getComputedStyle(a).textDecorationLine);
   expect(deco).not.toContain('line-through');
   await expect(done).toHaveCSS('color', 'rgb(160, 160, 170)');

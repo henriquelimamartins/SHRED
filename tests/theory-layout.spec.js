@@ -7,7 +7,8 @@ const { baseState, TEST_USER, USER_DOC } = require('./support/fixtures');
 
 const dojo = (page) => page.locator('#panel-dojo');
 const box = async (loc) => { const b = await loc.boundingBox(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }; };
-const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2705}\u{274C}]/u;
+// 4.10v (D177): the music signs ♭ ♮ ♯ (U+266D–266F) sit in the same Unicode block as emoji but are text, so they are left out.
+const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{266C}\u{2670}-\u{27BF}\u{2B50}\u{2705}\u{274C}]/u;
 
 test('desktop: READ on the left, PLAY on the right; phone: stacked in that order (Audio moved to Settings, D149)', async ({ page, isMobile }) => {
   await openApp(page);
@@ -79,7 +80,7 @@ test('Codex list and module as drawn: title with Back, intro, rows with a book i
   ]);
   await list.locator('[data-id="3"]').click();
   // Note names stay as written in headings (b2, not B2).
-  await expect(dojo(page).locator('#dojo-codex-reader h3').nth(1)).toHaveText('Phrygian Tension (b2)');
+  await expect(dojo(page).locator('#dojo-codex-reader h3').nth(1)).toHaveText('Phrygian Tension (♭2)');
 });
 
 test('each "Where to listen" carries its kind (D140, D148 point 8)', async ({ page }) => {
@@ -106,7 +107,7 @@ test('B1 corrections are in place (D148 point 8)', async ({ page }) => {
   const opts = data.qs.flatMap((q) => q.opts);
   expect(opts).toContain('G string, 10th fret (F)');
   expect(opts).not.toContain('G string, 12th fret (G)');
-  expect(opts).toContain('Ab, F#, G');
+  expect(opts).toContain('A♭, F♯, G'); // 4.10v (D177): ♯ / ♭
   expect(all).not.toContain('the brain interprets');
   expect(all).not.toContain('almost all acoustic');
   expect(all).not.toContain('Major 2nd (9th)');

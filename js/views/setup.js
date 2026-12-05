@@ -5,8 +5,8 @@
 // (I12) can later sit beside each step; "‹ More" on the phone. Values come from data/setup.js, unchanged.
 // Slice 4.5b (D125, D126): the drawn page header (muted eyebrow + large title).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
-import { setupData } from "../data/setup.js?v=1";
-import { pageHeader, backToMore } from "./shell.js?v=34";
+import { setupData } from "../data/setup.js?v=2";
+import { pageHeader, backToMore } from "./shell.js?v=35";
 import { state } from "../store.js?v=6";
 
 // Tunings offered, in menu order (owner, D138: all six kept until I01).
@@ -23,7 +23,7 @@ export function formatGauge(g){
   var inches = gaugeInches(g);
   return inches === g ? g : inches + ' (' + g + ')';
 }
-// "10-46" -> '0.010" - 0.046"' (anything else is returned as it is).
+// "10-46" -> '0.010″–0.046″' (anything else is returned as it is).
 export function gaugeInches(g){
   var parts = g.split('-');
   if(parts.length === 2) {
@@ -31,7 +31,7 @@ export function gaugeInches(g){
     var p2 = parseInt(parts[1], 10);
     var s1 = (p1 >= 10 && p1 <= 19) ? "0.0" + p1 : "0." + p1;
     var s2 = (p2 >= 10 && p2 <= 99) ? "0.0" + p2 : "0." + p2;
-    return s1 + '" - ' + s2 + '"';
+    return s1 + '\u2033\u2013' + s2 + '\u2033';
   }
   return g;
 }
@@ -55,12 +55,12 @@ function tile(label, value, sub){
 // The measurement tiles (labels as drawn on the 4.6 boards).
 export function setupTiles(guitar, conf){
   var t = [tile('String Gauge', conf.gauge, gaugeInches(conf.gauge))];
-  if(guitar === "prs") t.push(tile('Tremolo Float', '1.6 mm', '1/16" off body'));
-  t.push(tile('Neck Relief', conf.relief + ' mm', 'at 8th fret'));
-  t.push(tile('Action · Low E', conf.actBass + ' mm', 'at 12th fret'));
-  t.push(tile('Action · High E', conf.actTreb + ' mm', 'at 12th fret'));
-  t.push(tile('Pickup · Neck', '2.5 mm', 'to string'));
-  t.push(tile('Pickup · Bridge', '1.5 mm', 'to string'));
+  if(guitar === "prs") t.push(tile('Tremolo Float', '1.6\u00a0mm', '1/16\u2033 off body'));
+  t.push(tile('Neck Relief', conf.relief + '\u00a0mm', 'at 8th fret'));
+  t.push(tile('Action · Low E', conf.actBass + '\u00a0mm', 'at 12th fret'));
+  t.push(tile('Action · High E', conf.actTreb + '\u00a0mm', 'at 12th fret'));
+  t.push(tile('Pickup · Neck', '2.5\u00a0mm', 'to string'));
+  t.push(tile('Pickup · Bridge', '1.5\u00a0mm', 'to string'));
   return t;
 }
 
@@ -80,15 +80,15 @@ export function setupSteps(guitar, conf){
     'Fit the new strings, seat each one in its saddle slot, and tune up to pitch from below. Stretch each string by gently pulling it away from the fretboard along its length, then retune; repeat until it stays in tune. Measuring before the strings settle gives false readings.'
   ]});
   if(isPrs) steps.push({ title: 'Set the Tremolo Float', paras: [
-    'The PRS tremolo sits parallel to the body, with a gap of about 1.6 mm (1/16") underneath it. To change it, remove the back cavity cover and turn the two claw screws about a quarter turn at a time: tighten to pull the bridge down, loosen to let it rise. Retune after every turn, because the strings and springs balance each other.',
+    'The PRS tremolo sits parallel to the body, with a gap of about 1.6\u00a0mm (1/16\u2033) underneath it. To change it, remove the back cavity cover and turn the two claw screws about a quarter turn at a time: tighten to pull the bridge down, loosen to let it rise. Retune after every turn, because the strings and springs balance each other.',
     'If you change the saddle heights later, check the float again.'
   ]});
   steps.push({ title: 'Adjust Neck Relief (Truss Rod)', paras: [
-    'Capo the 1st fret and hold the Low E down at the last fret. At the 8th fret, measure the gap between the bottom of the string and the top of the fret with a feeler gauge: aim for <b>' + conf.relief + ' mm</b>.',
+    'Capo the 1st fret and hold the Low E down at the last fret. At the 8th fret, measure the gap between the bottom of the string and the top of the fret with a feeler gauge: aim for <b>' + conf.relief + '\u00a0mm</b>.',
     'Too much gap: tighten the truss rod (clockwise, looking at the headstock) an eighth of a turn at a time. No gap: loosen it (anticlockwise). Retune and give the neck a few minutes to settle before measuring again.'
   ]});
   steps.push({ title: 'Set the String Action', paras: [
-    'Measure at the 12th fret, from the top of the fret to the bottom of the string. Set the Low E to <b>' + conf.actBass + ' mm</b> and the High E to <b>' + conf.actTreb + ' - ' + (conf.actTreb + 0.1).toFixed(1) + ' mm</b>.',
+    'Measure at the 12th fret, from the top of the fret to the bottom of the string. Set the Low E to <b>' + conf.actBass + '\u00a0mm</b> and the High E to <b>' + conf.actTreb + '\u2013' + (conf.actTreb + 0.1).toFixed(1) + '\u00a0mm</b>.',
     (isPrs
       ? 'Raise or lower each saddle with the small Allen key on its height screws, and set the middle strings so the saddles follow the ' + g.radius + ' fretboard radius.'
       : 'Turn the two thumbwheels of the Tune-o-matic bridge: the bass-side wheel sets the Low E, the treble-side wheel the High E. The saddles already follow the ' + g.radius + ' fretboard radius.') +
@@ -100,7 +100,7 @@ export function setupSteps(guitar, conf){
     ' Retune the open string after every adjustment and repeat until both match.'
   ]});
   steps.push({ title: 'Adjust Pickup Height', paras: [
-    'Hold the Low E down at the last fret (' + (isPrs ? '24th' : '22nd') + ') and measure from the top of the pickup to the bottom of the string; repeat with the High E. With the height screws, set the bass side to <b>2.5 mm</b> and the treble side to <b>1.5 mm</b>.',
+    'Hold the Low E down at the last fret (' + (isPrs ? '24th' : '22nd') + ') and measure from the top of the pickup to the bottom of the string; repeat with the High E. With the height screws, set the bass side to <b>2.5\u00a0mm</b> and the treble side to <b>1.5\u00a0mm</b>.',
     'Too close, and the magnets pull on the strings: sustain suffers and notes can go out of tune. Keeping the bass side a little lower keeps the low end tight under high gain.'
   ]});
   return steps;
@@ -148,7 +148,7 @@ export function renderSetup(){
   html += pageHeader('Tools · Gear optimization', 'Guitar Setup');
 
   html += '<div class="setup-fields">' +
-    field('Guitar', 'setGuitar', [["prs", 'PRS (25")'], ["epi", 'Les Paul (24.75")']], guitar) +
+    field('Guitar', 'setGuitar', [["prs", 'PRS (25\u2033)'], ["epi", 'Les Paul (24.75\u2033)']], guitar) +
     field('Tuning', 'setTuning', TUNINGS, tuning) + '</div>';
 
   html += '<section class="setup-measure" aria-labelledby="setup-measure-title"><h2 id="setup-measure-title" class="setup-measure-title">Recommended Measurements</h2>' +

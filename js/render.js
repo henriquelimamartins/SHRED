@@ -20,22 +20,22 @@
 // (view id `more`, phone only) instead of a sheet. Login / Logout live only on the Account & data page (D125 point 4).
 // Slice 4.10d (D152 points 1, 4, 8; D154 point 1): sidebar order logo, Search, the menu (HOME, DAILY, a thin line,
 // PILLARS, a thin line, RESOURCES), a thin line, the rails, the account row. The Today block and the sub-items leave.
-import { ui } from "./ui.js?v=2";
+import { ui } from "./ui.js?v=3";
 import { BHGS_PACK } from "./pack.js?v=1";
 import { ensureDailyReset } from "./logic/dates.js?v=8";
-import { initCalCarousel } from "./views/calendar.js?v=51";
-import { renderHome, watchHomeHeader } from "./views/home.js?v=51";
-import { renderTechnique } from "./views/technique.js?v=37";
-import { renderDaily, watchDailyHeader } from "./views/daily.js?v=51";
-import { renderImprov } from "./views/improv.js?v=42";
-import { renderLibrary } from "./views/library.js?v=52";
-import { renderSetup, watchSetupVideo } from "./views/setup.js?v=41";
-import { renderDojoView } from "./views/dojo.js?v=42";
-import { renderRails } from "./views/rails.js?v=36";
-import { renderAccount, renderProfilePanel } from "./views/account.js?v=35";
+import { initCalCarousel } from "./views/calendar.js?v=52";
+import { renderHome, watchHomeHeader } from "./views/home.js?v=52";
+import { renderTechnique } from "./views/technique.js?v=38";
+import { renderDaily, watchDailyHeader } from "./views/daily.js?v=52";
+import { renderImprov } from "./views/improv.js?v=43";
+import { renderLibrary } from "./views/library.js?v=53";
+import { renderSetup, watchSetupVideo } from "./views/setup.js?v=42";
+import { renderDojoView } from "./views/dojo.js?v=43";
+import { renderRails } from "./views/rails.js?v=37";
+import { renderAccount, renderProfilePanel } from "./views/account.js?v=36";
 import { currentUser } from "./firebase.js?v=6";
-import { renderMore } from "./views/more.js?v=34";
-import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=34";
+import { renderMore } from "./views/more.js?v=35";
+import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=35";
 
 // Slice 4.10r (D173, AUDIT point 56): the sidebar's middle part (menu + rails) scrolls between the fixed logo / Search
 // and the fixed account row. While it holds more than it shows, its last visible line fades (`is-overflow`); scrolled

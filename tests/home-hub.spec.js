@@ -71,8 +71,8 @@ test('Today\'s key: the DAILY chords of today\'s key; today\'s box and string, a
   const ex = page.locator('#panel-improv .improv-gate .improv-ex');
   const oneString = await ex.nth(0).locator('.ex-today').first().textContent(); // "One-String Doom": the string
   const box = await ex.nth(1).locator('.ex-today').allTextContents(); // "The 4-Fret Box": "a and b", "box n of the … pentatonic"
-  const [lo, hi] = box[0].split(' and ');
-  const n = box[1].match(/^box (\d)/)[1];
+  const [lo, hi] = box[0].split(/\s+and\s+/);
+  const n = box[1].match(/^box\s(\d)/)[1];
   await openView(page, 'home');
   await expect(card.locator('.hk-tile-label')).toHaveText(['4-Fret Box', 'One-String Doom']);
   await expect(card.locator('.hk-tile-val')).toHaveText([`Box ${n} · frets ${lo}–${hi}`, `${oneString} string`]);
@@ -84,7 +84,7 @@ test('every block practised: "Session complete", all tiles done and "Open DAILY"
   await openApp(page, { localState: baseState({ phaseIndex: 1, practiced, streakDates: ['2026-11-10'] }) });
   const brief = home(page).locator('.home-brief');
   await expect(brief.locator('.hb-next')).toHaveText('Session complete');
-  await expect(brief.locator('.hb-next-sub')).toHaveText('All 4 blocks practised');
+  await expect(brief.locator('.hb-next-sub')).toHaveText('All 4 blocks practiced');
   await expect(brief.locator('.hb-tile.done')).toHaveCount(4);
   await expect(brief.locator('.hb-tile.next')).toHaveCount(0);
   await expect(brief.locator('.hb-meta')).toHaveText('4 of 4 · 60 min');
@@ -94,7 +94,7 @@ test('every block practised: "Session complete", all tiles done and "Open DAILY"
 test('the tiles name each block and its state for screen readers (text in the tile, the visible parts hidden from them)', async ({ page }) => {
   await openApp(page, { localState: baseState({ phaseIndex: 1, practiced: { 'warmup.Tue': true } }) });
   const tiles = home(page).locator('.hb-tile');
-  await expect(tiles.locator('.home-sr')).toHaveText(['Warm-Up, 5 min, practised', 'Focused, 30 + 5 min, next', 'Improv & Expression, 15 min, not practised yet', 'Cool-Down, 5 min, not practised yet']);
+  await expect(tiles.locator('.home-sr')).toHaveText(['Warm-Up, 5 min, practiced', 'Focused, 30 + 5 min, next', 'Improv & Expression, 15 min, not practiced yet', 'Cool-Down, 5 min, not practiced yet']);
   expect(await tiles.evaluateAll((t) => t.filter((x) => x.hasAttribute('aria-label')).length)).toBe(0);
   // Everything else in a tile is decoration for screen readers.
   const shown = await tiles.evaluateAll((t) => t.flatMap((x) => [...x.children].filter((c) => !c.classList.contains('home-sr') && c.getAttribute('aria-hidden') !== 'true').map((c) => c.className)));

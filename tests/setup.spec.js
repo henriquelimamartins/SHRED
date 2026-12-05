@@ -28,7 +28,7 @@ async function goTo(page, view) {
 async function measurements(page) {
   return setup(page).locator('.setup-tile').evaluateAll((ts) => Object.fromEntries(ts.map((t) => [
     t.querySelector('.setup-tile-label').textContent,
-    t.querySelector('.setup-tile-val').textContent + ' ' + t.querySelector('.setup-tile-sub').textContent,
+    (t.querySelector('.setup-tile-val').textContent + ' ' + t.querySelector('.setup-tile-sub').textContent).replace(/\u00a0/g, ' '), // 4.10v: "0.18\u00a0mm"
   ])));
 }
 
@@ -43,8 +43,8 @@ test('default: PRS, E Standard, 7 steps including the tremolo float', async ({ p
   expect(await tuningSelect(page).locator('option').allTextContents())
     .toEqual(['E Standard', 'Drop D', 'D Standard', 'Drop C', 'C Standard', 'DADFAE']);
   expect(await measurements(page)).toEqual({
-    'String Gauge': '10-46 0.010" - 0.046"',
-    'Tremolo Float': '1.6 mm 1/16" off body',
+    'String Gauge': '10-46 0.010″–0.046″',
+    'Tremolo Float': '1.6 mm 1/16″ off body',
     'Neck Relief': '0.15 mm at 8th fret',
     'Action · Low E': '1.5 mm at 12th fret',
     'Action · High E': '1.1 mm at 12th fret',
@@ -57,7 +57,7 @@ test('default: PRS, E Standard, 7 steps including the tremolo float', async ({ p
     'Adjust Neck Relief (Truss Rod)', 'Set the String Action', 'Set Intonation', 'Adjust Pickup Height',
   ]);
   await expect(setup(page)).toContainText('at the last fret (24th)');
-  await expect(setup(page)).toContainText('the High E to 1.1 - 1.2 mm');
+  await expect(setup(page)).toContainText('the High E to 1.1–1.2 mm') // 4.10v (D177): en dash for the range;
   await expect(setup(page).getByRole('button', { name: 'Official PRS Setup Guide' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('setup-prs.png'), fullPage: true });
   expect(unexpectedConsoleErrors(monitor)).toEqual([]);
@@ -71,7 +71,7 @@ test('Les Paul: no tremolo row or step, 22nd fret, Les Paul video; choice stored
   expect((await localSaved(page)).setupGuitar).toBe('epi');
   const m = await measurements(page);
   expect(m['Tremolo Float']).toBeUndefined();
-  expect(m['String Gauge']).toBe('10-48 0.010" - 0.048"');
+  expect(m['String Gauge']).toBe('10-48 0.010″–0.048″');
   expect(m['Neck Relief']).toBe('0.18 mm at 8th fret');
   expect(m['Action · Low E']).toBe('1.6 mm at 12th fret');
   expect(m['Action · High E']).toBe('1.2 mm at 12th fret');
@@ -122,7 +122,7 @@ test('saved choices from state are shown on load (Les Paul, Drop D)', async ({ p
   await goTo(page, 'setup');
   await expect(guitarSelect(page)).toHaveValue('epi');
   await expect(tuningSelect(page)).toHaveValue('drop_d');
-  expect((await measurements(page))['String Gauge']).toBe('10-54 0.010" - 0.054"');
+  expect((await measurements(page))['String Gauge']).toBe('10-54 0.010″–0.054″');
 });
 
 test('changing Setup does not touch progress, streak or other state', async ({ page }) => {
@@ -151,6 +151,6 @@ test('the note names the chosen gauge, tuning, guitar and scale (fixed in 4.8b, 
   const note = setup(page).locator('.setup-note');
   await expect(note).toContainText('10-54');
   await expect(note).toContainText('Drop D');
-  await expect(note).toContainText('Epiphone Les Paul Standard (24.75" scale)');
-  await expect(note).not.toContainText('25" scale');
+  await expect(note).toContainText('Epiphone Les Paul Standard (24.75″ scale)');
+  await expect(note).not.toContainText('25″ scale');
 });

@@ -21,8 +21,8 @@ var TOAST_ICONS = {
 export function toastKind(msg){
   var m = String(msg);
   if(/^(Updated with newer progress|Cloud progress is still loading|No cloud data found|Global search)/.test(m)) return "info";
-  if(/^(Could not back up|Could not create|Error |Login failed|This file is not)/.test(m)) return "error";
-  if(/^(Could not reach|Your progress was saved by a newer|This backup was made by a newer|Newer progress from another device|Please login first|This backup is no longer)/.test(m)) return "warn";
+  if(/^(Could not back up|Could not create|Error |Sign-in failed|This file is not)/.test(m)) return "error";
+  if(/^(Could not reach|Your progress was saved by a newer|This backup was made by a newer|Newer progress from another device|Please sign in first|This backup is no longer)/.test(m)) return "warn";
   return "success";
 }
 function toastStack(){

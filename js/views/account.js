@@ -17,13 +17,13 @@
 // (`ui.profileOpen`); nothing is written. Buttons end without punctuation ("Restore", "Reset", "From file").
 import { hasFirebase, currentUser } from "../firebase.js?v=6";
 import { state } from "../store.js?v=6";
-import { ui } from "../ui.js?v=2";
+import { ui } from "../ui.js?v=3";
 import { listDeviceBackups, formatLocalTime, reasonLabel } from "../logic/backup.js?v=3";
-import { pageHeader, avatar, accountName, syncState, backToMore } from "./shell.js?v=34";
+import { pageHeader, avatar, accountName, syncState, backToMore } from "./shell.js?v=35";
 import { totalStreak, currentStreak, localISO } from "../logic/dates.js?v=8";
-import { renderRail, techniqueRail, improvRail, theoryRail } from "./rails.js?v=36";
-import { phaseSummary } from "./technique.js?v=37";
-import { PHASES } from "../data/bhgs.js?v=1";
+import { renderRail, techniqueRail, improvRail, theoryRail } from "./rails.js?v=37";
+import { phaseSummary } from "./technique.js?v=38";
+import { PHASES } from "../data/bhgs.js?v=2";
 import { BHGS_PACK } from "../pack.js?v=1";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
@@ -102,8 +102,8 @@ function accountCard(){
   }
   if(!currentUser){
     return '<div class="account-card acct-card"><div class="account-id">'+avatar("lg")+'<div class="account-who">'+
-      '<div class="account-name">Not signed in</div><p class="account-note">Your progress is saved on this device only. Log in to keep it in your account.</p></div>'+
-      '<button type="button" class="acct-btn account-auth">Login</button></div></div>';
+      '<div class="account-name">Not signed in</div><p class="account-note">Your progress is saved on this device only. Sign in to keep it in your account.</p></div>'+
+      '<button type="button" class="acct-btn account-auth">Sign in</button></div></div>';
   }
   var s=syncState();
   return '<button type="button" class="account-card acct-card profile-card" data-action="profile" aria-haspopup="dialog" aria-expanded="'+!!ui.profileOpen+'">'+
@@ -165,20 +165,20 @@ export function renderProfilePanel(){
     '<div class="profile-meta"><span class="profile-google">' + acctIcon('google', 'profile-meta-ic') + 'Signed in with Google</span>' +
     '<span class="profile-sync"><i class="sync-dot ' + s.tone + '"></i>' + s.text + '</span></div></div>' +
     '<div class="profile-stats">' +
-      stat('Practising since', since) +
+      stat('Practicing since', since) +
       stat('Days logged', String(totalStreak())) +
       stat('Current streak', daysText(currentStreak())) +
       stat('Longest streak', daysText(longestStreak(days))) +
     '</div>' +
     '<h3 class="profile-subhead">Pillars</h3><div class="profile-rails">' + profileRails() + '</div>' +
-    '<button type="button" class="profile-logout account-auth">' + acctIcon('logout', 'profile-logout-ic') + 'Logout</button>' +
+    '<button type="button" class="profile-logout account-auth">' + acctIcon('logout', 'profile-logout-ic') + 'Sign out</button>' +
     '</div>';
   return html;
 }
 
 function cloudGroup(){
   return group('cloud', 'Cloud sync', '<div class="acct-card acct-list">' +
-    row({ id: 'save', icon: 'upload', name: 'Save to cloud', sub: 'Your progress syncs automatically when logged in. Push a save by hand.', control: btn('cloudsave', 'Save', ' aria-describedby="acct-s-save"' + off()) }) +
+    row({ id: 'save', icon: 'upload', name: 'Save to cloud', sub: 'Your progress syncs automatically when signed in. Push a save by hand.', control: btn('cloudsave', 'Save', ' aria-describedby="acct-s-save"' + off()) }) +
     row({ id: 'load', icon: 'cloudload', name: 'Load from cloud', sub: 'Pull your latest cloud progress. A backup is saved on this device first.', control: btn('cloudload', 'Load', ' aria-describedby="acct-s-load"' + off()) }) +
     '</div>');
 }
@@ -205,11 +205,11 @@ function settingsGroup(){
 function resetGroup(){
   var panel = '';
   if(ui.resetConfirm){
-    panel = '<p class="text-warn acct-warn"><b>Reset all progress?</b> This erases Technique, Improv, Theory and Creative progress. Your streak, calendar and SETUP are kept. A backup is saved on this device first.</p>'+
+    panel = '<p class="text-warn acct-warn"><b>Reset all progress?</b> This erases Technique, Improv, Theory and Creative progress. Your streak, calendar and Guitar Setup are kept. A backup is saved on this device first.</p>'+
       '<div class="acct-actions"><button type="button" class="acct-btn" data-action="cancelreset">Cancel</button><button type="button" class="acct-btn danger" data-action="confirmreset">Yes, reset progress</button></div>';
   }
   return group('reset', 'Reset', '<div class="acct-list acct-danger">' +
-    row({ id: 'reset', icon: 'warn', name: 'Reset progress', sub: 'Erases Technique, Improv, Theory and Creative progress. Your streak, calendar and SETUP are kept. A backup is saved on this device first.',
+    row({ id: 'reset', icon: 'warn', name: 'Reset progress', sub: 'Erases Technique, Improv, Theory and Creative progress. Keeps your streak, calendar and Guitar Setup; backs up first.',
       control: btn('reset', 'Reset', ' aria-describedby="acct-s-reset" aria-expanded="' + !!ui.resetConfirm + '"' + (ui.resetConfirm ? ' aria-controls="acct-panel-reset"' : '')),
       panel: panel }) +
     '</div>');
@@ -217,13 +217,15 @@ function resetGroup(){
 
 export function renderAccount(){
   var html=backToMore()+pageHeader('Settings','Account &amp; data');
-  html+='<div class="acct-cols"><div class="acct-col">'+
+  // Slice 4.10v (D177, AUDIT-4.10 point 77): one grid of groups instead of two columns, so on desktop the groups sit in
+  // level pairs: Profile | Settings (same height), Cloud sync | Reset (level tops, Reset at its own height), Backups
+  // below on the left. The order below is the phone's (stacked) and the reading order.
+  html+='<div class="acct-cols'+(hasFirebase ? '' : ' no-cloud')+'">'+
     group('profile', 'Profile', accountCard())+
     (hasFirebase ? cloudGroup() : '')+
     backupsGroup()+
-    '</div><div class="acct-col">'+
     settingsGroup()+
     resetGroup()+
-    '</div></div>';
+    '</div>';
   return html;
 }

@@ -128,7 +128,7 @@ test.describe('signed in', () => {
     // Slice 4.10i (D163 point 3): Logout lives in the profile panel, opened from the PROFILE card.
     await accountPanel(page);
     await page.locator('#panel-account .profile-card').click();
-    await expect(page.locator('#profile-dialog .account-auth')).toHaveText('Logout');
+    await expect(page.locator('#profile-dialog .account-auth')).toHaveText('Sign out');
     await page.screenshot({ path: testInfo.outputPath('signed-in-home.png') });
   });
 
@@ -169,7 +169,7 @@ test.describe('Reset Everything', () => {
     await openApp(page, { localState: progressState({ schemaVersion: 1, futureField: 'x' }) });
     await (await accountPanel(page)).locator('[data-action="reset"]').click();
     await (await accountPanel(page)).locator('[data-action="confirmreset"]').click();
-    await expect(page.locator('#toast')).toHaveText('Progress has been reset. Streak, calendar and SETUP were kept.');
+    await expect(page.locator('#toast')).toHaveText('Progress has been reset. Streak, calendar and Guitar Setup were kept.');
 
     await expect(altLevel(page)).toHaveText('0 / 5');
     const saved = await localSaved(page);

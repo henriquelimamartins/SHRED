@@ -84,7 +84,7 @@ test('signed out: the Account card says "Not signed in" once', async ({ page }) 
   await openApp(page, { localState: baseState() });
   const account = await accountPanel(page);
   await expect(account.locator('.account-name')).toHaveText('Not signed in');
-  await expect(account.locator('.account-note')).toHaveText('Your progress is saved on this device only. Log in to keep it in your account.');
+  await expect(account.locator('.account-note')).toHaveText('Your progress is saved on this device only. Sign in to keep it in your account.');
   expect((await account.locator('.account-card').innerText()).match(/Not signed in/g)).toHaveLength(1);
 });
 

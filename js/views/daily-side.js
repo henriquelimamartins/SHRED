@@ -5,13 +5,13 @@
 // Slice 4.10m (D167): HOME's circle is interactive too (homeCircle); DAILY's markup is unchanged.
 // Desktop only (hidden on the phone by CSS, D133 point 2). Everything here only reads the state; the key picked
 // on the circle lives in `ui.dailyKey` (page state, back to today's key on reload) and is never saved.
-import { PHASES, ESSENTIAL, ESSENTIAL_URL } from "../data/bhgs.js?v=1";
+import { PHASES, ESSENTIAL, ESSENTIAL_URL } from "../data/bhgs.js?v=2";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { state } from "../store.js?v=6";
-import { ui } from "../ui.js?v=2";
+import { ui } from "../ui.js?v=3";
 import { BHGS_PACK } from "../pack.js?v=1";
 import { todayName, isWeekendDay, localISO } from "../logic/dates.js?v=8";
-import { improvKeyOfDay } from "./improv.js?v=42";
+import { improvKeyOfDay } from "./improv.js?v=43";
 
 function svg(path, cls){
   return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"></path></svg>';
@@ -50,13 +50,13 @@ function microCard(day){
   var dates = weekDates(), logged = state.streakDates || [];
   html += '<div class="dc-week">' + WEEK.map(function(d, i){
     var name = ESSENTIAL[d], ticked = logged.indexOf(dates[i]) >= 0, cur = d === day;
-    var label = DAY_FULL[d] + ': ' + name + (ticked ? ', practised' : '');
+    var label = DAY_FULL[d] + ': ' + name + (ticked ? ', practiced' : '');
     return '<div class="dc-tile' + (cur ? ' cur' : '') + (ticked ? ' ticked' : '') + '" data-day="' + d + '" role="img" aria-label="' + label + '">' +
       '<span class="dc-tile-day">' + d + '</span><span class="dc-tile-ic">' + svg(ticked ? TICK : MICRO_ICONS[name], ticked ? 'tick' : '') + '</span>' +
-      '<span class="dc-tile-name">' + name + '</span></div>';
+      '<span class="dc-tile-name">' + name.replace(/-/g, '\u2011') + '</span></div>';
   }).join('') + '</div>';
   // The Friday card leaves out this sentence (owner, AUDIT-4.10 point 24): its own line already says it.
-  if(day !== "Fri") html += '<p class="dc-foot">Friday has no separate video: the whole Focused block reinforces your weakest skill. A tick = a day you practised.</p>';
+  // Slice 4.10v (D177, AUDIT-4.10 point 78): the Friday sentence is gone on every day (D162 removed it on Friday only).
   return html + '</section>';
 }
 

@@ -142,7 +142,7 @@ test.describe('gates', () => {
 test.describe('daily transposition target', () => {
   // The key rotates through 12 keys by local day of the year (day 314 = 10 Nov 2026 → 314 % 12 = 2).
   const cases = [
-    { now: '2026-11-10T12:00:00Z', key: 'C# minor', style: 'Sabbath / Doom Core' },
+    { now: '2026-11-10T12:00:00Z', key: 'C♯ minor', style: 'Sabbath / Doom Core' },
     { now: '2026-11-11T12:00:00Z', key: 'C minor', style: 'Sludge / Heavy Drop' },
     { now: '2026-11-20T12:00:00Z', key: 'E minor', style: 'Classic Heavy / Thrash' }, // day 324 % 12 = 0
     { now: '2027-01-01T12:00:00Z', key: 'B minor', style: 'Prog / Melodic Death' }, // day 1

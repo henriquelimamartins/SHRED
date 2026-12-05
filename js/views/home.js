@@ -17,21 +17,21 @@
 // Slice 4.5a (D124): the Cloud Sync card moved to the Account & data page (js/views/account.js).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
 import { state } from "../store.js?v=6";
-import { ui } from "../ui.js?v=2";
+import { ui } from "../ui.js?v=3";
 import { hasFirebase, currentUser } from "../firebase.js?v=6";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { renderRails } from "./rails.js?v=36";
-import { streakLine, streakPill } from "./streak.js?v=15";
-import { icon, sidebarLogo, avatar, syncState } from "./shell.js?v=34";
+import { renderRails } from "./rails.js?v=37";
+import { streakLine, streakPill } from "./streak.js?v=16";
+import { icon, sidebarLogo, avatar, syncState } from "./shell.js?v=35";
 import { DAY_FULL } from "../data/days.js?v=1";
-import { ESSENTIAL } from "../data/bhgs.js?v=1";
+import { ESSENTIAL } from "../data/bhgs.js?v=2";
 import { todayName, todayISO, activeDay, isWeekendDay, localISO, currentStreak, totalStreak } from "../logic/dates.js?v=8";
-import { renderStreakCalendar } from "./calendar.js?v=51";
-import { IMPROV_GATES } from "../data/improv.js?v=5";
-import { sessionPlan, isBlockPracticed } from "../logic/daily.js?v=51";
-import { improvKeyOfDay, improvDayContext, boxFrets } from "./improv.js?v=42";
-import { todayKey, keyLabel, homeCircle, chordRow, RING, spellKey, pretty, NUMERALS, QUALITY } from "./daily-side.js?v=30";
-import { loggedDays, longestStreak } from "./account.js?v=35";
+import { renderStreakCalendar } from "./calendar.js?v=52";
+import { IMPROV_GATES } from "../data/improv.js?v=6";
+import { sessionPlan, isBlockPracticed } from "../logic/daily.js?v=52";
+import { improvKeyOfDay, improvDayContext, boxFrets } from "./improv.js?v=43";
+import { todayKey, keyLabel, homeCircle, chordRow, RING, spellKey, pretty, NUMERALS, QUALITY } from "./daily-side.js?v=31";
+import { loggedDays, longestStreak } from "./account.js?v=36";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 function svg(path, cls){
@@ -141,11 +141,11 @@ function briefing(){
       (sub ? '<p class="hb-next-sub">' + esc(sub) + '</p>' : '') + '</div></div>';
   } else {
     head = '<div class="hb-next-wrap"><span class="hb-next-ic done">' + svg(TICK) + '</span>' +
-      '<div class="hb-next-text"><h2 class="hb-next">Session complete</h2><p class="hb-next-sub">All ' + plan.length + ' blocks practised</p></div></div>';
+      '<div class="hb-next-text"><h2 class="hb-next">Session complete</h2><p class="hb-next-sub">All ' + plan.length + ' blocks practiced</p></div></div>';
   }
   var tiles = plan.map(function(b, i){
     var cls = b.on ? ' done' : (b === next ? ' next' : '');
-    var st = b.on ? 'practised' : (b === next ? 'next' : 'not practised yet');
+    var st = b.on ? 'practiced' : (b === next ? 'next' : 'not practiced yet');
     // Slice 4.10m (D167): the tile's name is text for screen readers (an aria-label on a plain list item is not read
     // reliably); the visible parts stay hidden from them.
     return '<li class="hb-tile' + cls + '" data-block="' + b.name + '"><span class="home-sr">' + esc(b.title) + (minText(b) ? ', ' + minText(b) : '') + ', ' + st + '</span>' +
@@ -230,8 +230,8 @@ function dayPlan(dk){
   plan.forEach(function(b){ mins += b.min || 0; });
   var main = (plan.length > 2 ? plan[2] : plan[plan.length - 1]).title.replace('Improv & Expression', 'Improv');
   // The micro-dose and the Phase test are BHGS (D113): shown only with the pack, and only on a full weekday session.
-  if(BHGS_PACK && plan.length > 2 && ESSENTIAL[dk]) main += ' · ' + ESSENTIAL[dk];
-  if(BHGS_PACK && plan.length > 2 && dk === 'Fri') main = 'Phase test · ' + main;
+  if(BHGS_PACK && plan.length > 2 && ESSENTIAL[dk]) main += '\u00a0· ' + ESSENTIAL[dk];
+  if(BHGS_PACK && plan.length > 2 && dk === 'Fri') main = 'Phase test\u00a0· ' + main;
   return { text: main, mins: mins };
 }
 function thisWeek(){
@@ -242,7 +242,7 @@ function thisWeek(){
     var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow + k), iso = localISO(d);
     var future = iso > today, isToday = iso === today, hit = !future && !!logged[iso];
     if(hit) n++;
-    var st = hit ? 'Practised' : isToday ? 'Today' : future ? '' : 'Rest', p = dayPlan(WEEK[k]);
+    var st = hit ? 'Practiced' : isToday ? 'Today' : future ? '' : 'Rest', p = dayPlan(WEEK[k]);
     rows += '<li class="hw-row' + (hit ? ' hit' : '') + (isToday ? ' today' : '') + (future ? ' future' : '') + '" data-day="' + WEEK[k] + '"' + (isToday ? ' aria-current="date"' : '') + '>' +
       '<span class="hw-dot" aria-hidden="true">' + (hit ? svg(TICK) : '') + '</span>' +
       '<span class="hw-main"><span class="hw-day">' + WEEK[k] + ' <span class="hw-num">' + d.getDate() + '</span></span>' +
@@ -259,12 +259,12 @@ function thisWeek(){
       (sub ? '<span class="hw-stat-sub">' + sub + '</span>' : '') + '</span></div>';
   };
   return '<section class="card home-week" aria-labelledby="home-week-label">' +
-    '<div class="hw-head"><h2 class="hw-label" id="home-week-label">This week</h2><span class="hw-meta"><b>' + n + '</b> of 7 days practised</span></div>' +
+    '<div class="hw-head"><h2 class="hw-label" id="home-week-label">This week</h2><span class="hw-meta"><b>' + n + '</b> of 7 days practiced</span></div>' +
     '<div class="hw-bar" aria-hidden="true"><i class="f' + n + '"></i></div>' +
     '<ul class="hw-rows">' + rows + '</ul>' +
     '<div class="hw-stats">' + stat('s-current', IC_FLAME, 'Current streak', pl(currentStreak())) +
       stat('s-best', IC_TROPHY, 'Longest streak', pl(longestStreak(days))) +
-      stat('s-since', IC_FLAG, 'Practising since', since, days.length ? pl(total) + ' logged' : '') + '</div></section>';
+      stat('s-since', IC_FLAG, 'Practicing since', since, days.length ? pl(total) + ' logged' : '') + '</div></section>';
 }
 
 /* ---------- view ---------- */

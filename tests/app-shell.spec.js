@@ -185,6 +185,6 @@ test.describe('phone', () => {
     await expect.poll(() => page.locator('#panel-account img.avatar-img').evaluate((i) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
     // Slice 4.10i (D163 point 3): Logout lives in the profile panel, opened from the PROFILE card.
     await page.locator('#panel-account .profile-card').click();
-    await expect(page.locator('#profile-dialog .account-auth')).toHaveText('Logout');
+    await expect(page.locator('#profile-dialog .account-auth')).toHaveText('Sign out');
   });
 });

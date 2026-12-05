@@ -62,7 +62,7 @@ test.describe('desktop', () => {
     await tech(page).locator('.tech-links [data-sub="phases"]').click();
     await expect(tech(page).locator('.tech-phases .tech-phase .chev')).toHaveCount(5);
     const cur = tech(page).locator('.tech-phases button.tech-phase.cur');
-    await expect(cur).toHaveText(/Phase 1\s*Beginner · Levels 1 - 2\s*Current · 54%/);
+    await expect(cur).toHaveText(/Phase 1\s*Beginner · Levels 1–2\s*Current · 54%/);
     await cur.click();
     await expect(tech(page).locator('.pillar-card')).toBeVisible();
     await expect(part(page, 'phases')).toBeHidden();

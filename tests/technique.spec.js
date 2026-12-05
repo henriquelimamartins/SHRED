@@ -250,7 +250,7 @@ test.describe('Jump to phase (TECHNIQUE → Phase settings since slice 4.3)', ()
     await openSettings(page);
     await select(page).selectOption('3');
 
-    await expect(page.locator('#toast')).toHaveText('Now on Advanced - earlier phases marked complete');
+    await expect(page.locator('#toast')).toHaveText('Now on Advanced: earlier phases marked complete');
     const saved = await localSaved(page);
     expect(saved.phaseIndex).toBe(3);
     for (const key of [...phaseKeys(0), ...phaseKeys(1), ...phaseKeys(2)]) expect(saved.checks[key], key).toBe(true);
@@ -287,7 +287,7 @@ test.describe('Jump to phase (TECHNIQUE → Phase settings since slice 4.3)', ()
     await select(page).selectOption('1');
     await technique(page).locator('[data-action="confirmjump"]').click();
 
-    await expect(page.locator('#toast')).toHaveText('Now on Beginner - later phases reset');
+    await expect(page.locator('#toast')).toHaveText('Now on Beginner: later phases reset');
     const saved = await localSaved(page);
     expect(saved.phaseIndex).toBe(1);
     expect(saved.checks).toEqual({ 'p1.e.0': '2026-11-01' });
