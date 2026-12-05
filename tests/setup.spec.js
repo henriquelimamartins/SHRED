@@ -58,7 +58,7 @@ test('default: PRS, E Standard, 7 steps including the tremolo float', async ({ p
   ]);
   await expect(setup(page)).toContainText('at the last fret (24th)');
   await expect(setup(page)).toContainText('the High E to 1.1 - 1.2 mm');
-  await expect(setup(page).locator('button', { hasText: 'Official PRS Setup Guide' })).toBeVisible();
+  await expect(setup(page).getByRole('button', { name: 'Official PRS Setup Guide' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('setup-prs.png'), fullPage: true });
   expect(unexpectedConsoleErrors(monitor)).toEqual([]);
   expect(monitor.pageErrors).toEqual([]);
@@ -79,7 +79,7 @@ test('Les Paul: no tremolo row or step, 22nd fret, Les Paul video; choice stored
   await expect(setup(page)).toContainText('at the last fret (22nd)');
   await expect(setup(page)).toContainText('On the Tune-o-matic the intonation screws face the neck.');
   await expect(setup(page)).toContainText('12-inch (305 mm)');
-  await expect(setup(page).locator('button', { hasText: 'Epiphone Les Paul Setup Guide' })).toBeVisible();
+  await expect(setup(page).getByRole('button', { name: 'Epiphone Les Paul Setup Guide' })).toBeVisible();
 
   await page.reload();
   await goTo(page, 'setup');

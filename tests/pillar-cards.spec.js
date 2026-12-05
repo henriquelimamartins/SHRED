@@ -18,7 +18,7 @@ const sample = (over = {}) => baseState({
   improvChecks: { g0e0: true, g0e1: true },
   ...over,
 });
-const gates = (page) => page.evaluate(async () => (await import('/js/data/improv.js?v=4')).IMPROV_GATES.map((g) => ({ title: g.title, n: g.exercises.length })));
+const gates = (page) => page.evaluate(async () => (await import('/js/data/improv.js?v=5')).IMPROV_GATES.map((g) => ({ title: g.title, n: g.exercises.length })));
 const panel = (page, view) => page.locator(`#panel-${view}`);
 const box = (loc) => loc.evaluate((el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; });
 

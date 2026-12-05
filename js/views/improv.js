@@ -11,11 +11,11 @@
 // Slice 4.5b (D125, D126): the drawn page header (muted eyebrow + large title).
 // Slice 4.4: Improv rail on top (phone).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
-import { IMPROV_GATES } from "../data/improv.js?v=4";
+import { IMPROV_GATES } from "../data/improv.js?v=5";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=2";
-import { pageHeader } from "./shell.js?v=32";
-import { improvPageRail, improvCard, improvSub } from "./rails.js?v=34";
+import { pageHeader } from "./shell.js?v=33";
+import { improvPageRail, improvCard, improvSub } from "./rails.js?v=35";
 
 // The Daily Transposition Target (one key per day of the year). Slice 4.5c (D129): moved out of renderImprov()
 // unchanged so HOME's "Today's Improv" card shows the same key as this page.

@@ -6,7 +6,7 @@
 import { DAY_ORDER } from "../data/days.js?v=1";
 import { ui } from "../ui.js?v=2";
 import { todayName } from "../logic/dates.js?v=8";
-import { render } from "../render.js?v=50";
+import { render } from "../render.js?v=51";
 
 const PHONE = '(max-width: 767px)';
 const DECIDE_PX = 10;        // movement before the gesture is read as sideways or vertical

@@ -23,19 +23,19 @@
 import { ui } from "./ui.js?v=2";
 import { BHGS_PACK } from "./pack.js?v=1";
 import { ensureDailyReset } from "./logic/dates.js?v=8";
-import { initCalCarousel } from "./views/calendar.js?v=49";
-import { renderHome, watchHomeHeader } from "./views/home.js?v=49";
-import { renderTechnique } from "./views/technique.js?v=35";
-import { renderDaily, watchDailyHeader } from "./views/daily.js?v=49";
-import { renderImprov } from "./views/improv.js?v=40";
-import { renderLibrary } from "./views/library.js?v=50";
-import { renderSetup } from "./views/setup.js?v=39";
-import { renderDojoView } from "./views/dojo.js?v=40";
-import { renderRails } from "./views/rails.js?v=34";
-import { renderAccount, renderProfilePanel } from "./views/account.js?v=33";
+import { initCalCarousel } from "./views/calendar.js?v=50";
+import { renderHome, watchHomeHeader } from "./views/home.js?v=50";
+import { renderTechnique } from "./views/technique.js?v=36";
+import { renderDaily, watchDailyHeader } from "./views/daily.js?v=50";
+import { renderImprov } from "./views/improv.js?v=41";
+import { renderLibrary } from "./views/library.js?v=51";
+import { renderSetup } from "./views/setup.js?v=40";
+import { renderDojoView } from "./views/dojo.js?v=41";
+import { renderRails } from "./views/rails.js?v=35";
+import { renderAccount, renderProfilePanel } from "./views/account.js?v=34";
 import { currentUser } from "./firebase.js?v=6";
-import { renderMore } from "./views/more.js?v=32";
-import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=32";
+import { renderMore } from "./views/more.js?v=33";
+import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=33";
 
 // Slice 4.10r (D173, AUDIT point 56): the sidebar's middle part (menu + rails) scrolls between the fixed logo / Search
 // and the fixed account row. While it holds more than it shows, its last visible line fades (`is-overflow`); scrolled
