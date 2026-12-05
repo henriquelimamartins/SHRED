@@ -1,21 +1,23 @@
 // Small HTML builders shared by the views (checklist rows, steppers, day picker, DAILY blocks).
 // Slice 4.4 (D123): the 5-segment phase bar (progressBar) is gone; the pillar rails (views/rails.js) replace it.
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
-import { CHOP, TESTCATS, BONUS } from "../data/bhgs.js?v=1";
+import { CHOP, TESTCATS, BONUS } from "../data/bhgs.js?v=2";
 import { DAY_ORDER } from "../data/days.js?v=1";
 import { state } from "../store.js?v=6";
 import { todayISO, todayName, activeDay } from "../logic/dates.js?v=8";
-import { isBlockPracticed } from "../logic/daily.js?v=51";
+import { isBlockPracticed } from "../logic/daily.js?v=52";
 
 /* ---------- render helpers ---------- */
 export function linked(label,url){ return url? '<a href="'+url+'" target="_blank" rel="noopener">'+label+'</a>' : label; }
-export function checkItem(label,key,url,editable){
+// Slice 4.10v (D177): optional `by` = a solo's band, shown on its own muted line under the name (never a link).
+export function checkItem(label,key,url,editable,by){
   if(editable===undefined) editable=true;
   var c=!!state.checks[key];
   var btn = editable
     ? '<button class="mbtn'+(c?" on":"")+'" data-action="togm" data-key="'+key+'">'+(c?"\u2713 Mastered":"Unmastered")+'</button>'
     : '<button class="mbtn ro'+(c?" on":"")+'">'+(c?"\u2713 Mastered":"Unmastered")+'</button>';
-  return '<li class="mrow"><div class="itxt'+(c?" done":"")+'">'+linked(label,url)+'</div>'+btn+'</li>';
+  var sub = by ? '<span class="itxt-by">'+by+'</span>' : '';
+  return '<li class="mrow"><div class="itxt'+(c?" done":"")+'">'+linked(label,url)+sub+'</div>'+btn+'</li>';
 }
 export function watchItem(label,key,url,editable){
   if(editable===undefined) editable=true;
@@ -41,7 +43,7 @@ export function chopRow(target,onlyKeys,editable){
   var list=onlyKeys?CHOP.filter(function(c){return onlyKeys.indexOf(c.key)!==-1;}):CHOP;
   return list.map(function(c){
     var lvl=state.chop[c.key]||0,hit=target&&lvl>=target;
-    var minus=editable?'<button data-action="chop" data-t="'+c.key+'" data-d="-1"> - </button>':'';
+    var minus=editable?'<button data-action="chop" data-t="'+c.key+'" data-d="-1">−</button>':'';
     var plus=editable?'<button data-action="chop" data-t="'+c.key+'" data-d="1">+</button>':'';
     return '<div class="chop"><div class="nm">'+linked(c.label,c.url)+(target?'<b>target: Level '+target+'</b>':'<b>lifetime level</b>')+'</div><div class="stepper">'+
       minus+'<div class="lvl'+(hit?" hit":"")+'">'+lvl+(target?"/"+target:"/10")+'</div>'+plus+'</div></div>';
@@ -52,7 +54,7 @@ export function testRow(req){
     var lvl=state.testLevel[c.key]||0,hit=req&&lvl>=req;
     var displayTitle = linked(c.label,c.url); // 4.10p (AUDIT 45): no emoji on screen (the data's emoji field is left unused)
     return '<div class="chop"><div class="nm">'+displayTitle+(req?'<b>need: Level '+req+'</b>':'<b>baseline</b>')+'</div><div class="stepper">'+
-      '<button data-action="test" data-t="'+c.key+'" data-d="-1"> - </button><div class="lvl'+(hit?" hit":"")+'">'+lvl+'/5</div>'+
+      '<button data-action="test" data-t="'+c.key+'" data-d="-1">−</button><div class="lvl'+(hit?" hit":"")+'">'+lvl+'/5</div>'+
       '<button data-action="test" data-t="'+c.key+'" data-d="1">+</button></div></div>';
   }).join("");
 }
@@ -62,7 +64,7 @@ export function renderBonusList(){
       var lvl=state.bonusLevel[b.slider.key]||0;
       var isMax = lvl >= b.slider.max;
       return '<div class="chop"><div class="nm">'+linked(b.t,b.url)+'</div><div class="stepper">'+
-        '<button data-action="bonuslvl" data-k="'+b.slider.key+'" data-max="'+b.slider.max+'" data-d="-1"> - </button>'+
+        '<button data-action="bonuslvl" data-k="'+b.slider.key+'" data-max="'+b.slider.max+'" data-d="-1">−</button>'+
         '<div class="lvl'+(isMax?" hit":"")+'">'+lvl+'/'+b.slider.max+'</div>'+
         '<button data-action="bonuslvl" data-k="'+b.slider.key+'" data-max="'+b.slider.max+'" data-d="1">+</button></div></div>';
     }
@@ -98,11 +100,11 @@ export function getDailyActiveSequence(list, prefix, editable, isWatch){
     var val = state.checks[kk];
     if(val){
       if(val === todayISO()){
-        html += isWatch ? watchItem(list[i].t, kk, list[i].url, editable) : checkItem(list[i].t, kk, list[i].url, editable);
+        html += isWatch ? watchItem(list[i].t, kk, list[i].url, editable) : checkItem(list[i].t, kk, list[i].url, editable, list[i].by);
         break; 
       }
     } else {
-      html += isWatch ? watchItem(list[i].t, kk, list[i].url, editable) : checkItem(list[i].t, kk, list[i].url, editable);
+      html += isWatch ? watchItem(list[i].t, kk, list[i].url, editable) : checkItem(list[i].t, kk, list[i].url, editable, list[i].by);
       break; 
     }
   }

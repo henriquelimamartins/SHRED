@@ -62,7 +62,7 @@ test('signed out: the card keeps Login and opens no panel; without an account th
   const account = await accountPanel(page);
   await expect(account.locator('.profile-card')).toHaveCount(0);
   await expect(account.locator('[data-group="profile"] .account-name')).toHaveText('Not signed in');
-  await expect(account.locator('[data-group="profile"] .account-auth')).toHaveText('Login');
+  await expect(account.locator('[data-group="profile"] .account-auth')).toHaveText('Sign in');
   await expect(account.locator('[data-action="profile"]')).toHaveCount(0);
 });
 
@@ -82,7 +82,7 @@ test('the panel opens from the card: photo in the ring, name, email, Google, syn
   await expect(d.locator('.profile-google')).toHaveText('Signed in with Google');
   await expect(d.locator('.profile-sync')).toHaveText('Synced');
   // Four boxes, centred, from streakDates.
-  await expect(d.locator('.profile-stat-label')).toHaveText(['Practising since', 'Days logged', 'Current streak', 'Longest streak']);
+  await expect(d.locator('.profile-stat-label')).toHaveText(['Practicing since', 'Days logged', 'Current streak', 'Longest streak']);
   await expect(d.locator('.profile-stat-val')).toHaveText(['Sep 2026', '13', '4 days', '8 days']);
   await expect(d.locator('.profile-stat-sub')).toHaveCount(0); // 4.10p (D170): "first logged day" left the Practising since box
   for (const s of await d.locator('.profile-stat').all()) await expect(s).toHaveCSS('text-align', 'center');
@@ -94,7 +94,7 @@ test('the panel opens from the card: photo in the ring, name, email, Google, syn
   await expect(d.locator('.rail[data-rail="improv"] .rail-status')).toHaveText('0 of 5 mastered');
   await expect(d.locator('.rail[data-rail="theory"] .rail-status')).toHaveText('Not started');
   expect(await d.locator('.rail-status').allInnerTexts()).not.toContain(expect.stringMatching(/%/));
-  await expect(d.locator('.profile-logout')).toHaveText('Logout');
+  await expect(d.locator('.profile-logout')).toHaveText('Sign out');
   // Desktop: a dialog near the top; phone: a sheet at the bottom, full width.
   const vp = page.viewportSize(), b = await box(d);
   if (isMobile) {

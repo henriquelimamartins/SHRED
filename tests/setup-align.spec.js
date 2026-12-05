@@ -88,7 +88,7 @@ test('no introduction, the one-sentence note, and nothing written', async ({ pag
   const panel = page.locator('#panel-setup');
   await expect(panel.locator('.setup-lede')).toHaveCount(0);
   await expect(panel).not.toContainText('Work through these steps');
-  await expect(panel.locator('.setup-note')).toHaveText('Note: These targets suit 10-52 strings in Drop D on the PRS SE CE 24 (25" scale).');
+  await expect(panel.locator('.setup-note')).toHaveText('Note: These targets suit 10-52 strings in Drop D on the PRS SE CE 24 (25″ scale).');
   expect(await localSaved(page)).toEqual(before);
   expect(unexpectedConsoleErrors(monitor)).toEqual([]);
 });

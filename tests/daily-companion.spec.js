@@ -73,11 +73,12 @@ test.describe('companion column (desktop)', () => {
     }
   });
 
-  test('the Friday card loses its last sentence and keeps everything else; other weekdays keep it', async ({ page }) => {
+  test('the Friday sentence is gone on every day (4.10v, D177; on Friday since 4.10h); the Friday card keeps everything else', async ({ page }) => {
     await openApp(page, { localState: state() });
     await openView(page, 'daily');
     const card = side(page).locator('.daily-micro-card');
-    await expect(card.locator('.dc-foot')).toHaveText(FRIDAY_SENTENCE);
+    await expect(card.locator('.dc-foot')).toHaveCount(0);
+    await expect(card).not.toContainText(FRIDAY_SENTENCE);
     await dayChip(page, 'Fri').click();
     await expect(card.locator('.dc-foot')).toHaveCount(0);
     await expect(card).not.toContainText('Friday has no separate video');
@@ -89,7 +90,7 @@ test.describe('companion column (desktop)', () => {
     await expect(card.locator('.dc-tile.ticked')).toHaveCount(2);
     await expect(card.locator('.dc-tile[data-day="Fri"]')).toHaveClass(/\bcur\b/);
     await dayChip(page, 'Thu').click();
-    await expect(card.locator('.dc-foot')).toHaveText(FRIDAY_SENTENCE);
+    await expect(card.locator('.dc-foot')).toHaveCount(0); // 4.10v (D177, AUDIT-4.10 point 78): gone on Mon–Thu too
   });
 
   test('from 1180 px: day buttons over the session column only; the companion column starts level with them', async ({ page }) => {

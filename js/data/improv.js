@@ -22,10 +22,10 @@ export const IMPROV_GATES = [
     exercises: [
       { t: "1. One-String Doom",
         track: "Heavy Stoner/Doom drone",
-        rule: "You can ONLY use the {oneString} string for 3 full minutes (the string changes from day to day). Focus on finding the 1, ♭3, 5 and ♭7 (E, G, B, D in E minor) horizontally. Force yourself to use slides to connect notes instead of crossing strings.",
+        rule: "You can ONLY use the {oneString} string for 3 full minutes (the string changes from day to day). Focus on finding the 1, ♭3, 5 and ♭7 (E,\u00a0G,\u00a0B,\u00a0D in E\u00a0minor) horizontally. Force yourself to use slides to connect notes instead of crossing strings.",
         refs: [
           { kind: "verified", by: "Adrian Smith (Iron Maiden)", listen: "'Wasted Years' (Somewhere in Time, 1986) — the intro riff runs along the high E string, from the 12th fret down to the 2nd, against the open string: one string carrying a whole melody." },
-          { kind: "stylistic", by: "Black Sabbath", listen: "'Snowblind' (Vol. 4, 1972) — put this on for the slow, heavy doom feel the drone track aims at, and listen for how the lead lines move along the neck." }
+          { kind: "stylistic", by: "Black Sabbath", listen: "'Snowblind' (Vol.\u00a04,\u00a01972) — put this on for the slow, heavy doom feel the drone track aims at, and listen for how the lead lines move along the neck." }
         ] },
       { t: "2. The 4-Fret Box",
         track: "Slow minor blues vamp",
@@ -57,7 +57,7 @@ export const IMPROV_GATES = [
         track: "Prog ballad loop",
         rule: "You must land on the 3rd of the chord EXACTLY on Beat 1. (i Am -> C (♭3), VI F -> A (1), III C -> E (5), VII G -> B (2)). Play freely in between, but nail that target.",
         refs: [
-          { kind: "verified", by: "David Gilmour (Pink Floyd)", listen: "'Time' (The Dark Side of the Moon, 1973) — over F#m–A–E, listen for the bend up to C#, the 3rd of A, then the release to B as E arrives." }
+          { kind: "verified", by: "David Gilmour (Pink Floyd)", listen: "'Time' (The Dark Side of the Moon, 1973) — over F♯m–A–E, listen for the bend up to C♯, the 3rd of A, then the release to B as E arrives." }
         ] },
       { t: "2. Chromatic Enclosures",
         changes: "i – VI – iv – V7",
@@ -70,7 +70,7 @@ export const IMPROV_GATES = [
       { t: "3. Arpeggio Outlining",
         changes: "i – VI – V7 – i",
         track: "Heavy mid-tempo",
-        rule: "NO SWEEPING. You must alternate-pick arpeggiated lines that explicitly spell out the chord underneath. When the V7 (B7) hits, you must emphasize the D# (7).",
+        rule: "NO SWEEPING. You must alternate-pick arpeggiated lines that explicitly spell out the chord underneath. When the V7 (B7) hits, you must emphasize the D♯ (7).",
         refs: [
           { kind: "verified", by: "John Petrucci", listen: "'Glasgow Kiss' (Suspended Animation, 2005) — listen for fast arpeggios on the top three strings, played with alternate picking rather than sweep picking." }
         ] },
@@ -87,7 +87,7 @@ export const IMPROV_GATES = [
         track: "Classic Doom turnaround",
         rule: "Play absolute filthy pentatonic sludge over the first 3 chords. When the V7 (G7) hits, switch instantly to the harmonic minor of the key (C harmonic minor here; target the B natural, 7).",
         refs: [
-          { kind: "verified", by: "Carlos Santana", listen: "'Smooth' (Supernatural, 1999) — over Am–F–E7, listen for A natural minor on Am and F, then A harmonic minor, with its G#, only when E7 arrives." },
+          { kind: "verified", by: "Carlos Santana", listen: "'Smooth' (Supernatural, 1999) — over Am–F–E7, listen for A natural minor on Am and F, then A harmonic minor, with its G♯, only when E7 arrives." },
           { kind: "stylistic", by: "Matt Pike (High on Fire)", listen: "'Snakes for the Divine' (Snakes for the Divine, 2010) — listen for dirty, sludgy riffing and how the leads break out of it." }
         ] }
     ]
@@ -135,32 +135,32 @@ export const IMPROV_GATES = [
         track: "Vamp matching the progression",
         rule: "Focus purely on the Dorian Major 6th (B natural, 6). Alternate between minor pentatonic dirt and floating, spacey Dorian melodies.",
         refs: [
-          { kind: "verified", by: "David Gilmour (Pink Floyd)", listen: "'Breathe' (The Dark Side of the Moon, 1973) — the verse is an Em–A Dorian vamp (i–IV): listen for the C# in the A chord and the floating pedal-steel lines above it." },
+          { kind: "verified", by: "David Gilmour (Pink Floyd)", listen: "'Breathe' (The Dark Side of the Moon, 1973) — the verse is an Em–A Dorian vamp (i–IV): listen for the C♯ in the A chord and the floating pedal-steel lines above it." },
           { kind: "stylistic", by: "King Buffalo", listen: "'Longing to Be the Mountain' (Longing to Be the Mountain, 2018) — put this on for the spacious psych and stoner atmosphere the vamp aims at." }
         ] },
       { t: "2. Death Metal Dominant",
         changes: "i – V",
         scale: "Harmonic minor",
         track: "Vamp matching the progression",
-        rule: "Over the i (Am), play normal minor. The millisecond the V (E) hits, play a V dominant (E7) or vii° (G# diminished) arpeggio. Focus on the sinister drop from A (1) to G# (7).",
+        rule: "Over the i (Am), play normal minor. The millisecond the V (E) hits, play a V dominant (E7) or vii° (G♯ diminished) arpeggio. Focus on the sinister drop from A (1) to G♯ (7).",
         refs: [
-          { kind: "verified", by: "Randy Rhoads (Ozzy Osbourne)", listen: "'Mr. Crowley' (Blizzard of Ozz, 1980) — in D minor, the solos mix D natural and D harmonic minor: listen for the C#, the raised 7th, pulling the line back to D." },
+          { kind: "verified", by: "Randy Rhoads (Ozzy Osbourne)", listen: "'Mr. Crowley' (Blizzard of Ozz, 1980) — in D minor, the solos mix D natural and D harmonic minor: listen for the C♯, the raised 7th, pulling the line back to D." },
           { kind: "stylistic", by: "Chuck Schuldiner (Death)", listen: "'Voice of the Soul' (The Sound of Perseverance, 1998) — put on this short instrumental for the dark, minor-key melodic mood of its guitar lines." }
         ] },
       { t: "3. Oppressive Phrygian/Locrian",
         track: "Heavy pedal chug on the root",
-        rule: "Abuse the minor 2nd (Bb, ♭2) and the flat 5th (Eb, ♭5). Create the most dissonant, terrifying atmosphere possible without sounding 'wrong'.",
+        rule: "Abuse the minor 2nd (B♭, ♭2) and the flat 5th (E♭, ♭5). Create the most dissonant, terrifying atmosphere possible without sounding 'wrong'.",
         refs: [
-          { kind: "verified", by: "Black Sabbath", listen: "'Black Sabbath' (Black Sabbath, 1970) — G, its octave, then C#, a tritone above G: the ♭5 sound." },
+          { kind: "verified", by: "Black Sabbath", listen: "'Black Sabbath' (Black Sabbath, 1970) — G, its octave, then C♯, a tritone above G: the ♭5 sound." },
           { kind: "verified", by: "Metallica", listen: "'Seek & Destroy' (Kill 'Em All, 1983) — the opening riff leans on the ♭2." }
         ] },
       { t: "4. Mixolydian Classic Rock",
         changes: "I7 – IV7",
         scale: "Mixolydian",
         track: "Vamp matching the progression",
-        rule: "Mix the Major 3rd (C#, 3) and the minor 3rd (C natural, ♭3) constantly. Bend the minor 3rd slightly sharp to get that classic blues-rock tension.",
+        rule: "Mix the Major 3rd (C♯, 3) and the minor 3rd (C natural, ♭3) constantly. Bend the minor 3rd slightly sharp to get that classic blues-rock tension.",
         refs: [
-          { kind: "verified", by: "Eric Clapton (Cream)", listen: "'Crossroads' (Wheels of Fire, 1968, live) — in A: listen for the quick C-to-C# hammer-on, ♭3 to 3, that Clapton keeps returning to across the five solo choruses." }
+          { kind: "verified", by: "Eric Clapton (Cream)", listen: "'Crossroads' (Wheels of Fire, 1968, live) — in A: listen for the quick C-to-C♯ hammer-on, ♭3 to 3, that Clapton keeps returning to across the five solo choruses." }
         ] },
       { t: "5. The Opeth Diminished Run",
         track: "Dark prog metal in the key of the day",
@@ -171,9 +171,9 @@ export const IMPROV_GATES = [
       { t: "6. Space Rock Lydian",
         scale: "Lydian",
         track: "Ambient major drone on the root",
-        rule: "Target the #4 (F#) above all. Let notes ring out with heavy delay and reverb. Create a sci-fi, floating sensation.",
+        rule: "Target the ♯4 (F♯) above all. Let notes ring out with heavy delay and reverb. Create a sci-fi, floating sensation.",
         refs: [
-          { kind: "verified", by: "Joe Satriani", listen: "'Flying in a Blue Dream' (Flying in a Blue Dream, 1989) — built on C Lydian over a C tonic: listen for the F#, the ♯4 that makes the major key float." },
+          { kind: "verified", by: "Joe Satriani", listen: "'Flying in a Blue Dream' (Flying in a Blue Dream, 1989) — built on C Lydian over a C tonic: listen for the F♯, the ♯4 that makes the major key float." },
           { kind: "stylistic", by: "Blood Incantation", listen: "'Inner Paths (to Outer Space)' (Hidden History of the Human Race, 2019) — put on this ambient track for the floating, spacious mood the drone aims at." }
         ] }
     ]

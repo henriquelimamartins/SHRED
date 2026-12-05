@@ -100,7 +100,7 @@ test('All phases: the current one is not repeated; another opens with its conten
   const rows = await technique(page).locator('.tech-phases .tech-phase').evaluateAll((r) => r.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
   expect(rows).toEqual([
     'Phase 0Setup · Setup & BaselineComplete›',
-    'Phase 1Beginner · Levels 1 - 2Current · 54%›', // slice 4.5d: › back to the current phase
+    'Phase 1Beginner · Levels 1–2Current · 54%›', // slice 4.5d: › back to the current phase
     'Phase 2Intermediate · Level 3›',
     'Phase 3Advanced · Level 4›',
     'Phase 4Pro · Level 5›',
@@ -237,7 +237,7 @@ test.describe('Phase settings (D115)', () => {
     await expect(technique(page)).toContainText('A backup is saved on this device first.');
     const before = await localSaved(page);
     await technique(page).locator('[data-action="confirmjump"]').click();
-    await expect(page.locator('#toast')).toHaveText('Now on Beginner - later phases reset');
+    await expect(page.locator('#toast')).toHaveText('Now on Beginner: later phases reset');
 
     const jump = (await backups(page)).filter((b) => b.reason === 'before-phase-jump');
     expect(jump).toHaveLength(1);
@@ -260,7 +260,7 @@ test.describe('Phase settings (D115)', () => {
     expect(startList[startList.length - 1].reason).toBe('daily');
     await chooseBackTo(page, 1);
     await technique(page).locator('[data-action="confirmjump"]').click();
-    await expect(page.locator('#toast')).toHaveText('Now on Beginner - later phases reset');
+    await expect(page.locator('#toast')).toHaveText('Now on Beginner: later phases reset');
     expect((await backups(page)).length).toBe(startList.length);
   });
 
@@ -271,7 +271,7 @@ test.describe('Phase settings (D115)', () => {
     await techPart(page, 'settings');
     await technique(page).locator('[data-action="phasesettings"]').click();
     await technique(page).locator('select[data-action="setphase"]').selectOption('2');
-    await expect(page.locator('#toast')).toHaveText('Now on Intermediate - earlier phases marked complete');
+    await expect(page.locator('#toast')).toHaveText('Now on Intermediate: earlier phases marked complete');
     expect((await backups(page)).length).toBe(count);
   });
 

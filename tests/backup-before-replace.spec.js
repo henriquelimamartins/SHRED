@@ -7,7 +7,7 @@ const { openApp, cloudWrites, localSaved, settle, unexpectedConsoleErrors, bumpT
 const { TEST_USER, USER_DOC, progressState } = require('./support/fixtures');
 
 const BACKUP_KEY = 'shredRoadmapBackups_v1';
-const RESET_DONE = 'Progress has been reset. Streak, calendar and SETUP were kept.'; // slice 3.5 (D106)
+const RESET_DONE = 'Progress has been reset. Streak, calendar and Guitar Setup were kept.'; // slice 3.5 (D106)
 
 // Slice 4.3 (D122): the Phase Transition Test moved from HOME to the TECHNIQUE page.
 const altPlus = (page) => testStepper(page, 'alt', 1);

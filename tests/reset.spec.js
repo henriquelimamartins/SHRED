@@ -11,7 +11,7 @@ const { TEST_USER, USER_DOC, progressState } = require('./support/fixtures');
 
 const BACKUP_KEY = 'shredRoadmapBackups_v1';
 const PENDING_KEY = 'shredRoadmapSyncPending_v1';
-const RESET_DONE = 'Progress has been reset. Streak, calendar and SETUP were kept.';
+const RESET_DONE = 'Progress has been reset. Streak, calendar and Guitar Setup were kept.';
 const STILL_LOADING = 'Cloud progress is still loading. Try again in a moment.';
 
 // Slice 4.3 (D122): the Phase Transition Test moved from HOME to the TECHNIQUE page.
@@ -61,7 +61,7 @@ test.describe('confirmation', () => {
     await openApp(page, { localState: fullState() });
     await (await accountPanel(page)).locator('[data-action="reset"]').click();
     const card = (await accountPanel(page)).locator('[data-group="reset"]');
-    await expect(card).toContainText('Reset all progress? This erases Technique, Improv, Theory and Creative progress. Your streak, calendar and SETUP are kept. A backup is saved on this device first.');
+    await expect(card).toContainText('Reset all progress? This erases Technique, Improv, Theory and Creative progress. Your streak, calendar and Guitar Setup are kept. A backup is saved on this device first.');
     await expect((await accountPanel(page)).locator('[data-action="confirmreset"]')).toHaveText('Yes, reset progress');
     await (await accountPanel(page)).locator('[data-action="cancelreset"]').click();
     expect(await localSaved(page)).toEqual(fullState());

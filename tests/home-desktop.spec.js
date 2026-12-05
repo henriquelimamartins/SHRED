@@ -82,12 +82,12 @@ test.describe('desktop', () => {
     await expect(rows(page)).toHaveCount(7);
     await expect(rows(page).locator('.hw-day')).toHaveText(['Mon 9', 'Tue 10', 'Wed 11', 'Thu 12', 'Fri 13', 'Sat 14', 'Sun 15'].map((t) => new RegExp('^' + t + '$', 'i')));
     const states = await rows(page).evaluateAll((r) => r.map((x) => (x.querySelector('.hw-state') || {}).textContent || ''));
-    expect(states).toEqual(['Practised', 'Today', '', '', '', '', '']);
+    expect(states).toEqual(['Practiced', 'Today', '', '', '', '', '']);
     await expect(rows(page).nth(0)).toHaveClass(/\bhit\b/);
     await expect(rows(page).nth(1)).toHaveClass(/\btoday\b/);
     await expect(rows(page).nth(1)).toHaveAttribute('aria-current', 'date');
     for (const i of [2, 3, 4, 5, 6]) await expect(rows(page).nth(i)).toHaveClass(/\bfuture\b/);
-    await expect(week(page).locator('.hw-meta')).toHaveText('1 of 7 days practised');
+    await expect(week(page).locator('.hw-meta')).toHaveText('1 of 7 days practiced');
     await expect(week(page).locator('.hw-bar i')).toHaveClass('f1');
   });
 
@@ -95,7 +95,7 @@ test.describe('desktop', () => {
     await openApp(page, { localState: baseState({ phaseIndex: 1, streakDates: ['2026-11-10'], practiced: { 'warmup.Tue': true } }),
       now: '2026-11-12T12:00:00Z' }); // Thursday
     const states = await rows(page).evaluateAll((r) => r.map((x) => (x.querySelector('.hw-state') || {}).textContent || ''));
-    expect(states).toEqual(['Rest', 'Practised', 'Rest', 'Today', '', '', '']);
+    expect(states).toEqual(['Rest', 'Practiced', 'Rest', 'Today', '', '', '']);
   });
 
   test('This week: each day\'s plan and minutes, as DAILY (micro-dose and Phase test with the BHGS pack)', async ({ page }) => {
@@ -119,7 +119,7 @@ test.describe('desktop', () => {
   test('Current streak, Longest streak, Practising since with the days logged: the same values as the profile panel', async ({ page }) => {
     await openApp(page, { localState: baseState({ phaseIndex: 1, streakDates: LOGGED }) });
     const stat = (cls) => week(page).locator(`.hw-stat.${cls} .hw-stat-val`);
-    await expect(week(page).locator('.hw-stat-label')).toHaveText([/^Current streak$/i, /^Longest streak$/i, /^Practising since$/i]);
+    await expect(week(page).locator('.hw-stat-label')).toHaveText([/^Current streak$/i, /^Longest streak$/i, /^Practicing since$/i]);
     await expect(stat('s-current')).toHaveText('1 day'); // Mon 9 logged, today not yet
     await expect(stat('s-best')).toHaveText('3 days'); // 20–22 Oct
     await expect(stat('s-since')).toHaveText('Oct 2026');
@@ -129,7 +129,7 @@ test.describe('desktop', () => {
 
   test('nothing logged: 0 of 7, "0 days", "Not yet" without a count', async ({ page }) => {
     await openApp(page, { localState: baseState({ phaseIndex: 1 }) });
-    await expect(week(page).locator('.hw-meta')).toHaveText('0 of 7 days practised');
+    await expect(week(page).locator('.hw-meta')).toHaveText('0 of 7 days practiced');
     await expect(week(page).locator('.hw-stat-val')).toHaveText(['0 days', '0 days', 'Not yet']);
     await expect(week(page).locator('.hw-stat-sub')).toHaveCount(0);
   });

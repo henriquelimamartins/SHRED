@@ -85,7 +85,7 @@ test('phone: the notification close button and the underlined inline links are a
   const after = await box(page.locator('#panel-daily .blk').first());
   expect(Math.abs(after.h - before.h)).toBeLessThan(1); // the block does not grow
   await page.evaluate(async () => {
-    const m = await import(document.querySelector('script[type="module"]').src.replace(/main\.js\?v=\d+$/, 'ui.js?v=2'));
+    const m = await import(document.querySelector('script[type="module"]').src.replace(/main\.js\?v=\d+$/, 'ui.js?v=3'));
     m.showToast('Backup downloaded.');
   });
   const close = page.locator('#toast .toast-close');
@@ -162,7 +162,7 @@ test('IMPROVISATION: the Gate card count is hidden on desktop and shown on the p
   const count = page.locator('#panel-improv .improv-gate-count');
   if (isMobile) await expect(count).toBeVisible(); else await expect(count).toBeHidden();
   await expect(page.locator('#panel-improv .improv-gate-desc')).toHaveText('Leave the boxes: expressive melodies along the neck.');
-  const descs = await page.evaluate(async () => (await import('/js/data/improv.js?v=5')).IMPROV_GATES.map((g) => g.desc));
+  const descs = await page.evaluate(async () => (await import('/js/data/improv.js?v=6')).IMPROV_GATES.map((g) => g.desc));
   expect(descs).toEqual([
     'Leave the boxes: expressive melodies along the neck.',
     'Kill the lag: land on the changes exactly as they happen.',
@@ -177,7 +177,7 @@ test('desktop: every Gate description fits on one line at 1440, 1180 and 1024 px
   await openApp(page);
   await openView(page, 'improv');
   const desc = page.locator('#panel-improv .improv-gate-desc');
-  const texts = await page.evaluate(async () => (await import('/js/data/improv.js?v=5')).IMPROV_GATES.map((g) => g.desc));
+  const texts = await page.evaluate(async () => (await import('/js/data/improv.js?v=6')).IMPROV_GATES.map((g) => g.desc));
   for (const w of [1440, 1180, 1024]) {
     await page.setViewportSize({ width: w, height: 900 });
     for (const t of texts) {

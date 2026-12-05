@@ -27,7 +27,7 @@ export const LISTENING_VAULT = [
       {t: "Death (Chuck Schuldiner)", desc: "'Crystal Mountain', 'Voice of the Soul', 'Symbolic'. Meticulous alternate-picked triads; tragic pull of harmonic minor; seamless chromatic passing tones."},
       {t: "Mastodon (Brent Hinds / Bill Kelliher)", desc: "'Blood and Thunder', 'Leviathan', 'Crack the Skye'. Sludge-infused progressive metal riffing; intricate dual-guitar harmony lines; heavy use of minor/major pentatonic shred blended with open-string sludge."},
       {t: "Pantera (Dimebag Darrell)", desc: "'I'm Broken', 'Walk', 'Domination'. Aggression through syncopation, starting riffs on off-beats, and wild wide-stretch symmetrical licks."},
-      {t: "Gojira", desc: "'Toxic Garbage Island', 'Stranded', 'Silvera'. Exploiting the Phrygian b2 interval for crushing darkness; rhythmic displacement and pick scrapes over simple groove riffs."},
+      {t: "Gojira", desc: "'Toxic Garbage Island', 'Stranded', 'Silvera'. Exploiting the Phrygian ♭2 interval for crushing darkness; rhythmic displacement and pick scrapes over simple groove riffs."},
       {t: "Blood Incantation", desc: "'Hidden History of the Human Race'. Cosmic Lydian expansion in a death metal context, especially in ambient sections and sprawling outro solos."}
     ]
   },

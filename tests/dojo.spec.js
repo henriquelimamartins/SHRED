@@ -16,7 +16,7 @@ const LEGACY = dojoState({ xp: 5250, level: 21, unlockedCodexes: [1, 2, 3], read
 /** The 15 questions as the app serves them (black box: read from the app's own data file). */
 async function questions(page) {
   return page.evaluate(async () => {
-    const m = await import('/js/data/dojo.js?v=2');
+    const m = await import('/js/data/dojo.js?v=3');
     return m.HARMONIC_QUESTIONS;
   });
 }

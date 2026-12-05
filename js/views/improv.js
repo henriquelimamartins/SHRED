@@ -11,14 +11,18 @@
 // Slice 4.5b (D125, D126): the drawn page header (muted eyebrow + large title).
 // Slice 4.4: Improv rail on top (phone).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
-import { IMPROV_GATES } from "../data/improv.js?v=5";
+import { IMPROV_GATES } from "../data/improv.js?v=6";
 import { state } from "../store.js?v=6";
-import { ui } from "../ui.js?v=2";
-import { pageHeader } from "./shell.js?v=34";
-import { improvPageRail, improvCard, improvSub } from "./rails.js?v=36";
+import { ui } from "../ui.js?v=3";
+import { pageHeader } from "./shell.js?v=35";
+import { improvPageRail, improvCard, improvSub } from "./rails.js?v=37";
 
 // The Daily Transposition Target (one key per day of the year). Slice 4.5c (D129): moved out of renderImprov()
 // unchanged so HOME's "Today's Improv" card shows the same key as this page.
+// Slice 4.10v (D177, AUDIT-4.10 point 65): a key as shown on screen, with ♯ / ♭ ("C# minor" → "C♯ minor"); the key
+// list keeps its plain spelling, which the box frets and the KEY circle read.
+export function keyText(k){ return k.replace(/#/g, '\u266F').replace(/^([A-G])b/, '$1\u266D').replace(' ', '\u00a0'); }
+
 export function improvKeyOfDay(){
   var IMPROV_KEYS = [
     {k:"E minor", t:"Classic Heavy / Thrash"},
@@ -29,7 +33,7 @@ export function improvKeyOfDay(){
     {k:"D minor", t:"Opeth / Dark Prog"},
     {k:"G minor", t:"Groove Metal"},
     {k:"F# minor", t:"Technical / Prog"},
-    {k:"Bb minor", t:"Drop Bb Death Metal"},
+    {k:"Bb minor", t:"Drop B♭ Death Metal"},
     {k:"Eb minor", t:"Hendrix / Dark Blues"},
     {k:"G# minor", t:"Modern Metal"},
     {k:"F minor", t:"Moody / Symphonic"}
@@ -72,8 +76,8 @@ export function improvDayContext(){
     root: root,
     oneString: ONE_STRINGS[Math.floor(day / 12) % ONE_STRINGS.length],
     box: box + 1, boxFrom: lo, boxTo: hi,
-    boxFrets: lo + ' and ' + hi,
-    boxName: 'box ' + (box + 1) + ' of the ' + key.k + ' pentatonic'
+    boxFrets: lo + '\u00a0and\u00a0' + hi,
+    boxName: 'box\u00a0' + (box + 1) + ' of the ' + keyText(key.k) + ' pentatonic'
   };
 }
 // Slice 4.8c3 (D146): the Review part of DAILY's Improv block. One or more already-Mastered exercises come back,
@@ -218,8 +222,8 @@ export function masteryButton(g, e){
 function targetCard(tKey){
   return '<section class="improv-target" aria-label="Daily Transposition Target">' +
     '<div class="improv-target-label">Daily Transposition Target</div>' +
-    '<div class="improv-target-key"><b class="improv-key">' + tKey.k + '</b><span class="improv-style">' + tKey.t + '</span></div>' +
-    '<p class="improv-target-help">Play every exercise below on today\'s root, <b>' + tKey.k.split(' ')[0] + '</b>: in <b>' + tKey.k + '</b>, or in the scale its SCALE line names. ' +
+    '<div class="improv-target-key"><b class="improv-key">' + keyText(tKey.k) + '</b><span class="improv-style">' + tKey.t + '</span></div>' +
+    '<p class="improv-target-help">Play every exercise below on today\'s root, <b>' + keyText(tKey.k.split(' ')[0]) + '</b>: in <b>' + keyText(tKey.k) + '</b>, or in the scale its SCALE line names. ' +
     'Notes and chords in the rules come from an example key, with their degrees in brackets: play the degrees. This breaks vertical habits and builds true neck mastery.</p>' +
     '</section>';
 }

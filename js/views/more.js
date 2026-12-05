@@ -4,8 +4,8 @@
 // Not drawn yet, so left out: Key & Scale Explorer (Phase 5) and Metronome (Phase 8). No rails here (D125 point 1).
 import { state } from "../store.js?v=6";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { setupData } from "../data/setup.js?v=1";
-import { pageHeader, avatar, syncState } from "./shell.js?v=34";
+import { setupData } from "../data/setup.js?v=2";
+import { pageHeader, avatar, syncState } from "./shell.js?v=35";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 
@@ -40,7 +40,7 @@ export function renderMore(){
     row('data-action="go" data-view="library"', "Library", BHGS_PACK ? "BHGS pack, Listening Vault &amp; guide" : "Listening Vault &amp; guide")
   ]);
   html += group("tools", "Tools", [
-    row('data-action="go" data-view="setup"', "Guitar setup", esc(setupLine()))
+    row('data-action="go" data-view="setup"', "Guitar Setup", esc(setupLine()))
   ]);
   var s = syncState();
   html += group("account", "Account &amp; data", [

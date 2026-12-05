@@ -116,12 +116,12 @@ test.describe('companion column (desktop)', () => {
     await expect(card.locator('a.dc-btn')).toHaveAttribute('href', 'https://tinyurl.com/2mt96kef');
     const tiles = card.locator('.dc-tile');
     await expect(tiles.locator('.dc-tile-day')).toHaveText(['Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
-    await expect(tiles.locator('.dc-tile-name')).toHaveText(['Ear Training', 'Rhythm', 'Time Signatures', 'Sight-Reading', 'Reinforce Weakest']);
+    await expect(tiles.locator('.dc-tile-name')).toHaveText(['Ear Training', 'Rhythm', 'Time Signatures', 'Sight\u2011Reading', 'Reinforce Weakest']);
     // 2026-11-09 (Mon) and 2026-11-10 (Tue) are logged; 2026-11-02 belongs to last week.
     await expect(card.locator('.dc-tile.ticked')).toHaveCount(2);
     await expect(card.locator('.dc-tile[data-day="Mon"]')).toHaveClass(/ticked/);
     await expect(card.locator('.dc-tile[data-day="Tue"]')).toHaveClass(/\bcur\b/);
-    await expect(card.locator('.dc-tile[data-day="Mon"]')).toHaveAttribute('aria-label', 'Monday: Ear Training, practised');
+    await expect(card.locator('.dc-tile[data-day="Mon"]')).toHaveAttribute('aria-label', 'Monday: Ear Training, practiced');
   });
 
   // Slice 4.10h (D162 point 1): no MICRO-DOSES card on Saturday, Sunday or in the Setup phase (daily-companion.spec.js).
@@ -158,7 +158,7 @@ test.describe('companion column (desktop)', () => {
     await openApp(page, { localState: state() });
     await openView(page, 'improv');
     const improvKey = await page.locator('#panel-improv .improv-key').textContent(); // slice 4.8c
-    expect(improvKey).toBe('C# minor');
+    expect(improvKey).toBe('C♯\u00a0minor'); // 4.10v (D177): ♯ / ♭ and a non-breaking space
     await openView(page, 'daily');
     const card = side(page).locator('.daily-key-card');
     await expect(card.locator('.dc-label')).toHaveText("Today's key");

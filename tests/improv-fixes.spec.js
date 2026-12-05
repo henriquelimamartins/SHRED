@@ -31,13 +31,13 @@ test('the 4-fret box spans match the verifier for all 12 keys and 5 boxes', asyn
   expect(got).toEqual(BOXES);
 });
 
-test('today (fixed clock, C# minor): the B string and box 5 of C# minor at frets 6–9', async ({ page }) => {
+test('today (fixed clock, C♯ minor): the B string and box 5 of C♯ minor at frets 6–9', async ({ page }) => {
   await openApp(page);
   await openView(page, 'improv');
   await expect(exercise(page, '1. One-String Doom').locator('.ex-line-rule .ex-today')).toHaveText('B');
   const box = exercise(page, '2. The 4-Fret Box').locator('.ex-line-rule');
-  await expect(box).toContainText('Stay strictly between frets 6 and 9 today: box 5 of the C# minor pentatonic (the box changes from day to day).');
-  await expect(box.locator('.ex-today')).toHaveText(['6 and 9', 'box 5 of the C# minor pentatonic']);
+  await expect(box).toContainText('Stay strictly between frets 6 and 9 today: box 5 of the C♯ minor pentatonic (the box changes from day to day).');
+  await expect(box.locator('.ex-today')).toHaveText(['6 and 9', 'box 5 of the C♯ minor pentatonic']);
   await expect(imp(page)).not.toContainText('{');
 });
 
@@ -46,13 +46,13 @@ test('another day moves the key, the box and (every 12 days) the string', async 
   await openApp(page, { now: '2026-11-22T12:00:00Z' });
   await openView(page, 'improv');
   await expect(exercise(page, '1. One-String Doom').locator('.ex-line-rule .ex-today')).toHaveText('A');
-  await expect(exercise(page, '2. The 4-Fret Box').locator('.ex-line-rule')).toContainText('frets 11 and 14 today: box 2 of the C# minor pentatonic');
+  await expect(exercise(page, '2. The 4-Fret Box').locator('.ex-line-rule')).toContainText('frets 11 and 14 today: box 2 of the C♯ minor pentatonic');
 });
 
 test('the target card names today\'s root; major-mode exercises have a SCALE line', async ({ page }) => {
   await openApp(page, { localState: baseState({ improvIndex: 1, improvChecks: all(0, 4) }) });
   await openView(page, 'improv');
-  await expect(imp(page).locator('.improv-target-help')).toContainText("on today's root, C#: in C# minor, or in the scale its SCALE line names.");
+  await expect(imp(page).locator('.improv-target-help')).toContainText("on today's root, C♯: in C♯ minor, or in the scale its SCALE line names.");
   await expect(exercise(page, '4. The Vocal Orchestration').locator('.ex-line-scale dd')).toHaveText('Major');
   await expect(exercise(page, '2. Chromatic Enclosures').locator('.ex-line-rule dd')).toContainText("on Beat 4 and its 'and'.");
 });
@@ -61,10 +61,10 @@ test('Gate 4: chord names carry their numeral, tracks name no fixed key, "#4 abo
   const checks = Object.assign(all(0, 4), all(1, 5), all(2, 4));
   await openApp(page, { localState: baseState({ improvIndex: 3, improvChecks: checks }) });
   await openView(page, 'improv');
-  await expect(exercise(page, '2. Death Metal Dominant').locator('.ex-line-rule dd')).toContainText('Over the i (Am), play normal minor. The millisecond the V (E) hits, play a V dominant (E7) or vii° (G# diminished) arpeggio.');
+  await expect(exercise(page, '2. Death Metal Dominant').locator('.ex-line-rule dd')).toContainText('Over the i (Am), play normal minor. The millisecond the V (E) hits, play a V dominant (E7) or vii° (G♯ diminished) arpeggio.');
   expect(await imp(page).locator('.ex-line-track dd').allTextContents()).toEqual(
     ['Vamp matching the progression', 'Vamp matching the progression', 'Heavy pedal chug on the root', 'Vamp matching the progression', 'Dark prog metal in the key of the day', 'Ambient major drone on the root']);
-  await expect(exercise(page, '6. Space Rock Lydian').locator('.ex-line-rule dd')).toContainText('Target the #4 (F#) above all.');
+  await expect(exercise(page, '6. Space Rock Lydian').locator('.ex-line-rule dd')).toContainText('Target the ♯4 (F♯) above all.');
 });
 
 test('the daily values are shown, never stored (signed in)', async ({ page }) => {

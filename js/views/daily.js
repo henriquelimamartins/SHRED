@@ -15,18 +15,18 @@
 // Texts, links, buttons, which items show and every action are unchanged (D24, D30).
 // Slice 4.5b (D125, D126): the drawn page header (muted eyebrow + large title).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
-import { PHASES, TESTCATS, THEORY_DOCS, THEORY_GROUPS, THEORY_ITEMS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=1";
-import { IMPROV_GATES } from "../data/improv.js?v=5";
+import { PHASES, TESTCATS, THEORY_DOCS, THEORY_GROUPS, THEORY_ITEMS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=2";
+import { IMPROV_GATES } from "../data/improv.js?v=6";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { state } from "../store.js?v=6";
-import { ui } from "../ui.js?v=2";
+import { ui } from "../ui.js?v=3";
 import { todayISO, todayName, isWeekendDay, activeDay } from "../logic/dates.js?v=8";
-import { k } from "../logic/technique.js?v=51";
+import { k } from "../logic/technique.js?v=52";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { linked, checkItem, prereqItem, docItem, chopRow, dayPicker, blk, getDailyActiveSequence } from "./components.js?v=51";
-import { renderDailySide } from "./daily-side.js?v=30";
-import { streakLine, streakPill } from "./streak.js?v=15";
-import { improvKeyOfDay, improvReviewPicks, improvExtraPlan, improvDayContext, exerciseLines, EXTRA_DAYS } from "./improv.js?v=42";
+import { linked, checkItem, prereqItem, docItem, chopRow, dayPicker, blk, getDailyActiveSequence } from "./components.js?v=52";
+import { renderDailySide } from "./daily-side.js?v=31";
+import { streakLine, streakPill } from "./streak.js?v=16";
+import { improvKeyOfDay, improvReviewPicks, improvExtraPlan, improvDayContext, exerciseLines, EXTRA_DAYS, keyText } from "./improv.js?v=43";
 
 // Slice 4.10h (D162 point 4; AUDIT-4.10 point 33): today's date (the device's local day) as the page eyebrow, long
 // ("Tuesday · November 10th, 2026") or short ("Tue · Nov 10th, 2026"); the title "Daily Practice" or "Daily"; on the
@@ -112,7 +112,7 @@ function reviewPart(day){
   var picks = improvReviewPicks(day, todayISO());
   if(!picks.length) return '';
   var sun = day === 'Sun', many = picks.length > 1;
-  var key = improvKeyOfDay().k.replace(' ', '&nbsp;');
+  var key = keyText(improvKeyOfDay().k);
   var help = 'First, from memory: play ' + (many ? 'them' : 'it') + ' in today\'s key (' + key + ')' + (sun && picks.length === 3 ? ', 5&nbsp;min each' : '') +
     ', in your usual tuning, over any track or a drone on the root. Then open ' + (many ? 'each' : 'it') + ' to check.' +
     (sun && !many ? ' Change box or position every 5&nbsp;minutes.' : '');
@@ -153,7 +153,7 @@ function extraTile(cls, tag, name, min, extra, attrs){
 function extraPart(day){
   if(!EXTRA_DAYS[day]) return '';
   var plan = improvExtraPlan(day, todayISO()), ctx = improvDayContext();
-  var key = improvKeyOfDay().k.replace(' ', '&nbsp;'), where = key + ' &middot; box&nbsp;' + ctx.box, mon = day !== 'Sat';
+  var key = keyText(improvKeyOfDay().k), where = key + ' &middot; box&nbsp;' + ctx.box, mon = day !== 'Sat';
   var count = plan.picks.length, combine = mon && count === 2;
   var min = (combine ? '10&ndash;15' : '10') + '&nbsp;min';
   if(plan.empty){
@@ -214,7 +214,7 @@ function renderSession(day, editable){
     html+=block("prereq","Prerequisites",null,phaseTag(idx,p)+preBody);
     html+=block("warmup","Warm-Up",null,'<p>'+linked("Ultimate 5-Minute Warm-Up",WARMUP_URL)+'</p>');
     // Slice 4.10a: the test lives on the TECHNIQUE page since 4.3 (D122), not on HOME; without the BHGS pack there is no TECHNIQUE page.
-    if(BHGS_PACK) html+='<div class="note">Run the Phase Transition Test on the TECHNIQUE page for your baseline - it\'s informational here, not required to advance.</div>';
+    if(BHGS_PACK) html+='<div class="note">Run the Phase Transition Test on the TECHNIQUE page for your baseline: it\'s informational here, not required to advance.</div>';
     return html;
   }
 
@@ -260,7 +260,7 @@ function renderSession(day, editable){
     if(tueExHtml) focusBody+='<p class="u-mb-8">Exercises in rotation (check off once solid):</p><ul class="check">'+tueExHtml+'</ul>';
     else focusBody+='<p class="u-mb-8 u-muted">All exercises mastered for this phase! 🎸</p>';
 
-    focusBody+='<p class="u-my-8">Chop-builders (picking) - protect ~15 min:</p>'+chopRow(p.target,["alt","sweep"]);
+    focusBody+='<p class="u-my-8">Chop-builders (picking) &mdash; protect ~15&nbsp;min:</p>'+chopRow(p.target,["alt","sweep"]);
   } else if(day==="Wed"){
     var theoryHtml = "";
     THEORY_DOCS.forEach(function(docItemObj){
@@ -311,7 +311,7 @@ function renderSession(day, editable){
 
   // Slice 4.10m (D167; owner): on Mon and Thu the optional extra time comes before Cool-Down (Sat: after Casual).
   html+=extraPart(day);
-  html+=block("cooldown","Cool-Down","5 min",'<p>Quick review - what clicked, what didn\'t.</p>');
+  html+=block("cooldown","Cool-Down","5 min",'<p>Quick review: what clicked, what didn\'t.</p>');
   return html;
 }
 

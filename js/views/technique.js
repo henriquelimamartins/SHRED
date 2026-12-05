@@ -15,15 +15,15 @@
 // title. Phone: a sticky 112 px header (title, "Beginner · n of N", rail), no progress card, and link rows to three
 // sub-pages (All phases, Essential Skills, Phase settings) with "‹ Technique" to come back (`ui.techSub`, page state
 // only, never saved). The desktop shows every part on the page as before.
-import { PHASES, CHOP, TESTCATS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=1";
+import { PHASES, CHOP, TESTCATS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=2";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { state } from "../store.js?v=6";
-import { ui } from "../ui.js?v=2";
+import { ui } from "../ui.js?v=3";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=51";
-import { linked, checkItem, watchItem, prereqItem } from "./components.js?v=51";
-import { pageHeader, backLink } from "./shell.js?v=34";
-import { renderRail, techniqueRail, progressCard } from "./rails.js?v=36";
+import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=52";
+import { linked, checkItem, watchItem, prereqItem } from "./components.js?v=52";
+import { pageHeader, backLink } from "./shell.js?v=35";
+import { renderRail, techniqueRail, progressCard } from "./rails.js?v=37";
 
 function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
 
@@ -184,7 +184,7 @@ function stepBody(i, s, tag){
   }
   if(s.id === "play"){
     var sk = keysOf(p, "s", p.songs);
-    return stepHead(s, tag, "Solos", ofCount(sk)) + '<ul class="check">' + p.songs.map(function(t, j){ return checkItem(t.t, k(p.id, "s", j), t.url); }).join('') + '</ul>';
+    return stepHead(s, tag, "Solos", ofCount(sk)) + '<ul class="check">' + p.songs.map(function(t, j){ return checkItem(t.t, k(p.id, "s", j), t.url, true, t.by); }).join('') + '</ul>';
   }
   var t = TESTCATS.filter(function(c){ return (state.testLevel[c.key] || 0) >= p.testReq; }).length;
   return stepHead(s, tag, "Phase Transition Test", t + ' of ' + TESTCATS.length) + testList(p.testReq);
@@ -236,7 +236,7 @@ function phaseSettings(){
     html += '<div class="u-row"><button class="tbtn u-flex1" data-action="canceljump">Cancel</button><button class="tbtn danger u-flex1" data-action="confirmjump">Confirm</button></div>';
   } else if(ui.phaseSettingsOpen){
     html += '<h3>Phase settings</h3><p class="tech-note u-justify">Advancing happens automatically once every item, chop level and test level in your current phase is done. Jump forward and earlier phases are marked complete too; jump back and later phases reset (a backup is saved on this device first).</p><select class="select" data-action="setphase" aria-label="Current phase">';
-    PHASES.forEach(function(p, i){ html += '<option value="' + i + '"' + (i === state.phaseIndex ? " selected" : "") + '>Phase ' + i + ' - ' + p.label + " (" + p.short + ')</option>'; });
+    PHASES.forEach(function(p, i){ html += '<option value="' + i + '"' + (i === state.phaseIndex ? " selected" : "") + '>Phase ' + i + ' · ' + p.label + " (" + p.short + ')</option>'; });
     html += '</select><button class="tbtn u-w100 u-mt-12" data-action="phasesettings">Close</button>';
   } else {
     html += '<div class="tech-settings-row"><div class="u-flex1"><h3>Phase settings</h3><p class="tech-note">Set the current phase by hand. Moving back clears the checklist of the later phases; a backup is saved on this device first.</p></div>' +

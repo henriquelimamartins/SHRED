@@ -33,7 +33,7 @@ test('a notification is a card with an icon, its kind and a close button; no not
   await expect(page.locator('.toast-card')).toHaveCount(0);
   await saveSignedOut(page);
   const card = page.locator('#toast');
-  await expect(card).toHaveText('Please login first to save to cloud.');
+  await expect(card).toHaveText('Please sign in first to save to cloud.');
   await expect(card).toHaveClass(/toast-card/);
   await expect(card).toHaveClass(/toast-warn/);
   await expect(card).toHaveAttribute('role', 'alert');
@@ -76,7 +76,7 @@ test('the same message is not stacked twice; different messages stack, at most 3
   await expect(page.locator('.toast-card')).toHaveCount(1);
   await page.locator('#panel-account [data-action="cloudload"]').click();
   await expect(page.locator('.toast-card')).toHaveCount(2);
-  await expect(page.locator('#toast')).toHaveText('Please login first to load from cloud.');
+  await expect(page.locator('#toast')).toHaveText('Please sign in first to load from cloud.');
   await page.evaluate(async () => {
     const m = await import(document.querySelector('script[type="module"]').src.replace(/main\.js\?v=\d+$/, 'ui.js?v=2'));
     m.showToast('Backup downloaded.');

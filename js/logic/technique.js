@@ -3,12 +3,12 @@
 // Slice 4.3 (D115, D122): jumping back to an earlier phase first saves an on-device backup ("before-phase-jump");
 // no backup, no jump. Nothing is changed over data saved by a newer app version.
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
-import { PHASES, CHOP, TESTCATS, PREREQ } from "../data/bhgs.js?v=1";
+import { PHASES, CHOP, TESTCATS, PREREQ } from "../data/bhgs.js?v=2";
 import { saveState, state, backupBeforeReplace, newerSchema, NEWER_SCHEMA_MSG } from "../store.js?v=6";
-import { ui, showToast } from "../ui.js?v=2";
+import { ui, showToast } from "../ui.js?v=3";
 import { todayISO, ensureDailyReset, updateStreakStatus } from "./dates.js?v=8";
-import { isFullyDoneToday } from "./daily.js?v=51";
-import { render } from "../render.js?v=52";
+import { isFullyDoneToday } from "./daily.js?v=52";
+import { render } from "../render.js?v=53";
 
 export function k(){return Array.prototype.slice.call(arguments).join(".");}
 
@@ -57,7 +57,7 @@ export function applyStateChange(skipAuto){
   }
   if(isFullyDoneToday() && state.congratsDate!==todayISO()){
     state.congratsDate=todayISO();
-    showToast("Nice work - today's full session is complete!", "milestone");
+    showToast("Nice work: today's full session is complete!", "milestone");
   }
   saveState(); render();
 }
@@ -73,7 +73,7 @@ export function handlePhaseSelect(newIdx){
     for(var i=oldIdx;i<newIdx;i++) markPhaseComplete(i);
     state.phaseIndex=newIdx;
     applyStateChange(true);
-    showToast("Now on "+PHASES[newIdx].label+" - earlier phases marked complete");
+    showToast("Now on "+PHASES[newIdx].label+": earlier phases marked complete");
   } else {
     ui.phaseJumpPending=newIdx;
     render();
@@ -94,6 +94,6 @@ export function confirmPhaseJumpBack(){
   state.phaseIndex=newIdx;
   ui.phaseJumpPending=null;
   applyStateChange(true);
-  showToast("Now on "+PHASES[newIdx].label+" - later phases reset");
+  showToast("Now on "+PHASES[newIdx].label+": later phases reset");
 }
 export function cancelPhaseJumpBack(){ ui.phaseJumpPending=null; render(); }

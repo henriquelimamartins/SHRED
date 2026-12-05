@@ -54,7 +54,7 @@ test('Monday with nothing Mastered: one line with the free jam in the key of the
   await expect(extra(page)).toHaveClass(/dx-static/);
   await expect(extra(page).locator('summary, details, button')).toHaveCount(0);
   await expect(extra(page).locator('.daily-extra-title')).toHaveText('Extra time');
-  await expect(extra(page).locator('.dx-sub')).toHaveText(nbsp('Free jam · C# minor · box 5 · 10 min'));
+  await expect(extra(page).locator('.dx-sub')).toHaveText(nbsp('Free jam · C♯ minor · box 5 · 10 min'));
   await expect(extra(page)).toHaveAttribute('aria-label', 'Extra time, optional');
 });
 
@@ -63,7 +63,7 @@ test('Monday with one Mastered exercise: its tile (also in the next Review) and 
   await openView(page, 'daily');
   await showDay(page, 'Mon');
   await extraSummary(page).click();
-  await expect(extraSummary(page).locator('.dx-sub-open')).toHaveText(nbsp('In C# minor, from memory, over a drone or any track'));
+  await expect(extraSummary(page).locator('.dx-sub-open')).toHaveText(nbsp('In C♯ minor, from memory, over a drone or any track'));
   await expect(extraSummary(page).locator('.dx-sub-closed')).toBeHidden();
   await expect(extra(page).locator('.dx-ex')).toHaveCount(1);
   await expect(extra(page).locator('.dx-ex .dx-name')).toHaveText(['The 4-Fret Box']);
@@ -71,7 +71,7 @@ test('Monday with one Mastered exercise: its tile (also in the next Review) and 
   await expect(extra(page).locator('.dx-ex .dx-min')).toHaveText(nbsp('5 min'));
   await expect(extra(page).locator('.dx-jam .dx-name')).toHaveText('Free jam');
   await expect(extra(page).locator('.dx-jam .dx-min')).toHaveText(nbsp('5 min'));
-  await expect(extra(page).locator('.dx-jam .dx-note')).toHaveText(nbsp('C# minor · box 5'));
+  await expect(extra(page).locator('.dx-jam .dx-note')).toHaveText(nbsp('C♯ minor · box 5'));
   await expect(extra(page).locator('.dx-combo')).toHaveCount(0);
 });
 

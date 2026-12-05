@@ -54,7 +54,7 @@ test('Tuesday, one exercise Mastered: the Review part comes first, with the exac
   await expect(review(page).locator('.daily-review-tag')).toHaveText('Review · 5 min');
   await expect(review(page).locator('.daily-review-name')).toHaveText(['The 4-Fret Box · Gate 1']);
   await expect(review(page).locator('.daily-review-help')).toHaveText(
-    "First, from memory: play it in today's key (C# minor), in your usual tuning, over any track or a drone on the root. Then open it to check.");
+    "First, from memory: play it in today's key (C♯ minor), in your usual tuning, over any track or a drone on the root. Then open it to check.");
   // Review first, then the unchanged Gate line, Next up and button.
   const order = await blk.evaluate((el) => {
     const r = el.querySelector('.daily-review'), g = el.querySelector('.gate-line');
@@ -81,7 +81,7 @@ test('"Show exercise" opens the lines with today\'s values and the degrees note,
   await expect(more.locator('.daily-review-note')).toHaveText(
     'Notes and chords in the rule come from an example key, with their degrees in brackets: play the degrees.');
   const rule = more.locator('.ex-line-rule');
-  await expect(rule).toContainText('Stay strictly between frets 6 and 9 today: box 5 of the C# minor pentatonic');
+  await expect(rule).toContainText('Stay strictly between frets 6 and 9 today: box 5 of the C♯ minor pentatonic');
   await expect(more.locator('.ex-line-track dd')).toHaveText('Slow minor blues vamp');
   await expect(more).not.toContainText('{');
   await more.locator('summary').click();
@@ -109,7 +109,7 @@ test('only the Improv days have it: Tue, Wed, Fri one exercise; Sunday three; Mo
   expect(new Set(sun).size).toBe(3);
   sun.forEach((n) => expect(GATE1).toContain(n));
   await expect(review(page).locator('.daily-review-help')).toHaveText(
-    "First, from memory: play them in today's key (C# minor), 5 min each, in your usual tuning, over any track or a drone on the root. Then open each to check.");
+    "First, from memory: play them in today's key (C♯ minor), 5 min each, in your usual tuning, over any track or a drone on the root. Then open each to check.");
   await expect(review(page).locator('details.daily-review-more')).toHaveCount(3);
 });
 
@@ -119,12 +119,12 @@ test('Sunday with one or two exercises Mastered shows only those', async ({ page
   await showDay(page, 'Sun');
   expect(await names(page)).toEqual(['One-String Doom']);
   await expect(review(page).locator('.daily-review-help')).toHaveText(
-    "First, from memory: play it in today's key (C# minor), in your usual tuning, over any track or a drone on the root. Then open it to check. Change box or position every 5 minutes.");
+    "First, from memory: play it in today's key (C♯ minor), in your usual tuning, over any track or a drone on the root. Then open it to check. Change box or position every 5 minutes.");
   await reloadWith(page, state({ improvChecks: { g0e0: true, g0e3: true } }));
   await showDay(page, 'Sun');
   expect((await names(page)).sort()).toEqual(['One-String Doom', 'Pre-Bending the Fuzz']);
   await expect(review(page).locator('.daily-review-help')).toHaveText(
-    "First, from memory: play them in today's key (C# minor), in your usual tuning, over any track or a drone on the root. Then open each to check.");
+    "First, from memory: play them in today's key (C♯ minor), in your usual tuning, over any track or a drone on the root. Then open each to check.");
 });
 
 test('every Mastered exercise from every Gate is in the queue, the current Gate included', async ({ page }) => {
@@ -219,6 +219,6 @@ test('IMPROVISATION: new intro line; Gate 1 and Gate 5 descriptions rewritten', 
   await expect(page.locator('#panel-improv')).not.toContainText('muscle memory');
   // Slice 4.10t (D175, AUDIT point 72): the Gate descriptions approved in D171 point 3 (still free of the old texts).
   await expect(page.locator('#panel-improv .improv-gate-desc')).toHaveText('Leave the boxes: expressive melodies along the neck.');
-  const g5 = await page.evaluate(async () => (await import('/js/data/improv.js?v=5')).IMPROV_GATES[4].desc);
+  const g5 = await page.evaluate(async () => (await import('/js/data/improv.js?v=6')).IMPROV_GATES[4].desc);
   expect(g5).toBe('The Master Level: your ear leads and your hands follow.');
 });

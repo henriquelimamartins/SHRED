@@ -22,7 +22,7 @@ test('app opens on Home without errors (signed out)', async ({ page }, testInfo)
   // Slice 4.5b2 (D128): no shared top bar; the brand is in the sidebar (desktop) or the HOME header (phone),
   // and Login is on the Account & data page. Slice 4.10d (D157): the sidebar logo is `.side-logo`.
   await expect(page.locator('.side-logo:visible, .brand:visible').first()).toContainText('SHRED');
-  await expect(page.locator('#panel-account .account-auth')).toHaveText('Login');
+  await expect(page.locator('#panel-account .account-auth')).toHaveText('Sign in');
   await expect(navFor(page, testInfo.project.name)).toBeVisible();
   await expect(page.getByText('Render Error:')).toHaveCount(0);
 
