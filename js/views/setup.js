@@ -6,7 +6,7 @@
 // Slice 4.5b (D125, D126): the drawn page header (muted eyebrow + large title).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
 import { setupData } from "../data/setup.js?v=1";
-import { pageHeader, backToMore } from "./shell.js?v=33";
+import { pageHeader, backToMore } from "./shell.js?v=34";
 import { state } from "../store.js?v=6";
 
 // Tunings offered, in menu order (owner, D138: all six kept until I01).
@@ -106,13 +106,37 @@ export function setupSteps(guitar, conf){
   return steps;
 }
 
-export function setupLede(){
-  return 'Work through these steps in order: each one changes what the next one measures. The goal is a low action for fast playing without fret buzz.';
-}
-
 export function setupNote(guitar, tuning, conf){
   var g = setupData[guitar];
-  return '<b>Note:</b> These targets suit ' + conf.gauge + ' strings in ' + tuningLabel(tuning) + ' on the ' + g.name + ' (' + g.scale + ' scale). Treat them as a starting point: if a note buzzes or chokes, raise that side a little.';
+  return '<b>Note:</b> These targets suit ' + conf.gauge + ' strings in ' + tuningLabel(tuning) + ' on the ' + g.name + ' (' + g.scale + ' scale).'; // slice 4.10u (D176): the first sentence only
+}
+
+// Slice 4.10u (D176): the button shows the long title only while it fits on one line inside the button.
+var videoObserver = null, videoFontsHooked = false;
+export function fitSetupVideo(){
+  var btn = document.querySelector('#panel-setup .setup-video');
+  if(!btn || !btn.offsetWidth) return; // not on screen: measured when it becomes visible
+  btn.classList.remove('fit-short');
+  var long = btn.querySelector('.setup-video-long'), icon = btn.querySelector('.setup-video-play');
+  if(!long) return;
+  var cs = getComputedStyle(btn);
+  var room = btn.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) -
+    (icon ? icon.getBoundingClientRect().width + (parseFloat(cs.columnGap) || 0) : 0) - 2;
+  if(long.getBoundingClientRect().width > room) btn.classList.add('fit-short');
+}
+export function watchSetupVideo(){
+  var btn = document.querySelector('#panel-setup .setup-video');
+  if(videoObserver) videoObserver.disconnect();
+  if(btn && typeof ResizeObserver === 'function'){
+    videoObserver = new ResizeObserver(function(){ fitSetupVideo(); });
+    videoObserver.observe(btn);
+  }
+  if(!videoFontsHooked && document.fonts){
+    videoFontsHooked = true;
+    if(document.fonts.ready) document.fonts.ready.then(fitSetupVideo);
+    if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitSetupVideo);
+  }
+  fitSetupVideo();
 }
 
 export function renderSetup(){
@@ -134,17 +158,18 @@ export function renderSetup(){
   var vidUrl = isPrs ? 'https://www.youtube.com/watch?v=wmoc9ksdZdE' : 'https://www.youtube.com/watch?v=3Dhn56ybQHg';
   var vidTitle = isPrs ? 'Official PRS Setup Guide' : 'Epiphone Les Paul Setup Guide';
 
-  html += '<div class="setup-cols">';
-  html += '<p class="lede setup-lede">' + setupLede() + '</p>';
+  // Slice 4.10u (D176): no introduction; the note and the video button in one row, then the steps.
+  html += '<div class="setup-cols n' + setupTiles(guitar, conf).length + '">';
   html += '<div class="note setup-note">' + setupNote(guitar, tuning, conf) + '</div>';
   html += '<ol class="setup-steps" aria-label="Steps">' + steps.map(function(s, i){
     return '<li class="setup-step"><span class="setup-num" aria-hidden="true">' + (i + 1) + '</span><div class="setup-step-body">' +
       '<h3 class="setup-step-title">' + s.title + '</h3>' + s.paras.map(function(p){ return '<p>' + p + '</p>'; }).join('') + '</div></li>';
   }).join('') + '</ol>';
-  // Slice 4.10t (D175, AUDIT points 60 / 69): a compact red button, the play icon above "Setup Guide";
-  // its accessible name keeps the video's full title.
+  // Slice 4.10u (D176): a 44 px red button, the play icon beside the label; the video's full title where it fits on
+  // one line (measured, as the DAILY / HOME titles), else "Setup Guide"; its accessible name is always the full title.
   html += '<button class="tbtn primary btn-video setup-video" data-action="openvideo" data-url="' + esc(vidUrl) + '" aria-label="' + esc(vidTitle) + '">' +
-    PLAY_ICON + '<span class="setup-video-label">Setup Guide</span></button>';
+    PLAY_ICON + '<span class="setup-video-label"><span class="setup-video-long" aria-hidden="true">' + esc(vidTitle) + '</span>' +
+    '<span class="setup-video-short" aria-hidden="true">Setup Guide</span></span></button>';
   html += '</div>';
   return html;
 }
