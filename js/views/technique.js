@@ -20,10 +20,10 @@ import { DAY_FULL } from "../data/days.js?v=1";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=2";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=50";
-import { linked, checkItem, watchItem, prereqItem } from "./components.js?v=50";
-import { pageHeader, backLink } from "./shell.js?v=33";
-import { renderRail, techniqueRail, progressCard } from "./rails.js?v=35";
+import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=51";
+import { linked, checkItem, watchItem, prereqItem } from "./components.js?v=51";
+import { pageHeader, backLink } from "./shell.js?v=34";
+import { renderRail, techniqueRail, progressCard } from "./rails.js?v=36";
 
 function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
 

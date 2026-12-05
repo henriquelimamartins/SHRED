@@ -96,8 +96,10 @@ test('phone: the notification close button and the underlined inline links are a
 
 // --- Points 60 / 69: Guitar Setup --------------------------------------------------------------------------------
 
+// Redone by slice 4.10u (D176): no introduction, the note and a 44 px button in one row, steps across the card
+// (D107 point 4); the alignment with the tiles is checked in setup-align.spec.js.
 for (const [guitar, rows] of [['prs', [4, 3]], ['epi', [3, 3]]]) {
-  test(`desktop 1024 px: ${guitar} measurement tiles ${rows.join(' + ')}; intro, note and video in one row`, async ({ page, isMobile }) => {
+  test(`desktop 1024 px: ${guitar} measurement tiles ${rows.join(' + ')}; note and video in one row`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'desktop layout');
     await page.setViewportSize({ width: 1024, height: 768 });
     await openApp(page, { localState: progressState({ setupGuitar: guitar }) });
@@ -106,14 +108,10 @@ for (const [guitar, rows] of [['prs', [4, 3]], ['epi', [3, 3]]]) {
     const ys = await panel.locator('.setup-tile').evaluateAll((ts) => ts.map((t) => Math.round(t.getBoundingClientRect().top)));
     const counts = [...new Set(ys)].map((y) => ys.filter((v) => v === y).length);
     expect(counts).toEqual(rows);
-    const lede = await box(panel.locator('.setup-lede'));
     const note = await box(panel.locator('.setup-note'));
     const video = await box(panel.locator('.setup-video'));
-    expect(note.x).toBeGreaterThan(lede.x + lede.w - 1);
     expect(video.x).toBeGreaterThan(note.x + note.w - 1);
-    expect(Math.abs(video.y - note.y)).toBeLessThan(2);
-    expect(Math.abs(video.h - note.h)).toBeLessThan(2); // stretched to the note's height
-    expect(Math.abs((lede.y + lede.h / 2) - (note.y + note.h / 2))).toBeLessThan(3); // centred against each other
+    expect(Math.abs((video.y + video.h / 2) - (note.y + note.h / 2))).toBeLessThan(2); // centred on the note
   });
 }
 
@@ -130,33 +128,30 @@ test('desktop 1440 px: the PRS tiles stay in one row; the measurements and the s
   expect(Math.abs(m.w - s.w)).toBeLessThan(1);
 });
 
-test('Setup Guide button: play icon above the label on desktop, a full-width button on the phone; full title as its name', async ({ page, isMobile }) => {
+test('Setup Guide button: red, the play icon beside the label, full width on the phone; full title as its name', async ({ page, isMobile }) => {
   await openApp(page);
   await openView(page, 'setup');
   const btn = page.locator('#panel-setup .setup-video');
-  await expect(btn).toHaveText('Setup Guide');
   await expect(btn).toHaveAttribute('aria-label', 'Official PRS Setup Guide');
   const icon = await box(btn.locator('.setup-video-play'));
   const label = await box(btn.locator('.setup-video-label'));
+  expect(icon.x + icon.w).toBeLessThanOrEqual(label.x + 1); // beside, not above
   if (isMobile) {
     const panel = await box(page.locator('#panel-setup .setup-steps'));
     expect(Math.abs((await box(btn)).w - panel.w)).toBeLessThan(2);
   } else {
-    expect(Math.round(icon.w)).toBe(34);
-    expect(icon.y + icon.h).toBeLessThanOrEqual(label.y + 1);
+    expect(Math.round((await box(btn)).h)).toBe(44);
   }
   expect(await css(btn, 'background-color')).toBe('rgb(216, 58, 64)'); // --red-fill
 });
 
-test('desktop: step paragraphs are about 68 characters wide', async ({ page, isMobile }) => {
+test('desktop: step paragraphs run across the card (no 68-character cap since 4.10u)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop line length');
   await openApp(page);
   await openView(page, 'setup');
-  const p = page.locator('#panel-setup .setup-step-body p').first();
-  const width = (await box(p)).w;
-  const ch = await p.evaluate((el) => { const s = document.createElement('span'); s.textContent = '0'; el.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return w; });
-  expect(width / ch).toBeLessThanOrEqual(68.5);
-  expect(width / ch).toBeGreaterThan(60);
+  const body = await box(page.locator('#panel-setup .setup-step-body').first());
+  const p = await box(page.locator('#panel-setup .setup-step-body p').first());
+  expect(Math.abs(p.w - body.w)).toBeLessThan(2);
 });
 
 // --- Point 72: IMPROVISATION Gate card ----------------------------------------------------------------------------
@@ -204,7 +199,7 @@ test('reading rule: running text justified with hyphenation on desktop, left-ali
     expect(await css(step, 'text-align')).toBe('justify');
     expect(await css(step, 'hyphens')).toBe('auto');
   }
-  expect(await css(page.locator('#panel-setup .setup-lede'), 'text-align')).toMatch(/^(start|left)$/); // the balanced intro
+  expect(await css(page.locator('#panel-setup .setup-note'), 'text-align')).toBe('center'); // 4.10u (D176): the one-line note is centred
   expect(await css(page.locator('#panel-setup .setup-tile-label').first(), 'text-align')).toBe('center');
   expect(await css(page.locator('#panel-setup .setup-step-title').first(), 'text-align')).toMatch(/^(start|left)$/);
   await openView(page, 'technique');

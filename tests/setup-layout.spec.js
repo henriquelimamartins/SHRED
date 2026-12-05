@@ -48,7 +48,7 @@ test('steps are numbered in order, one per row: 1–7 for the PRS, 1–6 for the
   expect(await nums()).toEqual(['1', '2', '3', '4', '5', '6']);
 });
 
-test('desktop (owner): introduction, note and video in one row under the measurements; steps below at full width', async ({ page, isMobile }) => {
+test('desktop (owner): note and video in one row under the measurements; steps below at full width (4.10u, D176)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop layout');
   await openApp(page);
   await openView(page, 'setup');
@@ -57,23 +57,23 @@ test('desktop (owner): introduction, note and video in one row under the measure
   expect(Math.abs(steps.x - measure.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(steps.w - measure.w)).toBeLessThanOrEqual(1);
   const row = [];
-  for (const sel of ['.setup-lede', '.setup-note', '.setup-video']) {
+  for (const sel of ['.setup-note', '.setup-video']) {
     const b = await box(setup(page).locator(sel));
     expect(b.y, sel).toBeGreaterThan(measure.y + measure.h - 1);
     expect(b.y + b.h, sel).toBeLessThan(steps.y + 1);
     row.push(b);
   }
   expect(row[1].x).toBeGreaterThan(row[0].x); // side by side at 1440 px
-  expect(row[2].x).toBeGreaterThan(row[1].x);
+  await expect(setup(page).locator('.setup-lede')).toHaveCount(0); // slice 4.10u (D176): no introduction
   await expect(setup(page).locator('.page-back')).toBeHidden();
 });
 
-test('phone: note, introduction, steps, then the video; "‹ More" leads back to MORE', async ({ page, isMobile }) => {
+test('phone: note, steps, then the video (4.10u: no introduction); "‹ More" leads back to MORE', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
   await openApp(page);
   await openView(page, 'setup');
   const order = [];
-  for (const sel of ['.setup-measure', '.setup-note', '.setup-lede', '.setup-steps', '.setup-video']) order.push((await box(setup(page).locator(sel))).y);
+  for (const sel of ['.setup-measure', '.setup-note', '.setup-steps', '.setup-video']) order.push((await box(setup(page).locator(sel))).y);
   expect([...order].sort((a, b) => a - b)).toEqual(order);
   await expect(setup(page).locator('.page-eyebrow')).toBeHidden();
   const back = setup(page).locator('.page-back');
@@ -95,11 +95,12 @@ test('opening the page writes nothing and has no sideways overflow or errors', a
   expect(unexpectedConsoleErrors(monitor)).toEqual([]);
 });
 
-test('texts as rewritten (D138): lede, note and the PRS-only parts', async ({ page }) => {
+test('texts as rewritten (D138, D176): note and the PRS-only parts', async ({ page }) => {
   await openApp(page);
   await openView(page, 'setup');
-  await expect(setup(page).locator('.setup-lede')).toHaveText('Work through these steps in order: each one changes what the next one measures. The goal is a low action for fast playing without fret buzz.');
-  await expect(setup(page).locator('.setup-note')).toHaveText('Note: These targets suit 10-46 strings in E Standard on the PRS SE CE 24 (25" scale). Treat them as a starting point: if a note buzzes or chokes, raise that side a little.');
+  // Slice 4.10u (D176, owner): the introduction leaves; the note keeps its first sentence (D107 point 4).
+  await expect(setup(page).locator('.setup-lede')).toHaveCount(0);
+  await expect(setup(page).locator('.setup-note')).toHaveText('Note: These targets suit 10-46 strings in E Standard on the PRS SE CE 24 (25" scale).');
   await expect(setup(page)).toContainText('aim for 0.15 mm');
   await expect(setup(page)).toContainText('On the PRS tremolo the intonation screws are at the back of the bridge.');
   await expect(setup(page)).not.toContainText('F# Test');

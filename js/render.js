@@ -23,19 +23,19 @@
 import { ui } from "./ui.js?v=2";
 import { BHGS_PACK } from "./pack.js?v=1";
 import { ensureDailyReset } from "./logic/dates.js?v=8";
-import { initCalCarousel } from "./views/calendar.js?v=50";
-import { renderHome, watchHomeHeader } from "./views/home.js?v=50";
-import { renderTechnique } from "./views/technique.js?v=36";
-import { renderDaily, watchDailyHeader } from "./views/daily.js?v=50";
-import { renderImprov } from "./views/improv.js?v=41";
-import { renderLibrary } from "./views/library.js?v=51";
-import { renderSetup } from "./views/setup.js?v=40";
-import { renderDojoView } from "./views/dojo.js?v=41";
-import { renderRails } from "./views/rails.js?v=35";
-import { renderAccount, renderProfilePanel } from "./views/account.js?v=34";
+import { initCalCarousel } from "./views/calendar.js?v=51";
+import { renderHome, watchHomeHeader } from "./views/home.js?v=51";
+import { renderTechnique } from "./views/technique.js?v=37";
+import { renderDaily, watchDailyHeader } from "./views/daily.js?v=51";
+import { renderImprov } from "./views/improv.js?v=42";
+import { renderLibrary } from "./views/library.js?v=52";
+import { renderSetup, watchSetupVideo } from "./views/setup.js?v=41";
+import { renderDojoView } from "./views/dojo.js?v=42";
+import { renderRails } from "./views/rails.js?v=36";
+import { renderAccount, renderProfilePanel } from "./views/account.js?v=35";
 import { currentUser } from "./firebase.js?v=6";
-import { renderMore } from "./views/more.js?v=33";
-import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=33";
+import { renderMore } from "./views/more.js?v=34";
+import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=34";
 
 // Slice 4.10r (D173, AUDIT point 56): the sidebar's middle part (menu + rails) scrolls between the fixed logo / Search
 // and the fixed account row. While it holds more than it shows, its last visible line fades (`is-overflow`); scrolled
@@ -216,6 +216,7 @@ export function render(){
     renderProfileLayer();
     // Slice 4.10h (D162 point 4): DAILY shows its long title and date only where they fit on one line (measured).
     watchDailyHeader();
+    watchSetupVideo(); // slice 4.10u (D176): long or short video title by measured room
     // Slice 4.10j (D164 point 1): HOME's long title and date, the same rule.
     watchHomeHeader();
     // Slice 4.10r (D173, point 56): the sidebar's middle fades its last line while it holds more than it shows.
