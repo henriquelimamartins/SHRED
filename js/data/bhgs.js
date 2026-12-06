@@ -104,11 +104,12 @@ export const PREREQ=[
   {t:"Ultimate Guide To Practising",url:"https://tinyurl.com/dn8f7sm9"}
 ];
 export const WARMUP_URL="https://tinyurl.com/3zdum9xb";
+// Slice 4.10w (D178, AUDIT-4.10 point 85): the chop-builder lines without the skill names.
 export const WEEKLY_RHYTHM=[
  {day:"Mon",focused:"Concept video + exercises in rotation + 5-min Ear Training micro-dose",casual:"Current solo, in order"},
- {day:"Tue",focused:"Exercises in rotation + chop-builders (picking) + 5-min Rhythm micro-dose",casual:"Riff writing / improv"},
+ {day:"Tue",focused:"Exercises in rotation + chop-builders + 5-min Rhythm micro-dose",casual:"Riff writing / improv"},
  {day:"Wed",focused:"Theory in rotation + 5-min Time Signatures micro-dose",casual:"Apply theory on the fretboard"},
- {day:"Thu",focused:"Chop-builders (legato/economy/tapping) + 5-min Sight-Reading micro-dose",casual:"Continue current solo"},
+ {day:"Thu",focused:"Chop-builders + 5-min Sight-Reading micro-dose",casual:"Continue current solo"},
  {day:"Fri",focused:"Revisit hardest exercise + reinforce weakest skill",casual:"Free jam"},
  {day:"Sat",focused:"—",casual:"Deep-dive: polish current solo / writing session (45 min)"},
  {day:"Sun",focused:"—",casual:"Improv, catch-up or bonus drill (45 min)"}

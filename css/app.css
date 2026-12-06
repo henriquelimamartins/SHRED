@@ -493,11 +493,6 @@ ul.check li.lib-dayrow, ul.check li.lib-dayrow:last-child{display:flex;align-ite
 .ex-title{color:var(--text);font-size:13.5px;flex:1;min-width:0;}
 .ex-btn{flex:0 0 auto;}
 
-/* Listening Vault (LIBRARY) */
-.plain-list{padding:0;margin:0;list-style:none;}
-.vault-item{font-size:var(--fs-md);color:var(--text);padding:12px 0;border-bottom:1px solid var(--line);}
-.vault-title{color:var(--text);font-size:var(--fs-base);margin-bottom:6px;display:block;}
-.vault-desc{color:var(--muted);line-height:1.5;display:block;text-align:justify;}
 hr.divider{border:0;border-top:1px solid var(--line);margin:24px 0;}
 
 .select{
@@ -1338,19 +1333,21 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 #panel-library .chev{display:flex;color:var(--muted);}
 #panel-library .lib-chev{width:18px;height:18px;flex:0 0 18px;}
 #panel-library .lib-body{padding:0 18px 18px;margin:0;border:0;}
-/* Slice 4.10k (D165): two groups, side by side from 1180 px (the pack column is hidden without the pack). */
-#panel-library .lib-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:start;}
-@media (min-width:1180px){ #panel-library .lib-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);} }
-#panel-library .lib-col{min-width:0;}
+/* Slice 4.10w (D178, option A): Guide & Info at the full width, then the BHGS pack two by two from 1180 px; an opened
+   section stays in its cell and the row beside it keeps its own height. */
+#panel-library .lib-guide-row{margin-bottom:28px;}
+#panel-library .lib-guide-row .lib-sec{margin-bottom:0;}
+#panel-library .lib-pack-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;}
+#panel-library .lib-pack-grid .lib-sec{margin-bottom:0;min-width:0;}
+@media (min-width:1180px){ #panel-library .lib-pack-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;} }
 /* Slice 4.10m (D167): group heading and its line on one row, the same height in both columns. */
 #panel-library .lib-col-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-height:24px;margin-bottom:10px;}
 #panel-library .lib-col-title{margin:0;font-family:var(--font-head);font-size:var(--fs-sm);font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
 #panel-library .lib-col-sub{margin:0;font-size:12px;color:var(--muted);}
 #panel-library .lib-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:14px;align-items:start;}
-#panel-library .lib-groups-wide, #panel-library .lib-groups-guide{grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));}
+#panel-library .lib-groups-guide{grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));}
 #panel-library .lib-group{min-width:0;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:14px 16px 6px;box-sizing:border-box;}
 #panel-library .lib-group h3{margin:0 0 8px;font-family:var(--font-head);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-2);}
-#panel-library .lib-group-vault h3{color:var(--red-tint);}
 #panel-library .lib-group ul.check li.mrow{min-height:52px;padding:6px 0;border-bottom:0;border-top:1px solid var(--line);}
 #panel-library .lib-group .itxt{font-size:var(--fs-base);}
 #panel-library .lib-group .itxt a{text-decoration-color:var(--box-line);text-underline-offset:3px;}
@@ -1359,9 +1356,6 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 #panel-library .lib-doc{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;border-bottom:0;border-top:1px solid var(--line);color:var(--muted);box-sizing:border-box;}
 #panel-library .lib-doc-ic{width:18px;height:18px;flex:0 0 18px;}
 #panel-library .lib-doc-kind{font-size:var(--fs-2xs);color:var(--muted);}
-#panel-library .vault-item{padding:10px 0;border-bottom:0;border-top:1px solid var(--line);}
-#panel-library .vault-title{font-size:var(--fs-base);font-weight:600;margin:0;}
-#panel-library .vault-desc{margin-top:3px;font-size:13px;line-height:1.5;color:var(--text-soft);text-align:left;}
 #panel-library .lib-group-bonus .chop{min-height:52px;padding:6px 0;border-bottom:0;border-top:1px solid var(--line);}
 #panel-library .lib-group-bonus .chop:first-child{border-top:0;}
 #panel-library .lib-group-bonus .stepper button{width:40px;height:40px;}

@@ -3,12 +3,12 @@
 // Slice 4.3 (D115, D122): jumping back to an earlier phase first saves an on-device backup ("before-phase-jump");
 // no backup, no jump. Nothing is changed over data saved by a newer app version.
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
-import { PHASES, CHOP, TESTCATS, PREREQ } from "../data/bhgs.js?v=2";
+import { PHASES, CHOP, TESTCATS, PREREQ } from "../data/bhgs.js?v=3";
 import { saveState, state, backupBeforeReplace, newerSchema, NEWER_SCHEMA_MSG } from "../store.js?v=6";
 import { ui, showToast } from "../ui.js?v=3";
 import { todayISO, ensureDailyReset, updateStreakStatus } from "./dates.js?v=8";
-import { isFullyDoneToday } from "./daily.js?v=52";
-import { render } from "../render.js?v=53";
+import { isFullyDoneToday } from "./daily.js?v=53";
+import { render } from "../render.js?v=54";
 
 export function k(){return Array.prototype.slice.call(arguments).join(".");}
 

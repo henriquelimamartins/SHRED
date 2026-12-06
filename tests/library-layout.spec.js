@@ -1,5 +1,6 @@
 // Slice 4.8a (D132 point 4, D137): LIBRARY as drawn on the 4.6 boards, and the rewritten Guide texts (D120).
 // Behaviour (marks, stored keys, Bonus steppers) is covered by library.spec.js, improv.spec.js and bhgs-pack.spec.js.
+// Slice 4.10w (D178): no Listening Vault; Guide & Info on top, the BHGS rows two by two from 1180 px (changed on purpose).
 const { test, expect } = require('@playwright/test');
 const { openApp, openView, localSaved, cloudWrites, unexpectedConsoleErrors, openAllLibrarySections } = require('./support/app');
 const { baseState, TEST_USER, USER_DOC } = require('./support/fixtures');
@@ -19,7 +20,7 @@ const GUIDE_PACK = [
 const CREDIT = "Technique content (phases, exercises, chop-builders, the Phase Transition Test, and the Technique blocks and micro-doses in DAILY) follows Bradley Hall's Guitar School (BHGS) Official Roadmap; the Theory Track, Creative and Bonus Content videos here in LIBRARY are BHGS lessons too. Video links open on Patreon and need a BHGS membership. The daily routine and the Improvisation and Theory pillars are this app's own.";
 const GUIDE_NOPACK = [
   "The app rests on two pillars: Improvisation and Theory. DAILY tells you what to practice each day; HOME shows today's session, today's key with its chords, your streak and the calendar.",
-  'Improvisation has its own track: on the IMPROV page you work through 5 Gates, playing every exercise in the key of the day. Exercises you have marked Mastered come back as a short review in DAILY\'s Improvisation block. Here in LIBRARY, the Listening Vault gathers listening references.',
+  'Improvisation has its own track: on the IMPROV page you work through 5 Gates, playing every exercise in the key of the day. Exercises you have marked Mastered come back as a short review in DAILY\'s Improvisation block.',
   'Theory is always open: it never locks anything in Improvisation.',
   'The Musical Development rails show where you stand in each pillar, each counted on its own.',
 ];
@@ -27,11 +28,11 @@ const GUIDE_NOPACK = [
 test('sections are buttons that say whether they are open, and open with the keyboard too', async ({ page }) => {
   await openApp(page);
   await openView(page, 'library');
-  const heads = lib(page).locator('.acc > .acchead'); // slice 4.10k: sections sit in the two groups
+  const heads = lib(page).locator('.acc > .acchead');
   expect(await heads.evaluateAll((h) => h.map((x) => [x.tagName, x.getAttribute('aria-expanded')]))).toEqual(
-    Array(6).fill(['BUTTON', 'false']));
-  await head(page, 'listening').click();
-  await expect(head(page, 'listening')).toHaveAttribute('aria-expanded', 'true');
+    Array(5).fill(['BUTTON', 'false']));
+  await head(page, 'theory').click();
+  await expect(head(page, 'theory')).toHaveAttribute('aria-expanded', 'true');
   await expect(lib(page).locator('.lib-sec.open')).toHaveCount(1);
   await head(page, 'guide').focus();
   await page.keyboard.press('Enter');
@@ -39,17 +40,12 @@ test('sections are buttons that say whether they are open, and open with the key
   await expect(body(page, 'guide')).toBeVisible();
 });
 
-test('Listening Vault headings in the app red, no emoji; the Expression Track is not in LIBRARY (4.10k)', async ({ page }) => {
+test('the Listening Vault and the Expression Track are not in LIBRARY (4.10k, 4.10w)', async ({ page }) => {
   await openApp(page);
   await openView(page, 'library');
-  await expect(lib(page).locator('[data-acc="expression"]')).toHaveCount(0);
-  await head(page, 'listening').click();
-  const h3 = body(page, 'listening').locator('.lib-group h3');
-  await expect(h3).toHaveCount(4);
-  for (const c of await h3.evaluateAll((hs) => hs.map((h) => getComputedStyle(h).color))) expect(c).toBe('rgb(255, 92, 97)');
-  await expect(body(page, 'listening').locator('.card-improv, .h3-improv')).toHaveCount(0);
-  expect(await body(page, 'listening').innerText()).not.toContain('🎸');
-  await expect(body(page, 'listening').locator('.vault-title').first()).toHaveText('Tony Iommi (Black Sabbath)');
+  await expect(lib(page).locator('[data-acc="expression"], [data-acc="listening"]')).toHaveCount(0);
+  await expect(lib(page).locator('.lib-group-vault, .vault-item')).toHaveCount(0);
+  await expect(lib(page)).not.toContainText('Listening');
 });
 
 test('Documents (own section, pack on) show a file icon and their kind', async ({ page }) => {
@@ -62,17 +58,17 @@ test('Documents (own section, pack on) show a file icon and their kind', async (
   expect(await docs.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('target')))).toEqual(['_blank', '_blank']);
 });
 
-test('the two groups sit side by side on desktop and stack on the phone (4.10k)', async ({ page, isMobile }) => {
+test('the BHGS rows stand two by two on desktop and one under the other on the phone (4.10w)', async ({ page, isMobile }) => {
   await openApp(page);
   await openView(page, 'library');
-  const boxes = await lib(page).locator('.lib-col').evaluateAll((g) => g.map((x) => x.getBoundingClientRect()).map((r) => ({ x: Math.round(r.x), y: Math.round(r.y) })));
-  expect(boxes).toHaveLength(2);
+  const boxes = await lib(page).locator('.lib-pack-grid > .lib-sec').evaluateAll((g) => g.map((x) => x.getBoundingClientRect()).map((r) => ({ x: Math.round(r.x), y: Math.round(r.y) })));
+  expect(boxes).toHaveLength(4);
   if (isMobile) {
     expect(new Set(boxes.map((b) => b.x)).size).toBe(1);
-    expect(boxes[1].y).toBeGreaterThan(boxes[0].y);
+    expect(new Set(boxes.map((b) => b.y)).size).toBe(4);
   } else {
-    expect(boxes[1].y).toBe(boxes[0].y);
-    expect(boxes[1].x).toBeGreaterThan(boxes[0].x);
+    expect(new Set(boxes.map((b) => b.x)).size).toBe(2);
+    expect(new Set(boxes.map((b) => b.y)).size).toBe(2);
   }
 });
 
@@ -146,7 +142,7 @@ test('every section open: no sideways overflow, no errors, nothing written (sign
   await openView(page, 'library');
   const before = await localSaved(page);
   const writes = (await cloudWrites(page)).length;
-  expect(await openAllLibrarySections(page)).toHaveLength(6);
+  expect(await openAllLibrarySections(page)).toHaveLength(5); // 4.10w (D178): no Listening Vault
   await expect(lib(page).locator('[data-action="toggleacc"][aria-expanded="false"]')).toHaveCount(0);
   const overflow = await page.evaluate(() => {
     const p = document.querySelector('#panel-library');

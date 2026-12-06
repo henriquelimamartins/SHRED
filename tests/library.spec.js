@@ -1,6 +1,7 @@
 // Phase 1.5: LIBRARY as it behaves on main TODAY. Technique items inside Library are covered by
 // technique.spec.js and the Expression Track by improv.spec.js; this file covers the rest:
-// sections, Theory Track and Creative "Watched" marks, Bonus steppers, Listening Vault and Guide.
+// sections, Theory Track and Creative "Watched" marks, Bonus steppers and Guide.
+// Slice 4.10w (D178): the Listening Vault left the app; LIBRARY has 5 sections (Guide & Info, then the BHGS pack).
 // Slice 4.3 (D122): the Shred Roadmap section (phases, Essential Skills) moved to the TECHNIQUE page
 // (technique.spec.js, technique-page.spec.js); LIBRARY now has 6 sections.
 // Slice 4.8a (D137): LIBRARY as drawn. Theory groups are `.lib-group` cards (a first "Start Here" group holds the
@@ -36,12 +37,12 @@ const THEORY_KEYS = [
   'theory.6', 'theory.7', 'theory.10',
 ];
 
-test('Library shows its 6 sections in two groups, all closed', async ({ page }, testInfo) => {
+test('Library shows its 5 sections, Guide & Info first, all closed', async ({ page }, testInfo) => {
   const monitor = await openApp(page);
   await goTo(page, 'library');
-  // Slice 4.10k (D165): two groups; the Expression Track left LIBRARY, Documents is its own section.
+  // Slice 4.10k (D165): the Expression Track left LIBRARY, Documents is its own section. 4.10w (D178): no Listening Vault.
   expect(await library(page).locator('.acc > .acchead b').allTextContents()).toEqual([
-    'Listening Vault', 'Guide & Info', 'Theory Track', 'Creative', 'Bonus Content', 'Documents',
+    'Guide & Info', 'Theory Track', 'Creative', 'Bonus Content', 'Documents',
   ]);
   await expect(library(page).locator('.accbody')).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('library-closed.png'), fullPage: true });
@@ -137,17 +138,6 @@ test('Bonus Content: 7 items; 4 steppers limited to 0–10 or 0–5, stored in b
   expect((await localSaved(page)).bonusLevel).toEqual({ metalLicks: 10, pentatonics: 5 });
 });
 
-test('Listening Vault: 4 categories, reading only (no marks, no state change)', async ({ page }) => {
-  await openApp(page);
-  await goTo(page, 'library');
-  const before = await localSaved(page);
-  await section(page, 'listening').click();
-  const body = library(page).locator('.acc:has([data-acc="listening"]) > .accbody');
-  await expect(body.locator('.lib-group h3')).toHaveCount(4);
-  await expect(body.locator('[data-action="togm"], [data-action="togimprov"]')).toHaveCount(0);
-  expect(await localSaved(page)).toEqual(before);
-});
-
 test('Guide & Info: app text and the 7-day Weekly Rhythm table', async ({ page }) => {
   await openApp(page);
   await goTo(page, 'library');
@@ -156,5 +146,10 @@ test('Guide & Info: app text and the 7-day Weekly Rhythm table', async ({ page }
   await expect(body).toContainText('How This App Works');
   expect(await body.locator('table.info td.day').allTextContents()).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
   await expect(body).toContainText("Bradley Hall's Guitar School");
+  // Slice 4.10w (D178, point 85): the chop-builder lines name no skills.
+  const rows = await body.locator('table.info tr').allInnerTexts();
+  expect(rows.find((r) => r.startsWith('Tue'))).toContain('Exercises in rotation + chop-builders + 5-min Rhythm micro-dose');
+  expect(rows.find((r) => r.startsWith('Thu'))).toContain('Chop-builders + 5-min Sight-Reading micro-dose');
+  expect(rows.join('\n')).not.toMatch(/\(picking\)|legato\/economy\/tapping/);
 });
 

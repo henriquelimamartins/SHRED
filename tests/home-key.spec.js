@@ -191,15 +191,16 @@ test.describe('desktop', () => {
     expect(Math.abs(w.lede - w.cols)).toBeLessThan(2);
   });
 
-  test('LIBRARY: both groups start their first row at the same height (1440 and 1180 px); group titles are headings', async ({ page }) => {
+  test('LIBRARY: the BHGS rows start level two by two (1440 and 1180 px); the group title is a heading', async ({ page }) => {
+    // Slice 4.10w (D178): one group heading left ("BHGS pack"); its first two rows start at the same height.
     await openApp(page, { localState: baseState({ phaseIndex: 1 }) });
     await openView(page, 'library');
     const lib = page.locator('#panel-library');
-    await expect(lib.locator('h2.lib-col-title')).toHaveText(['Listening & guide', 'BHGS pack']);
+    await expect(lib.locator('h2.lib-col-title')).toHaveText(['BHGS pack']);
     for (const w of [1440, 1180]) {
       await page.setViewportSize({ width: w, height: 900 });
       await settle(page);
-      const tops = await lib.locator('.lib-col').evaluateAll((cols) => cols.map((c) => Math.round(c.querySelector('.lib-sec').getBoundingClientRect().top)));
+      const tops = await lib.locator('.lib-pack-grid > .lib-sec').evaluateAll((ss) => ss.map((s) => Math.round(s.getBoundingClientRect().top)));
       expect(tops[0], `width ${w}`).toBe(tops[1]);
       const hs = await lib.locator('.lib-head').evaluateAll((h) => [...new Set(h.map((x) => Math.round(x.getBoundingClientRect().height)))]);
       expect(hs, `width ${w}: every row the same height`).toHaveLength(1);
@@ -212,8 +213,8 @@ test.describe('desktop', () => {
 test('LIBRARY intro without the pack says what is there; with the pack it keeps its text', async ({ page }) => {
   await openApp(page, { localState: baseState(), bhgsPack: false });
   await openView(page, 'library');
-  await expect(page.locator('#panel-library .lib-lede')).toHaveText('Listening references and a guide to how the app works.');
-  await expect(page.locator('#panel-library h2.lib-col-title')).toHaveText(['Listening & guide']);
+  await expect(page.locator('#panel-library .lib-lede')).toHaveText('A guide to how the app works.'); // 4.10w (D178), D107 point 4
+  await expect(page.locator('#panel-library h2.lib-col-title')).toHaveCount(0);
 });
 
 test('LIBRARY intro with the pack; the Guide names Today\'s key on HOME', async ({ page }) => {
@@ -227,13 +228,13 @@ test('LIBRARY intro with the pack; the Guide names Today\'s key on HOME', async 
 
 test.describe('phone MORE', () => {
   test.skip(({ isMobile }) => !isMobile, 'MORE is the phone page');
-  test('the Library row names the BHGS pack, the Listening Vault and the guide; without the pack the last two', async ({ page }) => {
+  test('the Library row reads "Guide & BHGS pack"; without the pack "Guide" (4.10w, D178)', async ({ page }) => {
     await openApp(page, { localState: baseState() });
     await page.locator('#botnav [data-action="more"]').click();
-    await expect(page.locator('#panel-more [data-view="library"] .more-row-sub')).toHaveText('BHGS pack, Listening Vault & guide');
+    await expect(page.locator('#panel-more [data-view="library"] .more-row-sub')).toHaveText('Guide & BHGS pack');
     await openApp(page, { localState: baseState(), bhgsPack: false });
     await page.locator('#botnav [data-action="more"]').click();
-    await expect(page.locator('#panel-more [data-view="library"] .more-row-sub')).toHaveText('Listening Vault & guide');
+    await expect(page.locator('#panel-more [data-view="library"] .more-row-sub')).toHaveText('Guide');
   });
 });
 
