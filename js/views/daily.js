@@ -21,12 +21,12 @@ import { DAY_FULL } from "../data/days.js?v=1";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { todayISO, todayName, isWeekendDay, activeDay } from "../logic/dates.js?v=8";
-import { k } from "../logic/technique.js?v=53";
+import { k } from "../logic/technique.js?v=54";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { linked, checkItem, prereqItem, docItem, chopRow, dayPicker, blk, getDailyActiveSequence } from "./components.js?v=53";
-import { renderDailySide } from "./daily-side.js?v=32";
-import { streakLine, streakPill } from "./streak.js?v=17";
-import { improvKeyOfDay, improvReviewPicks, improvExtraPlan, improvDayContext, exerciseLines, EXTRA_DAYS, keyText } from "./improv.js?v=44";
+import { linked, checkItem, prereqItem, docItem, chopRow, dayPicker, blk, getDailyActiveSequence } from "./components.js?v=54";
+import { renderDailySide } from "./daily-side.js?v=33";
+import { streakLine, streakPill } from "./streak.js?v=18";
+import { improvKeyOfDay, improvReviewPicks, improvExtraPlan, improvDayContext, exerciseLines, EXTRA_DAYS, keyText } from "./improv.js?v=45";
 
 // Slice 4.10h (D162 point 4; AUDIT-4.10 point 33): today's date (the device's local day) as the page eyebrow, long
 // ("Tuesday · November 10th, 2026") or short ("Tue · Nov 10th, 2026"); the title "Daily Practice" or "Daily"; on the
@@ -249,7 +249,7 @@ function renderSession(day, editable){
       var kk = k(p.id,"e",i);
       return checkItem(t.t, kk, t.url, editable);
     }).join("");
-    if(monExHtml) focusBody+='<p class="u-mt-8">Exercises in rotation (check off once solid):</p><ul class="check">'+monExHtml+'</ul>';
+    if(monExHtml) focusBody+='<p class="daily-sub u-mt-8">Exercises in rotation <span class="daily-sub-note">&middot; check off once solid</span></p><ul class="check">'+monExHtml+'</ul>';
     else focusBody+='<p class="u-mt-8 u-muted">All exercises mastered for this phase! 🎸</p>';
 
   } else if(day==="Tue"){
@@ -257,10 +257,10 @@ function renderSession(day, editable){
       var kk = k(p.id,"e",i);
       return checkItem(t.t, kk, t.url, editable);
     }).join("");
-    if(tueExHtml) focusBody+='<p class="u-mb-8">Exercises in rotation (check off once solid):</p><ul class="check">'+tueExHtml+'</ul>';
+    if(tueExHtml) focusBody+='<p class="daily-sub u-mb-8">Exercises in rotation <span class="daily-sub-note">&middot; check off once solid</span></p><ul class="check">'+tueExHtml+'</ul>';
     else focusBody+='<p class="u-mb-8 u-muted">All exercises mastered for this phase! 🎸</p>';
 
-    focusBody+='<p class="u-my-8">Chop-builders (picking) &mdash; protect ~15&nbsp;min:</p>'+chopRow(p.target,["alt","sweep"]);
+    focusBody+='<p class="daily-sub u-my-8">Chop-builders <span class="daily-sub-note">&middot; protect ~15&nbsp;min</span></p>'+chopRow(p.target,["alt","sweep"]);
   } else if(day==="Wed"){
     var theoryHtml = "";
     THEORY_DOCS.forEach(function(docItemObj){
@@ -289,9 +289,9 @@ function renderSession(day, editable){
     } else {
       theoryHtml += '<p class="u-mt-8 u-muted">All theory items completed!</p>';
     }
-    focusBody+='<p class="u-mb-8">Theory in rotation:</p><ul class="check">'+theoryHtml+'</ul>';
+    focusBody+='<p class="daily-sub u-mb-8">Theory in rotation</p><ul class="check">'+theoryHtml+'</ul>';
   } else if(day==="Thu"){
-    focusBody+='<p class="u-mb-8">Chop-builders (legato/economy/tapping):</p>'+chopRow(p.target,["legato","econ","tap"]);
+    focusBody+='<p class="daily-sub u-mb-8">Chop-builders</p>'+chopRow(p.target,["legato","econ","tap"]);
   } else if(day==="Fri"){
     focusBody+='<p>Revisit your hardest exercise or chop-builder from the week, then spend the micro-dose reinforcing whichever skill felt weakest.</p>';
     if(p.testReq) focusBody+=phaseTestLine(p);
