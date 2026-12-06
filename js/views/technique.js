@@ -11,19 +11,23 @@
 // Phase 4 Learn). The open step is page state only (`ui.techStep`, never saved). All phases, Essential Skills and
 // Phase settings are sub-pages on desktop too, opened from three tiles at the bottom. Calculations, state keys
 // (`checks`, `chop`, `testLevel`, `phaseIndex`), the automatic advance and Phase settings are unchanged (D20, D115).
+// Slice 4.10y (D180): Essential Skills as open weekday tiles, Phase settings as a list with Cancel / Confirm in place,
+// and on the phone a chop-builder name drops "Picking" only where it would take two lines.
 // Slice 4.5d (D130): as drawn. Desktop: the rail sits in the progress card (status = phase name), no count beside the
 // title. Phone: a sticky 112 px header (title, "Beginner · n of N", rail), no progress card, and link rows to three
 // sub-pages (All phases, Essential Skills, Phase settings) with "‹ Technique" to come back (`ui.techSub`, page state
 // only, never saved). The desktop shows every part on the page as before.
 import { PHASES, CHOP, TESTCATS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=3";
 import { DAY_FULL } from "../data/days.js?v=1";
+import { todayName } from "../logic/dates.js?v=8";
+import { MICRO_ICONS } from "./daily-side.js?v=34";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=54";
-import { linked, checkItem, watchItem, prereqItem } from "./components.js?v=54";
-import { pageHeader, backLink } from "./shell.js?v=37";
-import { renderRail, techniqueRail, progressCard } from "./rails.js?v=39";
+import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=55";
+import { linked, checkItem, watchItem, prereqItem } from "./components.js?v=55";
+import { pageHeader, backLink } from "./shell.js?v=38";
+import { renderRail, techniqueRail, progressCard } from "./rails.js?v=40";
 
 function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
 
@@ -136,12 +140,56 @@ function levelRow(kind, c, target, max, final){
   var store = kind === "chop" ? state.chop : state.testLevel;
   var lvl = store[c.key] || 0, hit = target && lvl >= target;
   var line = target ? 'target: level ' + target : (kind === "chop" ? 'lifetime level' : 'baseline');
-  var name = final ? '<span class="lv-top">' + linked(c.label, c.url) + '<span class="lv-final lv-final-desk" aria-hidden="true">Final test</span></span>' : linked(c.label, c.url);
+  var name = final ? '<span class="lv-top">' + linked(c.label, c.url) + '<span class="lv-final lv-final-desk" aria-hidden="true">Final test</span></span>' :
+    kind === "chop" ? chopLink(c) : linked(c.label, c.url);
   var sub = final ? '<span class="lv-final lv-final-phone" aria-hidden="true">Final test · </span>' + line : line;
   return '<div class="chop lv-row' + (final ? ' lv-final-row' : '') + '"><div class="nm">' + name + '<b>' + (final ? '<span class="tech-sr">Final test, </span>' : '') + sub + '</b></div><div class="stepper">' +
     '<button type="button" data-action="' + kind + '" data-t="' + c.key + '" data-d="-1" aria-label="Lower ' + c.label + ' level">−</button>' +
     '<div class="lvl' + (hit ? ' hit' : '') + '">' + lvl + ' / ' + max + '</div>' +
     '<button type="button" data-action="' + kind + '" data-t="' + c.key + '" data-d="1" aria-label="Raise ' + c.label + ' level">+</button></div></div>';
+}
+// Slice 4.10y (D180 point 3, AUDIT point 93): on the phone a chop-builder name that would take two lines drops its
+// last word "Picking" (fitChopNames, measured); the link's accessible name is always the full title.
+function chopLink(c){
+  var m = /^(.*) (Picking)$/.exec(c.label);
+  if(!m || !c.url) return linked(c.label, c.url);
+  return '<a href="' + c.url + '" target="_blank" rel="noopener" class="lv-chop" aria-label="' + c.label + '">' + m[1] + '<span class="lv-pick"> ' + m[2] + '</span></a>';
+}
+var PHONE = '(max-width: 767px)', chopObserver = null, chopFontsHooked = false;
+export function fitChopNames(){
+  var page = document.querySelector('#panel-technique .tech-page');
+  if(!page) return;
+  var phone = window.matchMedia && window.matchMedia(PHONE).matches;
+  page.querySelectorAll('a.lv-chop').forEach(function(a){
+    var row = a.closest('.lv-row');
+    if(!row) return;
+    var was = row.classList.contains('lv-short');
+    row.classList.remove('lv-short');
+    if(!phone) return;
+    var lines = a.getClientRects().length;
+    if(lines === 0){ if(was) row.classList.add('lv-short'); return; } // not on screen: keep, measured when shown
+    if(lines > 1) row.classList.add('lv-short');
+  });
+}
+export function watchChopNames(){
+  var page = document.querySelector('#panel-technique .tech-page');
+  if(chopObserver) chopObserver.disconnect();
+  if(page && typeof ResizeObserver === 'function'){
+    var lastW = -1;
+    chopObserver = new ResizeObserver(function(entries){
+      var w = Math.round(entries[0].contentRect.width);
+      if(w === lastW) return; // only a width change can change a line break (no loop from the height it causes)
+      lastW = w;
+      requestAnimationFrame(fitChopNames);
+    });
+    chopObserver.observe(page);
+  }
+  if(!chopFontsHooked && document.fonts){
+    chopFontsHooked = true;
+    if(document.fonts.ready) document.fonts.ready.then(fitChopNames);
+    if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitChopNames);
+  }
+  fitChopNames();
 }
 function chopList(target){ return '<div class="lv-list">' + CHOP.map(function(c){ return levelRow("chop", c, target, 10); }).join('') + '</div>'; }
 function testList(req){
@@ -216,33 +264,68 @@ function allPhases(){
   return html + '</div>';
 }
 
+// Slice 4.10y (D180 point 1, AUDIT point 86): the week at once, one tile per weekday as DAILY's MICRO-DOSES card
+// (same line icons); today's tile marked; "Open video" opens the same BHGS link. Read only, nothing stored.
+var ESS_ICONS = MICRO_ICONS; // the DAILY micro-dose line icons, one source
+var OPEN_ICON = 'M14 5h5v5M19 5l-8 8M11 7H6v11h11v-5';
+function essIcon(path, cls){
+  return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"></path></svg>';
+}
 function essentialSkills(){
-  var open = !!ui.lib.techessentials;
-  var html = '<div class="acc"><div class="acchead" data-action="toggleacc" data-acc="techessentials"><b>Essential Skills</b><span class="acc-right"><span class="acc-sub">One a day, in DAILY</span><span class="chev' + (open ? " open" : "") + '">&#8250;</span></span></div>';
-  if(open){
-    html += '<div class="accbody"><div class="card"><ul class="check">' + Object.keys(ESSENTIAL).map(function(d){
-      var label = ESSENTIAL[d], url = ESSENTIAL_URL[label];
-      return '<li class="lib-dayrow"><div class="itxt">' + linked(label, url) + ' <span class="tag">(' + DAY_FULL[d] + ')</span></div></li>';
-    }).join("") + '</ul></div></div>';
-  }
-  return html + '</div>';
+  var today = todayName();
+  var html = '<div class="tech-section-head"><h2 class="tech-section-title">Essential Skills</h2><span class="tech-section-sub">One a day, in DAILY · a 5 min micro-dose, Mon–Fri</span></div>';
+  html += '<ul class="ess-tiles">' + Object.keys(ESSENTIAL).map(function(d){
+    var name = ESSENTIAL[d], url = ESSENTIAL_URL[name], cur = d === today;
+    var shown = name.replace(/-/g, '‑');
+    var day = '<span class="ess-day">' + DAY_FULL[d] + (cur ? ' <span class="ess-today">· Today</span>' : '') + '</span>';
+    var act = url
+      ? '<a class="ess-open" href="' + url + '" target="_blank" rel="noopener" aria-label="Open ' + name + ' video">' + essIcon(OPEN_ICON) + '<span>Open video</span></a>'
+      : '<span class="ess-none">No video: your weakest skill</span>';
+    return '<li class="ess-tile' + (cur ? ' cur' : '') + '" data-day="' + d + '"' + (cur ? ' aria-current="date"' : '') + '>' + day +
+      '<span class="ess-ic">' + essIcon(ESS_ICONS[name] || OPEN_ICON) + '</span><span class="ess-name">' + shown + '</span>' + act + '</li>';
+  }).join('') + '</ul><p class="ess-foot">Weekends: no micro-dose.</p>';
+  return html;
 }
 
-// "Phase settings" (D115): the old HOME "Jump to phase", low-key. Jumping back saves an on-device backup first.
-function phaseSettings(){
-  var html = '<div class="tech-settings">';
-  if(ui.phaseJumpPending !== null && ui.phaseJumpPending !== undefined){
-    html += '<p class="text-warn u-justify u-mb-12"><b>Jump back to Phase ' + ui.phaseJumpPending + '?</b> This resets Phase ' + (ui.phaseJumpPending + 1) + ' through Phase ' + state.phaseIndex + "'s checklist items. Chop-builder and test levels are left as they are. A backup is saved on this device first.</p>";
-    html += '<div class="u-row"><button class="tbtn u-flex1" data-action="canceljump">Cancel</button><button class="tbtn danger u-flex1" data-action="confirmjump">Confirm</button></div>';
-  } else if(ui.phaseSettingsOpen){
-    html += '<h3>Phase settings</h3><p class="tech-note u-justify">Advancing happens automatically once every item, chop level and test level in your current phase is done. Jump forward and earlier phases are marked complete too; jump back and later phases reset (a backup is saved on this device first).</p><select class="select" data-action="setphase" aria-label="Current phase">';
-    PHASES.forEach(function(p, i){ html += '<option value="' + i + '"' + (i === state.phaseIndex ? " selected" : "") + '>Phase ' + i + ' · ' + p.label + " (" + p.short + ')</option>'; });
-    html += '</select><button class="tbtn u-w100 u-mt-12" data-action="phasesettings">Close</button>';
+// "Phase settings" (D115). Slice 4.10y (D180 point 2, AUDIT point 87): the phases listed at once; picking one shows
+// its consequence and Cancel / Confirm right under it, back and forward. Same actions as before: jumping back saves an
+// on-device backup first; jumping forward marks the earlier phases complete. The pick is page state only.
+function listPhases(a, b){
+  var n = []; for(var i = a; i <= b; i++) n.push(i);
+  return n;
+}
+function phaseConsequence(pick){
+  var cur = state.phaseIndex, txt;
+  if(pick < cur){
+    var from = pick + 1;
+    txt = '<b>Jump back to Phase ' + pick + '?</b> This resets ' + (from === cur ? 'Phase ' + cur + "'s" : 'Phase ' + from + ' through Phase ' + cur + "'s") +
+      ' checklist items. Chop-builder and test levels are left as they are. A backup is saved on this device first.';
   } else {
-    html += '<div class="tech-settings-row"><div class="u-flex1"><h3>Phase settings</h3><p class="tech-note">Set the current phase by hand. Moving back clears the checklist of the later phases; a backup is saved on this device first.</p></div>' +
-      '<button class="tbtn" data-action="phasesettings">Change phase</button></div>';
+    var ps = listPhases(cur, pick - 1);
+    var names = ps.length === 1 ? 'Phase ' + ps[0] + ' is' : 'Phases ' + ps.slice(0, -1).join(', ') + ' and ' + ps[ps.length - 1] + ' are';
+    txt = '<b>Jump forward to Phase ' + pick + '?</b> ' + names + ' marked complete.';
   }
-  return html + '</div>';
+  return '<div class="ps-confirm' + (pick < cur ? ' back' : ' fwd') + '" id="ps-confirm" role="group" aria-label="Change to Phase ' + pick + '">' +
+    '<p class="ps-text">' + txt + '</p>' +
+    '<div class="ps-btns"><button type="button" class="tbtn" data-action="canceljump">Cancel</button>' +
+    '<button type="button" class="tbtn primary" data-action="confirmjump">Confirm</button></div></div>';
+}
+function phaseSettings(){
+  var cur = state.phaseIndex, pick = ui.phaseJumpPending;
+  // D180 point 4: a phase change made elsewhere (automatic advance, cloud load) closes the pick.
+  if(pick === cur || !PHASES[pick] || ui.phaseJumpFrom !== cur){ pick = null; ui.phaseJumpPending = null; }
+  var html = '<h2 class="tech-section-title">Phase settings</h2><div class="tech-settings card">' +
+    '<p class="tech-note">Advancing happens automatically once your current phase is done. Pick a phase to change it by hand.</p><ul class="ps-list">';
+  PHASES.forEach(function(p, i){
+    var name = '<span class="ps-name">Phase ' + i + ' · ' + p.label + '</span>';
+    if(i === cur){
+      html += '<li><div class="ps-row cur" aria-current="step">' + name + '<span class="ps-side">Current</span></div></li>';
+      return;
+    }
+    html += '<li><button type="button" class="ps-row' + (i === pick ? ' sel' : '') + '" data-action="pickphase" data-i="' + i + '" aria-expanded="' + (i === pick ? 'true' : 'false') + '"' + (i === pick ? ' aria-controls="ps-confirm"' : '') + '>' +
+      name + '<span class="ps-side">' + p.short + '</span></button>' + (i === pick ? phaseConsequence(i) : '') + '</li>';
+  });
+  return html + '</ul></div>';
 }
 
 export const TECH_SUBS = [
@@ -288,7 +371,7 @@ export function renderTechnique(){
   html += '</div>';
 
   html += part("phases", allPhases());
-  html += part("essentials", '<div class="tech-section-title">Reference</div>' + essentialSkills());
+  html += part("essentials", essentialSkills());
   html += part("settings", phaseSettings());
   return html + '</div>';
 }

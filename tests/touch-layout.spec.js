@@ -203,8 +203,7 @@ test('reading rule: running text justified with hyphenation on desktop, left-ali
   expect(await css(page.locator('#panel-setup .setup-tile-label').first(), 'text-align')).toBe('center');
   expect(await css(page.locator('#panel-setup .setup-step-title').first(), 'text-align')).toMatch(/^(start|left)$/);
   await openView(page, 'technique');
-  await techPart(page, 'settings');
-  await page.locator('#panel-technique [data-action="phasesettings"]').click();
+  await techPart(page, 'settings'); // slice 4.10y (D180): the note shows at once, no "Change phase" step
   await settle(page);
   const note = page.locator('#panel-technique .tech-note').first();
   expect(await css(note, 'text-align')).toMatch(isMobile ? /^(start|left)$/ : /^justify$/); // point 73: the phone note is left-aligned

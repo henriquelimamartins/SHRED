@@ -4,7 +4,7 @@
 // LIBRARY and HOME to the TECHNIQUE page; only where the tests click changed, every expected value is the same.
 // Jumping back now saves a backup first (checked in technique-page.spec.js).
 const { test, expect } = require('@playwright/test');
-const { openApp, localSaved, unexpectedConsoleErrors, openView, settle, techPart, techStep } = require('./support/app');
+const { openApp, localSaved, unexpectedConsoleErrors, openView, settle, techPart, techStep, pickPhase } = require('./support/app');
 const {
   baseState, TECHNIQUE_PHASES, CHOP_KEYS, TEST_KEYS, phaseKeys, checksFor, levels,
 } = require('./support/fixtures');
@@ -238,17 +238,16 @@ test.describe('advancing', () => {
 });
 
 test.describe('Jump to phase (TECHNIQUE → Phase settings since slice 4.3)', () => {
-  const select = (page) => technique(page).locator('select[data-action="setphase"]');
-  async function openSettings(page) {
+  // Slice 4.10y (D180 point 2): the phases are listed at once; a pick shows Cancel / Confirm in place, back and forward.
+  async function choose(page, index) {
     await goTo(page, 'technique');
-    await techPart(page, 'settings');
-    await technique(page).locator('[data-action="phasesettings"]').click();
+    await pickPhase(page, index);
   }
 
   test('jumping forward marks earlier phases complete and raises chops/tests to the target', async ({ page }) => {
     await openApp(page, { localState: baseState({ chop: { alt: 7, sweep: 0, legato: 0, econ: 0, tap: 0 } }) });
-    await openSettings(page);
-    await select(page).selectOption('3');
+    await choose(page, 3);
+    await technique(page).locator('[data-action="confirmjump"]').click();
 
     await expect(page.locator('#toast')).toHaveText('Now on Advanced: earlier phases marked complete');
     const saved = await localSaved(page);
@@ -272,19 +271,18 @@ test.describe('Jump to phase (TECHNIQUE → Phase settings since slice 4.3)', ()
 
   test('jumping back asks first; Cancel changes nothing', async ({ page }) => {
     await openApp(page, { localState: advancedState() });
-    await openSettings(page);
-    await select(page).selectOption('1');
+    await choose(page, 1);
     await expect(technique(page)).toContainText('Jump back to Phase 1?');
 
     await technique(page).locator('[data-action="canceljump"]').click();
-    await expect(select(page)).toHaveValue('3');
+    await expect(technique(page).locator('.ps-row.cur')).toHaveAttribute('aria-current', 'step');
+    await expect(technique(page).locator('.ps-row.cur .ps-name')).toHaveText('Phase 3 · Advanced');
     expect(await localSaved(page)).toEqual(advancedState());
   });
 
   test('jumping back + Confirm resets later phases\' checklists but keeps chops and tests', async ({ page }) => {
     await openApp(page, { localState: advancedState() });
-    await openSettings(page);
-    await select(page).selectOption('1');
+    await choose(page, 1);
     await technique(page).locator('[data-action="confirmjump"]').click();
 
     await expect(page.locator('#toast')).toHaveText('Now on Beginner: later phases reset');

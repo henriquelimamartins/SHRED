@@ -1,5 +1,6 @@
 // Technique (BHGS) progress: phase items, phase %, automatic advance, steppers and Jump to phase.
 // applyStateChange() is the shared "after a change" step (daily reset, streak, advance, save, render).
+// Slice 4.10y (D180): both directions wait for Confirm in Phase settings; the actions are unchanged.
 // Slice 4.3 (D115, D122): jumping back to an earlier phase first saves an on-device backup ("before-phase-jump");
 // no backup, no jump. Nothing is changed over data saved by a newer app version.
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
@@ -7,8 +8,8 @@ import { PHASES, CHOP, TESTCATS, PREREQ } from "../data/bhgs.js?v=3";
 import { saveState, state, backupBeforeReplace, newerSchema, NEWER_SCHEMA_MSG } from "../store.js?v=6";
 import { ui, showToast } from "../ui.js?v=3";
 import { todayISO, ensureDailyReset, updateStreakStatus } from "./dates.js?v=8";
-import { isFullyDoneToday } from "./daily.js?v=54";
-import { render } from "../render.js?v=55";
+import { isFullyDoneToday } from "./daily.js?v=55";
+import { render } from "../render.js?v=56";
 
 export function k(){return Array.prototype.slice.call(arguments).join(".");}
 
@@ -66,18 +67,24 @@ export function setChop(sk,d){ state.chop[sk]=Math.max(0,Math.min(10,(state.chop
 export function setTest(sk,d){ state.testLevel[sk]=Math.max(0,Math.min(5,(state.testLevel[sk]||0)+d)); applyStateChange(); }
 export function setBonusLevel(key,d,max){ state.bonusLevel[key]=Math.max(0,Math.min(max,(state.bonusLevel[key]||0)+d)); applyStateChange(); }
 
+// Slice 4.10y (D180 point 2): picking a phase in Phase settings only marks the pick (page state, never saved); the
+// consequence and Cancel / Confirm show under it, back **and** forward. Confirm runs the same actions as before.
 export function handlePhaseSelect(newIdx){
-  var oldIdx=state.phaseIndex;
-  if(newIdx===oldIdx) return;
-  if(newIdx>oldIdx){
-    for(var i=oldIdx;i<newIdx;i++) markPhaseComplete(i);
-    state.phaseIndex=newIdx;
-    applyStateChange(true);
-    showToast("Now on "+PHASES[newIdx].label+": earlier phases marked complete");
-  } else {
-    ui.phaseJumpPending=newIdx;
-    render();
-  }
+  if(newIdx===state.phaseIndex || !PHASES[newIdx]) return;
+  ui.phaseJumpPending = ui.phaseJumpPending===newIdx ? null : newIdx;
+  ui.phaseJumpFrom = state.phaseIndex; // a pick belongs to the phase it was made from (D180 point 4)
+  render();
+}
+export function confirmPhaseJump(){
+  var newIdx=ui.phaseJumpPending, oldIdx=state.phaseIndex;
+  if(newIdx===null || newIdx===undefined || newIdx===oldIdx || !PHASES[newIdx] || ui.phaseJumpFrom!==oldIdx){ ui.phaseJumpPending=null; render(); return; }
+  if(newIdx<oldIdx){ confirmPhaseJumpBack(); return; }
+  // Jumping forward: unchanged since slice 4.3 (earlier phases marked complete, no backup: nothing is cleared).
+  for(var i=oldIdx;i<newIdx;i++) markPhaseComplete(i);
+  state.phaseIndex=newIdx;
+  ui.phaseJumpPending=null;
+  applyStateChange(true);
+  showToast("Now on "+PHASES[newIdx].label+": earlier phases marked complete");
 }
 export function confirmPhaseJumpBack(){
   var newIdx=ui.phaseJumpPending, oldIdx=state.phaseIndex;

@@ -6,7 +6,7 @@
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { todayISO } from "../logic/dates.js?v=8";
-import { render } from "../render.js?v=55";
+import { render } from "../render.js?v=56";
 
 export function getEarliestYearMonth() {
   if(!state.streakDates || state.streakDates.length === 0) return { y: new Date().getFullYear(), m: new Date().getMonth() };

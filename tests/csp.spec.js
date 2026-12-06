@@ -59,8 +59,8 @@ for (const signed of ['out', 'in']) {
     await goTo(page, 'technique');
     // Slice 4.5d: on the phone these parts are sub-pages (techPart does nothing on the desktop).
     await techPart(page, 'phases'); await page.locator('#panel-technique [data-acc="tp2"]').click();
-    await techPart(page, 'essentials'); await page.locator('#panel-technique [data-acc="techessentials"]').click();
-    await techPart(page, 'settings'); await page.locator('#panel-technique [data-action="phasesettings"]').click();
+    await techPart(page, 'essentials'); // slice 4.10y (D180): open at once
+    await techPart(page, 'settings'); await page.locator('#panel-technique button.ps-row').first().click(); // any phase but the current one
     await goTo(page, 'dojo');
     await page.locator('#panel-dojo [data-action="dojoopen"]').click();
     expect(await violations(page)).toEqual([]);

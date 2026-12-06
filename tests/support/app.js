@@ -189,6 +189,15 @@ async function techPart(page, part) {
   if (await row.isVisible()) { await row.click(); await settle(page); }
 }
 
+/** Slice 4.10y (D180 point 2): opens Phase settings (if needed) and picks phase `index` from the list; the
+ *  consequence and Cancel / Confirm then show under it. Nothing changes until Confirm. */
+async function pickPhase(page, index) {
+  const list = page.locator('#panel-technique .tech-part-settings .ps-list');
+  if (!(await list.isVisible())) await techPart(page, 'settings');
+  await page.locator(`#panel-technique .ps-row[data-i="${index}"]`).click();
+  await settle(page);
+}
+
 // Slice 4.10r (D173, point 53 reversed): every LIBRARY section opens in place (desktop and phone), so all of them can
 // be open at once. Opens each closed section by its row and returns the sections it found.
 async function openAllLibrarySections(page) {
@@ -202,4 +211,4 @@ async function openAllLibrarySections(page) {
   return accs;
 }
 
-module.exports = { openApp, openAllLibrarySections, unexpectedConsoleErrors, cloudWrites, localSaved, settle, openView, accountPanel, testStepper, bumpTest, techPart, techStep, STORAGE_KEY, DEFAULT_NOW };
+module.exports = { openApp, openAllLibrarySections, unexpectedConsoleErrors, cloudWrites, localSaved, settle, openView, accountPanel, testStepper, bumpTest, techPart, techStep, pickPhase, STORAGE_KEY, DEFAULT_NOW };

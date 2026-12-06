@@ -67,17 +67,20 @@ test('TECHNIQUE shows no emoji (the Phase Transition Test "Ultimate Technique Wo
   await expect(page.locator('#panel-technique .emoji-inline')).toHaveCount(0);
 });
 
-test('phone: "Change phase" is at least 44 px tall and sits under its note at full width', async ({ page, isMobile }) => {
+// Slice 4.10y (D180 point 2): "Change phase" left with the drop-down; its phone rule (44 px, under the text) now
+// holds for Cancel / Confirm under a pick's consequence.
+test('phone: Cancel / Confirm are at least 44 px tall and sit under the consequence text', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
   await openApp(page, { localState: baseState({ phaseIndex: 1 }) });
   await openView(page, 'technique');
   await techPart(page, 'settings');
-  const btn = page.locator('#panel-technique .tech-settings-row .tbtn');
-  const note = page.locator('#panel-technique .tech-settings-row .tech-note');
-  const b = await btn.boundingBox(), n = await note.boundingBox(), row = await page.locator('#panel-technique .tech-settings-row').boundingBox();
-  expect(Math.round(b.height)).toBeGreaterThanOrEqual(44);
-  expect(b.y).toBeGreaterThanOrEqual(n.y + n.height - 1);
-  expect(Math.abs(b.width - row.width)).toBeLessThan(2);
+  await page.locator('#panel-technique .ps-row[data-i="0"]').click();
+  const note = await page.locator('#panel-technique .ps-text').boundingBox();
+  for (const sel of ['canceljump', 'confirmjump']) {
+    const b = await page.locator(`#panel-technique [data-action="${sel}"]`).boundingBox();
+    expect(Math.round(b.height)).toBeGreaterThanOrEqual(44);
+    expect(b.y).toBeGreaterThanOrEqual(note.y + note.height - 1);
+  }
 });
 
 test('signed out: the Account card says "Not signed in" once', async ({ page }) => {
