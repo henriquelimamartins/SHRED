@@ -1,12 +1,13 @@
 // Slice 4.10q (D171, AUDIT-4.10 points 50-52): LIBRARY section rows as the 4.10 board and header texts.
 // Slice 4.10r (D173): point 53 reversed by the owner; sections open in place on desktop as on the phone.
-// (1) Each row: an icon tile on the left (headphones = Listening Vault, info = Guide, play = the BHGS video sections,
+// Slice 4.10w (D178): the Listening Vault left the app; Guide & Info on top, the BHGS pack two by two from 1180 px.
+// (1) Each row: an icon tile on the left (info = Guide, play = the BHGS video sections,
 //     file = Documents), the title with its line under it; no "Rewritten in Phase 7" tag.
-// (2) Lines (owner): "Inspiration & Riffs", "How This App Works", "Intervals, Modes & Chords", "Songwriting & Production",
+// (2) Lines (owner): "How This App Works", "Intervals, Modes & Chords", "Songwriting & Production",
 //     "Extras & Workouts", "Cheat Sheet · Scales Handbook"; no title or line runs to two lines at any width (real Oswald).
 // (3) Eyebrow "Resources"; the pack lede with a colon.
 // (4) 4.10r: every section opens in place, in its column, on desktop and phone; the others, the header, the lede and the
-//     group headings stay; no "‹ Library"; the open Listening Vault keeps its four cards in one column (as before 4.10q).
+//     group heading stays; no "‹ Library"; 4.10w: an open BHGS section stays in its own cell of the grid.
 const { test, expect } = require('@playwright/test');
 const { openApp, openView, settle, localSaved, cloudWrites, unexpectedConsoleErrors } = require('./support/app');
 const { progressState } = require('./support/fixtures');
@@ -16,7 +17,6 @@ const row = (page, acc) => lib(page).locator(`.lib-head[data-acc="${acc}"]`);
 const back = (page) => lib(page).locator('.lib-back, [data-action="libback"]');
 
 const ROWS_PACK = [
-  ['listening', 'Listening Vault', 'Inspiration & Riffs', 'headphones'],
   ['guide', 'Guide & Info', 'How This App Works', 'info'],
   ['theory', 'Theory Track', 'Intervals, Modes & Chords', 'play'],
   ['creative', 'Creative', 'Songwriting & Production', 'play'],
@@ -24,7 +24,7 @@ const ROWS_PACK = [
   ['documents', 'Documents', 'Cheat Sheet · Scales Handbook', 'file'],
 ];
 // The first path of each tile icon, to tell the four icons apart.
-const ICON_START = { headphones: 'M4 16v-4', info: 'M12 3a9', play: 'M8 5.5v13', file: 'M7 3h7' };
+const ICON_START = { info: 'M12 3a9', play: 'M8 5.5v13', file: 'M7 3h7' };
 
 async function rowsNow(page) {
   return lib(page).locator('.lib-head').evaluateAll((hs) => hs.map((h) => {
@@ -63,10 +63,10 @@ test('rows as the 4.10 board: icon tile on the left, the title with its line und
   expect(monitor.pageErrors).toEqual([]);
 });
 
-test('pack off: only the Vault and Guide rows, with the same lines', async ({ page }) => {
+test('pack off: only the Guide row, with the same line', async ({ page }) => {
   await openApp(page, { bhgsPack: false });
   await openView(page, 'library');
-  expect((await rowsNow(page)).map((r) => [r.acc, r.title, r.sub])).toEqual(ROWS_PACK.slice(0, 2).map((r) => r.slice(0, 3)));
+  expect((await rowsNow(page)).map((r) => [r.acc, r.title, r.sub])).toEqual(ROWS_PACK.slice(0, 1).map((r) => r.slice(0, 3)));
 });
 
 test('header: eyebrow "Resources" on desktop; the lede with a colon', async ({ page, isMobile }) => {
@@ -97,46 +97,44 @@ test.describe('one line at every width (real Oswald)', () => {
   }
 });
 
-test('desktop: closed rows side by side are the same height (1440 and 1180 px)', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'two columns are the desktop layout');
+test('desktop: the BHGS rows side by side are level and the same height (1440 and 1180 px)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'two by two is the desktop layout');
   await openApp(page, { oswald: true });
   await openView(page, 'library');
   for (const w of [1440, 1180]) {
     await page.setViewportSize({ width: w, height: 900 });
     await settle(page);
-    const cols = await lib(page).locator('.lib-col').evaluateAll((cs) => cs.map((c) =>
-      [...c.querySelectorAll('.lib-sec')].map((s) => { const r = s.getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height) }; })));
-    for (let i = 0; i < cols[0].length; i++) {
-      expect(cols[0][i].top, `${w} px row ${i + 1} level`).toBe(cols[1][i].top);
-      expect(cols[0][i].h, `${w} px row ${i + 1} height`).toBe(cols[1][i].h);
+    const secs = await lib(page).locator('.lib-pack-grid > .lib-sec').evaluateAll((ss) => ss.map((s) => { const r = s.getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height) }; }));
+    expect(secs).toHaveLength(4);
+    for (const [a, b] of [[0, 1], [2, 3]]) {
+      expect(secs[a].top, `${w} px pair ${a / 2 + 1} level`).toBe(secs[b].top);
+      expect(secs[a].h, `${w} px pair ${a / 2 + 1} height`).toBe(secs[b].h);
     }
   }
 });
 
-test('every section opens in place in its column; the others, the header and the lede stay; no "‹ Library"', async ({ page, isMobile }) => {
+test('every section opens in place, in its own place; the others, the header and the lede stay; no "‹ Library"', async ({ page, isMobile }) => {
   await openApp(page);
   await openView(page, 'library');
+  const place = (acc) => lib(page).locator(`.lib-sec:has(> .lib-head[data-acc="${acc}"])`).evaluate((s) => {
+    const r = s.getBoundingClientRect(); return { x: Math.round(r.x), w: Math.round(r.width) };
+  });
   for (const [acc] of ROWS_PACK) {
-    const col = await row(page, acc).evaluate((h) => h.closest('.lib-col').className);
+    const before = await place(acc);
     await row(page, acc).click();
     await expect(row(page, acc)).toHaveAttribute('aria-expanded', 'true');
     await expect(row(page, acc)).toBeFocused();
     await expect(back(page)).toHaveCount(0);
-    await expect(lib(page).locator('.lib-sec:visible')).toHaveCount(6);
+    await expect(lib(page).locator('.lib-sec:visible')).toHaveCount(5);
     await expect(lib(page).locator('.page-title')).toBeVisible();
     await expect(lib(page).locator('.lib-lede')).toBeVisible();
     if (!isMobile) {
       await expect(lib(page).locator('.page-eyebrow')).toBeVisible();
       await expect(lib(page).locator('.lib-col-head').first()).toBeVisible();
     }
-    // The open section stays in its own column, with its body under its row.
-    const box = await lib(page).locator(`.lib-sec:has(> .lib-head[data-acc="${acc}"])`).evaluate((s) => ({
-      col: s.closest('.lib-col').className, w: s.getBoundingClientRect().width,
-      colW: s.closest('.lib-col').getBoundingClientRect().width, body: !!s.querySelector('.lib-body'),
-    }));
-    expect(box.col, acc).toBe(col);
-    expect(box.body, acc).toBe(true);
-    expect(Math.abs(box.w - box.colW), acc).toBeLessThan(2);
+    // The open section keeps its place and width (its cell of the grid), with its body under its row.
+    expect(await place(acc), acc).toEqual(before);
+    await expect(lib(page).locator(`.lib-sec:has(> .lib-head[data-acc="${acc}"]) > .lib-body`)).toHaveCount(1);
     await row(page, acc).click();
     await expect(row(page, acc)).toHaveAttribute('aria-expanded', 'false');
     await expect(row(page, acc)).toBeFocused();
@@ -150,22 +148,7 @@ test('several sections can be open at once, desktop and phone', async ({ page })
   await row(page, 'creative').click();
   await row(page, 'guide').click();
   await expect(lib(page).locator('.lib-sec.open')).toHaveCount(3);
-  await expect(lib(page).locator('.lib-sec:visible')).toHaveCount(6);
-});
-
-test('desktop: the open Listening Vault keeps its four cards in one column (1440 and 1024 px)', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'desktop layout');
-  await openApp(page);
-  await openView(page, 'library');
-  await row(page, 'listening').click();
-  for (const w of [1440, 1024]) {
-    await page.setViewportSize({ width: w, height: 900 });
-    await settle(page);
-    const boxes = await lib(page).locator('.lib-group-vault').evaluateAll((g) => g.map((x) => { const r = x.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y) }; }));
-    expect(boxes).toHaveLength(4);
-    expect(new Set(boxes.map((b) => b.x)).size, `${w} px: one column`).toBe(1);
-    expect(new Set(boxes.map((b) => b.y)).size, `${w} px: four rows`).toBe(4);
-  }
+  await expect(lib(page).locator('.lib-sec:visible')).toHaveCount(5);
 });
 
 test('phone: "‹ More" shows instead of the eyebrow', async ({ page, isMobile }) => {
@@ -183,8 +166,8 @@ test('opening and closing sections writes nothing', async ({ page }) => {
   await openView(page, 'library');
   await row(page, 'documents').click();
   await row(page, 'documents').click();
-  await row(page, 'listening').click();
-  await row(page, 'listening').click();
+  await row(page, 'guide').click();
+  await row(page, 'guide').click();
   expect(await localSaved(page)).toEqual(before);
   expect(await cloudWrites(page)).toEqual([]);
 });

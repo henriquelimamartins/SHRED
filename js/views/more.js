@@ -5,7 +5,7 @@
 import { state } from "../store.js?v=6";
 import { BHGS_PACK } from "../pack.js?v=1";
 import { setupData } from "../data/setup.js?v=2";
-import { pageHeader, avatar, syncState } from "./shell.js?v=35";
+import { pageHeader, avatar, syncState } from "./shell.js?v=36";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 
@@ -35,9 +35,9 @@ export function renderMore(){
   var acct = '<button class="more-acct" data-action="go" data-view="account" aria-label="Account and data">' + avatar("md") + '</button>';
   var html = pageHeader("Resources &amp; account", "More", acct);
 
-  // Slice 4.10k (D165): LIBRARY is in More with or without the pack; without it the rows are Listening Vault and the guide.
+  // Slice 4.10k (D165): LIBRARY is in More with or without the pack. Slice 4.10w (D178): no Listening Vault any more.
   html += group("resources", "Resources", [
-    row('data-action="go" data-view="library"', "Library", BHGS_PACK ? "BHGS pack, Listening Vault &amp; guide" : "Listening Vault &amp; guide")
+    row('data-action="go" data-view="library"', "Library", BHGS_PACK ? "Guide &amp; BHGS pack" : "Guide")
   ]);
   html += group("tools", "Tools", [
     row('data-action="go" data-view="setup"', "Guitar Setup", esc(setupLine()))

@@ -86,7 +86,7 @@ test('DAILY Casual shows the solo of the day with its band line (Monday)', async
 test('the theory videos (LIBRARY, DAILY) use "(Part n)"', async ({ page }) => {
   await openApp(page);
   const names = await page.evaluate(async () => {
-    const m = await import('/js/data/bhgs.js?v=2');
+    const m = await import('/js/data/bhgs.js?v=3');
     const all = [];
     JSON.stringify(m, (k, v) => { if (k === 't' && typeof v === 'string') all.push(v); return v; });
     return all;
@@ -95,7 +95,7 @@ test('the theory videos (LIBRARY, DAILY) use "(Part n)"', async ({ page }) => {
   expect(names.join('|')).not.toMatch(/Pt\./);
 });
 
-test('sharps and flats: IMPROVISATION, the DAILY Review text, THEORY and the Listening Vault data', async ({ page }) => {
+test('sharps and flats: IMPROVISATION, the DAILY Review text and THEORY', async ({ page }) => {
   await openApp(page, { localState: baseState({ phaseIndex: 1, improvChecks: { g0e0: true } }) });
   await openView(page, 'improv');
   await expect(page.locator('#panel-improv .improv-key')).toHaveText('C♯ minor');
@@ -104,13 +104,11 @@ test('sharps and flats: IMPROVISATION, the DAILY Review text, THEORY and the Lis
   const review = page.locator('#panel-daily .daily-review-help');
   await expect(review).toContainText('C♯ minor');
   const data = await page.evaluate(async () => {
-    const d = await import('/js/data/dojo.js?v=3'), i = await import('/js/data/improv.js?v=6'), l = await import('/js/data/listening.js?v=2');
-    return JSON.stringify([d, i]) + '\n' + JSON.stringify(l);
+    const d = await import('/js/data/dojo.js?v=3'), i = await import('/js/data/improv.js?v=6');
+    return JSON.stringify([d, i]);
   });
-  const [theoryImprov, listening] = data.split('\n');
-  expect(theoryImprov).not.toMatch(NOTE_HASH);
-  expect(listening).toContain('Phrygian ♭2');
-  expect(listening).toContain('Regret #9'); // a song title keeps its own "#"
+  // Slice 4.10w (D178): the Listening Vault data left the app, so its check left with it.
+  expect(data).not.toMatch(NOTE_HASH);
 });
 
 test('signs: phase names with an en dash and a middle dot, the − stepper, inches and mm on Guitar Setup', async ({ page }) => {

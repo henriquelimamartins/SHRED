@@ -52,11 +52,11 @@ test('pack off: HOME hides the Technique rail, phase %, Phase Transition Test an
   await expect(home.locator('.home-key')).toBeAttached();
 });
 
-test('pack off: LIBRARY keeps Listening Vault and the guide (4.10k: no Expression Track), with a pack-free guide text', async ({ page }) => {
+test('pack off: LIBRARY keeps only the guide (4.10k: no Expression Track; 4.10w: no Listening Vault), with a pack-free guide text', async ({ page }) => {
   await openApp(page, { bhgsPack: false });
   await openView(page, 'library');
   const accs = await page.locator('#panel-library .acc > .acchead').evaluateAll((h) => h.map((x) => x.dataset.acc));
-  expect(accs).toEqual(['listening', 'guide']);
+  expect(accs).toEqual(['guide']);
   await page.locator('#panel-library [data-acc="guide"]').click();
   await expect(page.locator('#panel-library')).toContainText('How This App Works');
   await expect(page.locator('#panel-library')).not.toContainText('Weekly Rhythm');

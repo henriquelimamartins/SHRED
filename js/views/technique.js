@@ -15,15 +15,15 @@
 // title. Phone: a sticky 112 px header (title, "Beginner · n of N", rail), no progress card, and link rows to three
 // sub-pages (All phases, Essential Skills, Phase settings) with "‹ Technique" to come back (`ui.techSub`, page state
 // only, never saved). The desktop shows every part on the page as before.
-import { PHASES, CHOP, TESTCATS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=2";
+import { PHASES, CHOP, TESTCATS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=3";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=52";
-import { linked, checkItem, watchItem, prereqItem } from "./components.js?v=52";
-import { pageHeader, backLink } from "./shell.js?v=35";
-import { renderRail, techniqueRail, progressCard } from "./rails.js?v=37";
+import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=53";
+import { linked, checkItem, watchItem, prereqItem } from "./components.js?v=53";
+import { pageHeader, backLink } from "./shell.js?v=36";
+import { renderRail, techniqueRail, progressCard } from "./rails.js?v=38";
 
 function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
 
