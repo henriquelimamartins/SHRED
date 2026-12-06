@@ -5,7 +5,7 @@ import { CHOP, TESTCATS, BONUS } from "../data/bhgs.js?v=3";
 import { DAY_ORDER } from "../data/days.js?v=1";
 import { state } from "../store.js?v=6";
 import { todayISO, todayName, activeDay } from "../logic/dates.js?v=8";
-import { isBlockPracticed } from "../logic/daily.js?v=53";
+import { isBlockPracticed } from "../logic/daily.js?v=54";
 
 /* ---------- render helpers ---------- */
 export function linked(label,url){ return url? '<a href="'+url+'" target="_blank" rel="noopener">'+label+'</a>' : label; }

@@ -69,7 +69,8 @@ test.describe('DAILY layout', () => {
 
     expect(await blockTitles(page)).toEqual(['Warm-Up', 'Focused', 'Improv & Expression', 'Cool-Down']);
     const focused = daily(page).locator('.blk').nth(1);
-    await expect(focused).toContainText('Chop-builders (picking)');
+    // Slice 4.10x (D179): the sub-heading no longer names the skill ("Chop-builders · protect ~15 min").
+    await expect(focused.locator('.daily-sub')).toContainText(['Exercises in rotation', 'Chop-builders']);
     await expect(focused.locator('[data-action="chop"][data-d="1"]')).toHaveCount(2); // alt + sweep
     await expect(focused).toContainText('Rhythm micro-dose');
     for (const block of ['warmup', 'focused', 'casual', 'cooldown']) await expect(practiceBox(page, block)).toHaveCount(1);
@@ -81,7 +82,7 @@ test.describe('DAILY layout', () => {
     const expected = {
       Mon: { titles: ['Warm-Up', 'Focused', 'Casual', 'Cool-Down'], text: ['Exercises in rotation', 'Ear Training micro-dose'] },
       Wed: { titles: ['Warm-Up', 'Focused', 'Improv & Expression', 'Cool-Down'], text: ['Theory in rotation', 'Time Signatures micro-dose'] },
-      Thu: { titles: ['Warm-Up', 'Focused', 'Casual', 'Cool-Down'], text: ['legato/economy/tapping', 'Sight-Reading micro-dose'] },
+      Thu: { titles: ['Warm-Up', 'Focused', 'Casual', 'Cool-Down'], text: ['Chop-builders', 'Sight-Reading micro-dose'] },
       Fri: { titles: ['Warm-Up', 'Focused', 'Improv & Expression', 'Cool-Down'], text: ['Revisit your hardest exercise', 'Phase Transition Test', '0 of 6 categories at Level 2+'] },
     };
     for (const [day, { titles, text }] of Object.entries(expected)) {

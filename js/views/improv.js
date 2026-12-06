@@ -14,8 +14,8 @@
 import { IMPROV_GATES } from "../data/improv.js?v=6";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
-import { pageHeader } from "./shell.js?v=36";
-import { improvPageRail, improvCard, improvSub } from "./rails.js?v=38";
+import { pageHeader } from "./shell.js?v=37";
+import { improvPageRail, improvCard, improvSub } from "./rails.js?v=39";
 
 // The Daily Transposition Target (one key per day of the year). Slice 4.5c (D129): moved out of renderImprov()
 // unchanged so HOME's "Today's Improv" card shows the same key as this page.
