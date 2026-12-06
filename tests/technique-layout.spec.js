@@ -52,8 +52,9 @@ test.describe('desktop', () => {
     await expect(part(page, 'settings')).toBeVisible();
     await expect(tech(page).locator('.tech-steps')).toBeHidden();
     await expect(part(page, 'settings').locator('.tech-back')).toHaveText('Technique');
-    await expect(part(page, 'settings').locator('.tech-settings')).toHaveCSS('border-top-style', 'dashed');
-    await expect(part(page, 'settings').locator('[data-action="phasesettings"]')).toHaveText('Change phase'); // slice 4.10i (D163 point 5)
+    // Slice 4.10y (D180 point 2): a solid card with the phases listed at once (the tile that opens it stays dashed).
+    await expect(part(page, 'settings').locator('.tech-settings')).toHaveCSS('border-top-style', 'solid');
+    await expect(part(page, 'settings').locator('.ps-row')).toHaveCount(5);
   });
 
   test('All phases: every row ends with ›; the current row is a button back to the current phase', async ({ page }) => {
@@ -141,7 +142,7 @@ test.describe('phone', () => {
     await openView(page, 'technique');
     await tech(page).locator('.tech-links [data-sub="essentials"]').click();
     await expect(part(page, 'essentials')).toBeVisible();
-    await expect(part(page, 'essentials').locator('[data-acc="techessentials"]')).toBeVisible();
+    await expect(part(page, 'essentials').locator('.ess-tile').first()).toBeVisible(); // slice 4.10y (D180): open tiles
     await expect(part(page, 'phases')).toBeHidden();
   });
 
@@ -151,11 +152,11 @@ test.describe('phone', () => {
     await tech(page).locator('.tech-links [data-sub="settings"]').click();
     const settings = part(page, 'settings');
     await expect(settings).toBeVisible();
-    await settings.locator('[data-action="phasesettings"]').click();
-    await expect(settings.locator('select[data-action="setphase"]')).toHaveValue('1');
+    await settings.locator('.ps-row[data-i="0"]').click(); // slice 4.10y (D180): a pick from the list
+    await expect(settings.locator('.ps-confirm')).toHaveCount(1);
     await settings.locator('.tech-back').click();
     await tech(page).locator('.tech-links [data-sub="settings"]').click();
-    await expect(settings.locator('select[data-action="setphase"]')).toHaveCount(0);
+    await expect(settings.locator('.ps-confirm')).toHaveCount(0);
   });
 
   test('the TECHNIQUE button in the bar always opens the main page', async ({ page }) => {

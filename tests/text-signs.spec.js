@@ -115,9 +115,12 @@ test('signs: phase names with an en dash and a middle dot, the − stepper, inch
   await openApp(page, { localState: baseState({ phaseIndex: 1 }) });
   await openView(page, 'technique');
   await techPart(page, 'settings');
-  await tech(page).locator('[data-action="phasesettings"]').click();
-  const opts = await tech(page).locator('select[data-action="setphase"] option').allTextContents();
-  expect(opts).toContain('Phase 1 · Beginner (Levels 1–2)');
+  // Slice 4.10y (D180 point 2): the phase list replaces the drop-down; the name and its levels sit in one row.
+  const opts = await tech(page).locator('.tech-part-settings .ps-row').evaluateAll((rs) => rs.map((r) => r.querySelector('.ps-name').textContent + ' (' + r.querySelector('.ps-side').textContent + ')'));
+  expect(opts).toContain('Phase 2 · Intermediate (Level 3)');
+  expect(opts).toContain('Phase 0 · Setup (Setup & Baseline)');
+  await tech(page).locator('.ps-row[data-i="2"]').click();
+  expect(await tech(page).locator('.ps-confirm').textContent()).not.toMatch(/ - /);
   expect(opts.join('|')).not.toMatch(/ - /);
   await openView(page, 'daily');
   const minus = page.locator('#panel-daily .stepper button[data-d="-1"]').first();

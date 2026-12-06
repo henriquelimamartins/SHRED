@@ -9,7 +9,7 @@
 //   nothing changes over data from a newer app version.
 // The behaviour and numbers themselves are covered by technique.spec.js (D20). Firebase is stubbed.
 const { test, expect } = require('@playwright/test');
-const { openApp, localSaved, settle, openView, accountPanel, cloudWrites, unexpectedConsoleErrors, techPart, techStep } = require('./support/app');
+const { openApp, localSaved, settle, openView, accountPanel, cloudWrites, unexpectedConsoleErrors, techPart, techStep, pickPhase } = require('./support/app');
 const { baseState, checksFor, levels } = require('./support/fixtures');
 
 const BACKUP_KEY = 'shredRoadmapBackups_v1';
@@ -40,9 +40,8 @@ const advanced = () => baseState({
 
 async function chooseBackTo(page, index) {
   await openView(page, 'technique');
-  await techPart(page, 'settings');
-  await technique(page).locator('[data-action="phasesettings"]').click();
-  await technique(page).locator('select[data-action="setphase"]').selectOption(String(index));
+  // Slice 4.10y (D180): the phases are listed at once; a pick shows the consequence and Cancel / Confirm in place.
+  await pickPhase(page, index);
   await expect(technique(page)).toContainText(`Jump back to Phase ${index}?`);
 }
 
@@ -129,9 +128,9 @@ test('Essential Skills lists the 5 weekday micro-doses (moved from LIBRARY)', as
   await openApp(page);
   await openView(page, 'technique');
   await techPart(page, 'essentials');
-  await technique(page).locator('[data-acc="techessentials"]').click();
-  const items = technique(page).locator('.acc:has(> [data-acc="techessentials"]) > .accbody .itxt');
-  expect((await items.allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim())).toEqual([
+  // Slice 4.10y (D180 point 1): one open tile per weekday instead of an accordion list (same five skills and days).
+  const tiles = technique(page).locator('.tech-part-essentials .ess-tile');
+  expect(await tiles.evaluateAll((ts) => ts.map((t) => t.querySelector('.ess-name').textContent.replace(/\u2011/g, '-') + ' (' + t.querySelector('.ess-day').firstChild.textContent.trim() + ')'))).toEqual([
     'Ear Training (Monday)', 'Rhythm (Tuesday)', 'Time Signatures (Wednesday)',
     'Sight-Reading (Thursday)', 'Reinforce Weakest (Friday)',
   ]);
@@ -215,15 +214,17 @@ test.describe('desktop', () => {
 });
 
 test.describe('Phase settings (D115)', () => {
-  test('closed by default; opens and closes', async ({ page }) => {
+  // Slice 4.10y (D180 point 2): no "Change phase" step any more; the list shows at once, a pick opens and closes.
+  test('the phase list shows at once; a pick opens its confirmation and closes again', async ({ page }) => {
     await openApp(page, { localState: beginner() });
     await openView(page, 'technique');
-    await expect(technique(page).locator('select[data-action="setphase"]')).toHaveCount(0);
+    await expect(technique(page).locator('.ps-list')).toBeHidden();
     await techPart(page, 'settings');
-    await technique(page).locator('[data-action="phasesettings"]').click();
-    await expect(technique(page).locator('select[data-action="setphase"]')).toHaveValue('1');
-    await technique(page).locator('[data-action="phasesettings"]').click();
-    await expect(technique(page).locator('select[data-action="setphase"]')).toHaveCount(0);
+    await expect(technique(page).locator('.ps-row.cur .ps-name')).toHaveText('Phase 1 · Beginner');
+    await pickPhase(page, 2);
+    await expect(technique(page).locator('.ps-confirm')).toHaveCount(1);
+    await pickPhase(page, 2);
+    await expect(technique(page).locator('.ps-confirm')).toHaveCount(0);
   });
 
   test('jumping back saves a "before-phase-jump" backup of the state before the jump', async ({ page }) => {
@@ -268,9 +269,8 @@ test.describe('Phase settings (D115)', () => {
     await openApp(page, { localState: beginner() });
     const count = (await backups(page)).length;
     await openView(page, 'technique');
-    await techPart(page, 'settings');
-    await technique(page).locator('[data-action="phasesettings"]').click();
-    await technique(page).locator('select[data-action="setphase"]').selectOption('2');
+    await pickPhase(page, 2);
+    await technique(page).locator('[data-action="confirmjump"]').click(); // slice 4.10y (D180): forward asks too
     await expect(page.locator('#toast')).toHaveText('Now on Intermediate: earlier phases marked complete');
     expect((await backups(page)).length).toBe(count);
   });

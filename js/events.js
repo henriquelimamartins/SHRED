@@ -21,12 +21,12 @@
 import { defaultState, defaultDojoState, saveState, state, replaceState, backupBeforeReplace, migrate, newerSchema, NEWER_SCHEMA_MSG } from "./store.js?v=6";
 import { hasFirebase, auth, db, googleProvider, currentUser, cloudReady, cloudReadFailed, CLOUD_READ_FAILED_MSG, requestCloudWrite, loadFromCloud, signInWithPopup, signOut } from "./firebase.js?v=6";
 import { ui, showToast } from "./ui.js?v=3";
-import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJumpBack, cancelPhaseJumpBack } from "./logic/technique.js?v=54";
-import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=54";
-import { changeCalMonth, calCanGo } from "./views/calendar.js?v=54";
-import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=45";
-import { updateNav, render, updateAccountRow } from "./render.js?v=55";
-import { initDailySwipe } from "./views/daily-swipe.js?v=32";
+import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJump, cancelPhaseJumpBack } from "./logic/technique.js?v=55";
+import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=55";
+import { changeCalMonth, calCanGo } from "./views/calendar.js?v=55";
+import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=46";
+import { updateNav, render, updateAccountRow } from "./render.js?v=56";
+import { initDailySwipe } from "./views/daily-swipe.js?v=33";
 import { buildBackupFile, backupFileName, listDeviceBackups, parseBackupFile, isNewerCopy, restoredState, formatLocalTime, reasonLabel, MAX_BACKUP_FILE_BYTES, INVALID_BACKUP_MSG, NEWER_BACKUP_MSG } from "./logic/backup.js?v=3";
 
 // Slice 4.8e (D149): Restore and Reset open in place on the same page, so opening one closes the other.
@@ -196,6 +196,7 @@ document.addEventListener("scroll", function(e) {
 function openPage(view){
   if(view==="technique") ui.techSub=null; // slice 4.5d: the bar always opens the main TECHNIQUE page
   ui.profileOpen=false; // slice 4.10i: the profile panel closes when the page changes
+  ui.phaseJumpPending=null; // slice 4.10y (D180 point 2): leaving TECHNIQUE's Phase settings closes a pick
   ui.view=view;
   var panel = document.getElementById('panel-' + ui.view);
   if(panel) panel.scrollTo({top: 0, behavior: 'smooth'});
@@ -315,11 +316,16 @@ document.addEventListener("click",function(e){
   if(a==="toggleacc"){ui.lib[t.dataset.acc]=!ui.lib[t.dataset.acc]; render(); if(ui.view==="library") focusLibrary(t.dataset.acc, ui.lib[t.dataset.acc]);}
   // Slice 4.10s (D174): the step bar of TECHNIQUE; page state only (ui.techStep), never saved. The focus stays on the step.
   else if(a==="techstep"){ ui.techStep={ phase: state.phaseIndex, id: t.dataset.step }; render(); var sb=document.getElementById('tech-tab-'+t.dataset.step); if(sb) sb.focus({preventScroll:true}); }
-  else if(a==="phasesettings"){ ui.phaseSettingsOpen=!ui.phaseSettingsOpen; render(); }
+  // Slice 4.10y (D180 point 2): Phase settings lists the phases; a pick shows its consequence and Cancel / Confirm in
+  // place (page state, never saved). The focus goes to Cancel, back to the row on Cancel, to the current row on Confirm.
+  else if(a==="pickphase"){
+    var pi=parseInt(t.dataset.i,10); handlePhaseSelect(pi);
+    focusTech(ui.phaseJumpPending===pi ? '.ps-confirm [data-action="canceljump"]' : '.ps-row[data-i="'+pi+'"]');
+  }
   // Slice 4.5d (D130): phone sub-pages of TECHNIQUE (All phases, Essential Skills, Phase settings); page state only.
   else if(a==="techsub"){
     ui.techSub=t.dataset.sub||null;
-    if(!ui.techSub){ ui.phaseSettingsOpen=false; ui.phaseJumpPending=null; }
+    if(ui.techSub!=="settings"){ ui.phaseJumpPending=null; }
     var tp=document.getElementById('panel-technique'); if(tp) tp.scrollTo({top:0});
     render();
   }
@@ -389,8 +395,8 @@ document.addEventListener("click",function(e){
   }
   else if(a==="cancelreset"){ cancelReset(); focusAccount('[data-action="reset"]'); }
   else if(a==="confirmreset"){ confirmReset(); }
-  else if(a==="canceljump"){ cancelPhaseJumpBack(); }
-  else if(a==="confirmjump"){ confirmPhaseJumpBack(); }
+  else if(a==="canceljump"){ var ci=ui.phaseJumpPending; cancelPhaseJumpBack(); focusTech('.ps-row[data-i="'+ci+'"]'); }
+  else if(a==="confirmjump"){ confirmPhaseJump(); focusTech('.ps-row.cur'); }
   else if(a==="togglemute"){
     state.dojo.audioMuted = !state.dojo.audioMuted; saveState(); render();
     // Slice 4.8d: keyboard focus stays on the switch after the page is drawn again (on Account & data since 4.8e).
@@ -451,8 +457,13 @@ document.addEventListener("click",function(e){
 
 });
 
+// Slice 4.10y (D180): keyboard focus inside TECHNIQUE's Phase settings after it is drawn again.
+function focusTech(sel){
+  var el=document.querySelector('#panel-technique .tech-part-settings '+sel);
+  if(el){ if(!el.matches('button,a,[tabindex]')) el.setAttribute('tabindex','-1'); el.focus({preventScroll:false}); }
+}
+
 document.addEventListener("change",function(e){
-  if(e.target.dataset.action==="setphase") handlePhaseSelect(parseInt(e.target.value,10));
   if(e.target.dataset.action==="setGuitar") { state.setupGuitar = e.target.value; saveState(); render(); }
   if(e.target.dataset.action==="setTuning") { state.setupTuning = e.target.value; saveState(); render(); }
 });

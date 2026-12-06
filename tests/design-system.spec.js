@@ -103,8 +103,9 @@ test('no inline style attributes in any view or panel', async ({ page }) => {
   await goTo(page, 'technique'); await check('technique');
   // Slice 4.5d: on the phone these parts are sub-pages, each checked on its own.
   await techPart(page, 'phases'); await click(page, '#panel-technique [data-acc="tp2"]'); await check('technique: phases');
-  await techPart(page, 'essentials'); await click(page, '#panel-technique [data-acc="techessentials"]'); await check('technique: essentials');
-  await techPart(page, 'settings'); await click(page, '#panel-technique [data-action="phasesettings"]'); await check('technique-open');
+  // Slice 4.10y (D180): Essential Skills is open at once; Phase settings checked with a pick's confirmation open.
+  await techPart(page, 'essentials'); await check('technique: essentials');
+  await techPart(page, 'settings'); await click(page, '#panel-technique button.ps-row'); await check('technique-open');
 
   for (const [name, bad] of Object.entries(seen)) expect(bad, name).toEqual([]);
 });

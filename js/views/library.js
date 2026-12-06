@@ -26,8 +26,8 @@ import { CREATIVE, THEORY_DOCS, THEORY_ROOT_ITEMS, THEORY_GROUPS, WEEKLY_RHYTHM 
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { pageHeader, backToMore } from "./shell.js?v=37";
-import { watchItem, linked, renderBonusList } from "./components.js?v=54";
+import { pageHeader, backToMore } from "./shell.js?v=38";
+import { watchItem, linked, renderBonusList } from "./components.js?v=55";
 
 // Line icons as drawn on the boards (same stroke style as the shell icons).
 var LIB_ICONS = {

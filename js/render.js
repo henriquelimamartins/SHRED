@@ -23,19 +23,19 @@
 import { ui } from "./ui.js?v=3";
 import { BHGS_PACK } from "./pack.js?v=1";
 import { ensureDailyReset } from "./logic/dates.js?v=8";
-import { initCalCarousel } from "./views/calendar.js?v=54";
-import { renderHome, watchHomeHeader } from "./views/home.js?v=54";
-import { renderTechnique } from "./views/technique.js?v=40";
-import { renderDaily, watchDailyHeader } from "./views/daily.js?v=54";
-import { renderImprov } from "./views/improv.js?v=45";
-import { renderLibrary } from "./views/library.js?v=55";
-import { renderSetup, watchSetupVideo } from "./views/setup.js?v=44";
-import { renderDojoView } from "./views/dojo.js?v=45";
-import { renderRails } from "./views/rails.js?v=39";
-import { renderAccount, renderProfilePanel } from "./views/account.js?v=38";
+import { initCalCarousel } from "./views/calendar.js?v=55";
+import { renderHome, watchHomeHeader } from "./views/home.js?v=55";
+import { renderTechnique, watchChopNames } from "./views/technique.js?v=41";
+import { renderDaily, watchDailyHeader } from "./views/daily.js?v=55";
+import { renderImprov } from "./views/improv.js?v=46";
+import { renderLibrary } from "./views/library.js?v=56";
+import { renderSetup, watchSetupVideo } from "./views/setup.js?v=45";
+import { renderDojoView } from "./views/dojo.js?v=46";
+import { renderRails } from "./views/rails.js?v=40";
+import { renderAccount, renderProfilePanel } from "./views/account.js?v=39";
 import { currentUser } from "./firebase.js?v=6";
-import { renderMore } from "./views/more.js?v=37";
-import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=37";
+import { renderMore } from "./views/more.js?v=38";
+import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=38";
 
 // Slice 4.10r (D173, AUDIT point 56): the sidebar's middle part (menu + rails) scrolls between the fixed logo / Search
 // and the fixed account row. While it holds more than it shows, its last visible line fades (`is-overflow`); scrolled
@@ -221,6 +221,8 @@ export function render(){
     watchHomeHeader();
     // Slice 4.10r (D173, point 56): the sidebar's middle fades its last line while it holds more than it shows.
     watchSidebar();
+    // Slice 4.10y (D180 point 3): on the phone a chop-builder name drops "Picking" only where it would break (measured).
+    if(BHGS_PACK) watchChopNames();
     
     initCalCarousel();
 

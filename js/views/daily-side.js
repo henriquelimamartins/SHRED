@@ -11,7 +11,7 @@ import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { BHGS_PACK } from "../pack.js?v=1";
 import { todayName, isWeekendDay, localISO } from "../logic/dates.js?v=8";
-import { improvKeyOfDay } from "./improv.js?v=45";
+import { improvKeyOfDay } from "./improv.js?v=46";
 
 function svg(path, cls){
   return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"></path></svg>';
@@ -20,7 +20,8 @@ const TICK = 'M5 12l5 5 9-10';
 const OPEN = 'M14 5h5v5M19 5l-8 8M11 7H6v11h11v-5';
 const BACK = 'M4 12a8 8 0 1 0 2.5-5.8M4 5v4h4M12 8v4.5l3 2';
 // One line icon per weekday micro-dose (the canvas shapes; Ear Training drawn as headphones).
-const MICRO_ICONS = {
+// Slice 4.10y (D180 point 1): also used by TECHNIQUE's Essential Skills tiles (exported, unchanged).
+export const MICRO_ICONS = {
   "Ear Training": 'M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H4zM17 15h3v5h-3z',
   "Rhythm": 'M3 12h3l2-6 4 12 3-9 2 3h4',
   "Time Signatures": 'M4 9l8-5 8 5M6 9v9M10 9v9M14 9v9M18 9v9M4 20h16',

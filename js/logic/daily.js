@@ -7,8 +7,8 @@ import { DAY_FULL } from "../data/days.js?v=1";
 import { saveState, state } from "../store.js?v=6";
 import { showToast } from "../ui.js?v=3";
 import { todayISO, isWeekendDay, activeDay, ensureDailyReset } from "./dates.js?v=8";
-import { applyStateChange } from "./technique.js?v=54";
-import { render } from "../render.js?v=55";
+import { applyStateChange } from "./technique.js?v=55";
+import { render } from "../render.js?v=56";
 
 export function blockPKey(name,day){ return name+"."+day; }
 export function isBlockPracticed(name,day){ return !!state.practiced[blockPKey(name,day)]; }
