@@ -20,14 +20,14 @@
 import { PHASES, CHOP, TESTCATS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=3";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { todayName } from "../logic/dates.js?v=8";
-import { MICRO_ICONS } from "./daily-side.js?v=34";
+import { MICRO_ICONS } from "./daily-side.js?v=35";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=55";
-import { linked, checkItem, watchItem, prereqItem } from "./components.js?v=55";
-import { pageHeader, backLink } from "./shell.js?v=38";
-import { renderRail, techniqueRail, progressCard } from "./rails.js?v=40";
+import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=56";
+import { linked, checkItem, watchItem, prereqItem } from "./components.js?v=56";
+import { pageHeader, backLink } from "./shell.js?v=39";
+import { renderRail, techniqueRail, progressCard } from "./rails.js?v=41";
 
 function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
 
@@ -266,7 +266,8 @@ function allPhases(){
 
 // Slice 4.10y (D180 point 1, AUDIT point 86): the week at once, one tile per weekday as DAILY's MICRO-DOSES card
 // (same line icons); today's tile marked; "Open video" opens the same BHGS link. Read only, nothing stored.
-var ESS_ICONS = MICRO_ICONS; // the DAILY micro-dose line icons, one source
+// The DAILY micro-dose line icons, one source. Read when the tiles are drawn, never while the modules load (the two
+// files import each other through a cycle, so a top-level read could run before daily-side.js has set them).
 var OPEN_ICON = 'M14 5h5v5M19 5l-8 8M11 7H6v11h11v-5';
 function essIcon(path, cls){
   return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"></path></svg>';
@@ -282,7 +283,7 @@ function essentialSkills(){
       ? '<a class="ess-open" href="' + url + '" target="_blank" rel="noopener" aria-label="Open ' + name + ' video">' + essIcon(OPEN_ICON) + '<span>Open video</span></a>'
       : '<span class="ess-none">No video: your weakest skill</span>';
     return '<li class="ess-tile' + (cur ? ' cur' : '') + '" data-day="' + d + '"' + (cur ? ' aria-current="date"' : '') + '>' + day +
-      '<span class="ess-ic">' + essIcon(ESS_ICONS[name] || OPEN_ICON) + '</span><span class="ess-name">' + shown + '</span>' + act + '</li>';
+      '<span class="ess-mid"><span class="ess-ic">' + essIcon(MICRO_ICONS[name] || OPEN_ICON) + '</span><span class="ess-name">' + shown + '</span></span>' + act + '</li>';
   }).join('') + '</ul><p class="ess-foot">Weekends: no micro-dose.</p>';
   return html;
 }

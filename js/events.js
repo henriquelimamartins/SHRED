@@ -21,12 +21,12 @@
 import { defaultState, defaultDojoState, saveState, state, replaceState, backupBeforeReplace, migrate, newerSchema, NEWER_SCHEMA_MSG } from "./store.js?v=6";
 import { hasFirebase, auth, db, googleProvider, currentUser, cloudReady, cloudReadFailed, CLOUD_READ_FAILED_MSG, requestCloudWrite, loadFromCloud, signInWithPopup, signOut } from "./firebase.js?v=6";
 import { ui, showToast } from "./ui.js?v=3";
-import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJump, cancelPhaseJumpBack } from "./logic/technique.js?v=55";
-import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=55";
-import { changeCalMonth, calCanGo } from "./views/calendar.js?v=55";
-import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=46";
-import { updateNav, render, updateAccountRow } from "./render.js?v=56";
-import { initDailySwipe } from "./views/daily-swipe.js?v=33";
+import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJump, cancelPhaseJumpBack } from "./logic/technique.js?v=56";
+import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=56";
+import { changeCalMonth, calCanGo } from "./views/calendar.js?v=56";
+import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=47";
+import { updateNav, render, updateAccountRow } from "./render.js?v=57";
+import { initDailySwipe } from "./views/daily-swipe.js?v=34";
 import { buildBackupFile, backupFileName, listDeviceBackups, parseBackupFile, isNewerCopy, restoredState, formatLocalTime, reasonLabel, MAX_BACKUP_FILE_BYTES, INVALID_BACKUP_MSG, NEWER_BACKUP_MSG } from "./logic/backup.js?v=3";
 
 // Slice 4.8e (D149): Restore and Reset open in place on the same page, so opening one closes the other.
