@@ -34,7 +34,7 @@ test('the key of the day on top, the Gate card, then the 5 Gates (phone order; d
   await expect(target.locator('.improv-key')).toHaveText('C♯ minor');
   await expect(target.locator('.improv-style')).toHaveText('Sabbath / Doom Core');
   await expect(target.locator('.improv-target-help')).toHaveText(
-    "Play every exercise below on today's root, C♯: in C♯ minor, or in the scale its SCALE line names. Notes and chords in the rules come from an example key, with their degrees in brackets: play the degrees. This breaks vertical habits and builds true neck mastery."); // 4.8c2 (D142)
+    "Play every exercise below on today's root, C♯: in C♯ minor, or in the scale its SCALE line names. Notes and chords in the rules are written in today's key, with their degrees in brackets. This breaks vertical habits and builds true neck mastery."); // 4.8c2 (D142)
   await expect(imp(page).locator('.improv-gate-title')).toHaveText('Gate 1 · The Horizontal Prison');
   await expect(imp(page).locator('.improv-gate-count')).toHaveText('2 of 4 mastered');
   await expect(imp(page).locator('.improv-list-title')).toHaveText('The 5 Gates of Freedom');
@@ -69,7 +69,7 @@ test('exercises: no KEY line; CHANGES in Roman numerals, then TRACK and RULE; de
   await expect(imp(page)).not.toContainText('Key:');
   expect(await lines(exercise(page, '1. One-String Doom'))).toEqual([
     ['Track', 'Heavy Stoner/Doom drone'],
-    ['Rule', 'You can ONLY use the B string for 3 full minutes (the string changes from day to day). Focus on finding the 1, ♭3, 5 and ♭7 (E,\u00a0G,\u00a0B,\u00a0D in E\u00a0minor) horizontally. Force yourself to use slides to connect notes instead of crossing strings.'], // 4.8c2: string of the day
+    ['Rule', 'You can ONLY use the B string for 3 full minutes (the string changes from day to day). Focus on finding the 1, ♭3, 5 and ♭7 (C♯,\u00a0E,\u00a0G♯,\u00a0B) horizontally. Force yourself to use slides to connect notes instead of crossing strings.'], // 4.8c2: string of the day; 4.10aa (D182): the notes in today's key
   ]);
   expect((await lines(exercise(page, '3. The Singing Acoustic Slide'))).map((l) => l[0])).toEqual(['Changes', 'Track', 'Rule']);
   await expect(exercise(page, '3. The Singing Acoustic Slide').locator('.ex-line-changes dd')).toHaveText('i – VI – VII');
@@ -83,9 +83,9 @@ test('every Gate: the approved CHANGES, and SCALE / TUNING / METER where the old
   await openApp(page, { localState: baseState({ improvIndex: 1, improvChecks: allMastered(0, 4) }) });
   await openView(page, 'improv');
   for (const [t, c] of Object.entries(CHANGES['Gate 2'])) await expect(exercise(page, t).locator('.ex-line-changes dd')).toHaveText(c);
-  await expect(exercise(page, '1. The Target 3rd').locator('.ex-line-rule dd')).toContainText('(i Am -> C (♭3), VI F -> A (1), III C -> E (5), VII G -> B (2))');
-  await expect(exercise(page, '3. Arpeggio Outlining').locator('.ex-line-rule dd')).toContainText('When the V7 (B7) hits, you must emphasize the D♯ (7).');
-  await expect(exercise(page, '5. The Sludge to Dominant Turn').locator('.ex-line-rule dd')).toContainText('(C harmonic minor here; target the B natural, 7)');
+  await expect(exercise(page, '1. The Target 3rd').locator('.ex-line-rule dd')).toContainText('(i C♯m -> E (♭3), VI A -> C♯ (1), III E -> G♯ (5), VII B -> D♯ (2))');
+  await expect(exercise(page, '3. Arpeggio Outlining').locator('.ex-line-rule dd')).toContainText('When the V7 (G♯7) hits, you must emphasize the B♯ (7).');
+  await expect(exercise(page, '5. The Sludge to Dominant Turn').locator('.ex-line-rule dd')).toContainText('(C♯ harmonic minor here; target the raised 7th, B♯)');
   // Gate 3 (index 2)
   await page.evaluate((s) => localStorage.setItem('shredRoadmapState_v10', JSON.stringify(s)), baseState({ improvIndex: 2, improvChecks: checks }));
   await page.reload();
@@ -100,10 +100,10 @@ test('every Gate: the approved CHANGES, and SCALE / TUNING / METER where the old
   await openView(page, 'improv');
   for (const [t, c] of Object.entries(CHANGES['Gate 4'])) await expect(exercise(page, t).locator('.ex-line-changes dd')).toHaveText(c);
   expect(await imp(page).locator('.ex-line-scale dd').allTextContents()).toEqual(['Dorian', 'Harmonic minor', 'Mixolydian', 'Lydian']);
-  await expect(exercise(page, '1. Desert Rock Dorian').locator('.ex-line-rule dd')).toContainText('(B natural, 6)');
-  await expect(exercise(page, '2. Death Metal Dominant').locator('.ex-line-rule dd')).toContainText('from A (1) to G♯ (7)');
-  await expect(exercise(page, '3. Oppressive Phrygian/Locrian').locator('.ex-line-rule dd')).toContainText('the minor 2nd (B♭, ♭2) and the flat 5th (E♭, ♭5)');
-  await expect(exercise(page, '4. Mixolydian Classic Rock').locator('.ex-line-rule dd')).toContainText('the Major 3rd (C♯, 3) and the minor 3rd (C natural, ♭3)');
+  await expect(exercise(page, '1. Desert Rock Dorian').locator('.ex-line-rule dd')).toContainText('(A♯, 6)');
+  await expect(exercise(page, '2. Death Metal Dominant').locator('.ex-line-rule dd')).toContainText('from C♯ (1) to B♯ (7)');
+  await expect(exercise(page, '3. Oppressive Phrygian/Locrian').locator('.ex-line-rule dd')).toContainText('the minor 2nd (D, ♭2) and the flat 5th (G, ♭5)');
+  await expect(exercise(page, '4. Mixolydian Classic Rock').locator('.ex-line-rule dd')).toContainText('the Major 3rd (E♯, 3) and the minor 3rd (E, ♭3)');
 });
 
 test('Gate 5: "Any", "Free" and "Shifting" are gone; "Any Blues Key" is SCALE Blues', async ({ page }) => {

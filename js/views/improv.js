@@ -1,4 +1,5 @@
 // IMPROVISATION view (the 5 Gates).
+// Slice 4.10aa (D182): the rules' notes and chords follow today's key (fillRule, logic/spell.js).
 // Slice 4.10l (D154 point 3): the optional extra review (improvExtraPlan), read by DAILY on Mon, Thu and Sat.
 // Slice 4.8c3 (D146): the Review queue for DAILY (improvReviewPicks) and the new intro line (D145 point 5).
 // Slice 4.8c (D132 point 3, D139): as drawn on the 4.6 boards. Desktop: the current Gate card on the left; the Daily
@@ -11,11 +12,12 @@
 // Slice 4.5b (D125, D126): the drawn page header (muted eyebrow + large title).
 // Slice 4.4: Improv rail on top (phone).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
-import { IMPROV_GATES } from "../data/improv.js?v=6";
+import { IMPROV_GATES } from "../data/improv.js?v=7";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
-import { pageHeader } from "./shell.js?v=40";
-import { improvPageRail, improvCard, improvSub } from "./rails.js?v=42";
+import { pageHeader } from "./shell.js?v=41";
+import { spellDegree, noteText } from "../logic/spell.js?v=1";
+import { improvPageRail, improvCard, improvSub } from "./rails.js?v=43";
 
 // The Daily Transposition Target (one key per day of the year). Slice 4.5c (D129): moved out of renderImprov()
 // unchanged so HOME's "Today's Improv" card shows the same key as this page.
@@ -173,10 +175,13 @@ export function improvExtraPlan(day, today){
   return { picks: chosen, jam: n === 1 ? 5 : 0, empty: false };
 }
 
+// Slice 4.10aa (D182): {n:<degree>} becomes that degree's note in today's key, as plain text (logic/spell.js).
 function fillRule(text){
   if(text.indexOf('{') < 0) return text;
   var c = improvDayContext();
-  return text.replace(/\{(oneString|boxFrets|boxName)\}/g, function(m, k){ return '<b class="ex-today">' + c[k] + '</b>'; });
+  return text
+    .replace(/\{(oneString|boxFrets|boxName)\}/g, function(m, k){ return '<b class="ex-today">' + c[k] + '</b>'; })
+    .replace(/\{n:(1|b2|2|b3|3|4|#4|b5|5|b6|6|b7|7)\}/g, function(m, d){ return noteText(spellDegree(c.root, d)); });
 }
 
 // Line icons as drawn on the boards (same stroke style as the shell icons).
@@ -224,7 +229,7 @@ function targetCard(tKey){
     '<div class="improv-target-label">Daily Transposition Target</div>' +
     '<div class="improv-target-key"><b class="improv-key">' + keyText(tKey.k) + '</b><span class="improv-style">' + tKey.t + '</span></div>' +
     '<p class="improv-target-help">Play every exercise below on today\'s root, <b>' + keyText(tKey.k.split(' ')[0]) + '</b>: in <b>' + keyText(tKey.k) + '</b>, or in the scale its SCALE line names. ' +
-    'Notes and chords in the rules come from an example key, with their degrees in brackets: play the degrees. This breaks vertical habits and builds true neck mastery.</p>' +
+    'Notes and chords in the rules are written in today\'s key, with their degrees in brackets. This breaks vertical habits and builds true neck mastery.</p>' +
     '</section>';
 }
 

@@ -16,17 +16,17 @@
 // Slice 4.5b (D125, D126): the drawn page header (muted eyebrow + large title).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
 import { PHASES, TESTCATS, THEORY_DOCS, THEORY_GROUPS, THEORY_ITEMS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=3";
-import { IMPROV_GATES } from "../data/improv.js?v=6";
+import { IMPROV_GATES } from "../data/improv.js?v=7";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { todayISO, todayName, isWeekendDay, activeDay } from "../logic/dates.js?v=8";
-import { k } from "../logic/technique.js?v=57";
+import { k } from "../logic/technique.js?v=58";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { linked, checkItem, prereqItem, docItem, chopRow, dayPicker, blk, getDailyActiveSequence } from "./components.js?v=57";
-import { renderDailySide } from "./daily-side.js?v=36";
-import { streakLine, streakPill } from "./streak.js?v=21";
-import { improvKeyOfDay, improvReviewPicks, improvExtraPlan, improvDayContext, exerciseLines, EXTRA_DAYS, keyText } from "./improv.js?v=48";
+import { linked, checkItem, prereqItem, docItem, chopRow, dayPicker, blk, getDailyActiveSequence } from "./components.js?v=58";
+import { renderDailySide } from "./daily-side.js?v=37";
+import { streakLine, streakPill } from "./streak.js?v=22";
+import { improvKeyOfDay, improvReviewPicks, improvExtraPlan, improvDayContext, exerciseLines, EXTRA_DAYS, keyText } from "./improv.js?v=49";
 
 // Slice 4.10h (D162 point 4; AUDIT-4.10 point 33): today's date (the device's local day) as the page eyebrow, long
 // ("Tuesday · November 10th, 2026") or short ("Tue · Nov 10th, 2026"); the title "Daily Practice" or "Daily"; on the
@@ -106,7 +106,8 @@ function microLine(essential, essUrl){
 // Slice 4.8c3 (D146): the Review part, practised first. Already-Mastered exercises from the practice-driven queue of
 // views/improv.js (5 min on weekdays, 3 × 5 min on Sunday), each with a native "Show exercise" that opens its lines
 // with today's values. Nothing when nothing is Mastered; reads only, writes nothing.
-var REVIEW_NOTE = 'Notes and chords in the rule come from an example key, with their degrees in brackets: play the degrees.';
+// Slice 4.10aa (D182): the rule's notes are written in today's key.
+var REVIEW_NOTE = 'Notes and chords in the rule are written in today\'s key, with their degrees in brackets.';
 var CHEVRON = '<svg class="ico daily-review-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>';
 function reviewPart(day){
   var picks = improvReviewPicks(day, todayISO());
