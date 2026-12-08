@@ -75,6 +75,20 @@ test.describe('Essential Skills (point 86)', () => {
     expect(unexpectedConsoleErrors(monitor)).toEqual([]);
   });
 
+  test('the icon and the name sit centred between the weekday and the button (owner, 2026-12-06)', async ({ page }) => {
+    await openApp(page, { localState: beginner() });
+    await openView(page, 'technique');
+    await techPart(page, 'essentials');
+    const gaps = await tech(page).locator('.ess-tile').evaluateAll((ts) => ts.map((t) => {
+      const day = t.querySelector('.ess-day').getBoundingClientRect();
+      const ic = t.querySelector('.ess-ic').getBoundingClientRect();
+      const name = t.querySelector('.ess-name').getBoundingClientRect();
+      const btm = (t.querySelector('.ess-open') || t.querySelector('.ess-none')).getBoundingClientRect();
+      return { above: ic.top - day.bottom, below: btm.top - name.bottom };
+    }));
+    for (const g of gaps) expect(Math.abs(g.above - g.below)).toBeLessThanOrEqual(2);
+  });
+
   test('on a weekend no tile is marked as today', async ({ page }) => {
     await openApp(page, { localState: beginner(), now: '2026-11-14T12:00:00Z' }); // Saturday
     await openView(page, 'technique');
