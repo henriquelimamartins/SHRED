@@ -104,11 +104,12 @@ test('sharps and flats: IMPROVISATION, the DAILY Review text and THEORY', async 
   const review = page.locator('#panel-daily .daily-review-help');
   await expect(review).toContainText('C♯ minor');
   const data = await page.evaluate(async () => {
-    const d = await import('/js/data/dojo.js?v=3'), i = await import('/js/data/improv.js?v=6');
+    const d = await import('/js/data/dojo.js?v=3'), i = await import('/js/data/improv.js?v=7');
     return JSON.stringify([d, i]);
   });
   // Slice 4.10w (D178): the Listening Vault data left the app, so its check left with it.
-  expect(data).not.toMatch(NOTE_HASH);
+  // Slice 4.10aa (D182): the rules' {n:<degree>} placeholders are code (e.g. {n:#4}), not text, so they are left out.
+  expect(data.replace(/\{n:[^}]*\}/g, '')).not.toMatch(NOTE_HASH);
 });
 
 test('signs: phase names with an en dash and a middle dot, the − stepper, inches and mm on Guitar Setup', async ({ page }) => {

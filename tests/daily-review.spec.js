@@ -79,7 +79,7 @@ test('"Show exercise" opens the lines with today\'s values and the degrees note,
   await expect(more).toHaveAttribute('open', '');
   expect(await more.locator('summary').innerText()).toBe('Hide exercise');
   await expect(more.locator('.daily-review-note')).toHaveText(
-    'Notes and chords in the rule come from an example key, with their degrees in brackets: play the degrees.');
+    "Notes and chords in the rule are written in today's key, with their degrees in brackets.");
   const rule = more.locator('.ex-line-rule');
   await expect(rule).toContainText('Stay strictly between frets 6 and 9 today: box 5 of the C♯ minor pentatonic');
   await expect(more.locator('.ex-line-track dd')).toHaveText('Slow minor blues vamp');
@@ -219,6 +219,6 @@ test('IMPROVISATION: new intro line; Gate 1 and Gate 5 descriptions rewritten', 
   await expect(page.locator('#panel-improv')).not.toContainText('muscle memory');
   // Slice 4.10t (D175, AUDIT point 72): the Gate descriptions approved in D171 point 3 (still free of the old texts).
   await expect(page.locator('#panel-improv .improv-gate-desc')).toHaveText('Leave the boxes: expressive melodies along the neck.');
-  const g5 = await page.evaluate(async () => (await import('/js/data/improv.js?v=6')).IMPROV_GATES[4].desc);
+  const g5 = await page.evaluate(async () => (await import('/js/data/improv.js?v=7')).IMPROV_GATES[4].desc);
   expect(g5).toBe('The Master Level: your ear leads and your hands follow.');
 });

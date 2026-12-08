@@ -23,19 +23,19 @@
 import { ui } from "./ui.js?v=3";
 import { BHGS_PACK } from "./pack.js?v=1";
 import { ensureDailyReset } from "./logic/dates.js?v=8";
-import { initCalCarousel } from "./views/calendar.js?v=57";
-import { renderHome, watchHomeHeader } from "./views/home.js?v=57";
-import { renderTechnique, watchChopNames } from "./views/technique.js?v=43";
-import { renderDaily, watchDailyHeader } from "./views/daily.js?v=57";
-import { renderImprov } from "./views/improv.js?v=48";
-import { renderLibrary } from "./views/library.js?v=58";
-import { renderSetup, watchSetupVideo } from "./views/setup.js?v=47";
-import { renderDojoView } from "./views/dojo.js?v=48";
-import { renderRails } from "./views/rails.js?v=42";
-import { renderAccount, renderProfilePanel } from "./views/account.js?v=41";
+import { initCalCarousel } from "./views/calendar.js?v=58";
+import { renderHome, watchHomeHeader } from "./views/home.js?v=58";
+import { renderTechnique, watchChopNames } from "./views/technique.js?v=44";
+import { renderDaily, watchDailyHeader } from "./views/daily.js?v=58";
+import { renderImprov } from "./views/improv.js?v=49";
+import { renderLibrary } from "./views/library.js?v=59";
+import { renderSetup, watchSetupVideo } from "./views/setup.js?v=48";
+import { renderDojoView } from "./views/dojo.js?v=49";
+import { renderRails } from "./views/rails.js?v=43";
+import { renderAccount, renderProfilePanel } from "./views/account.js?v=42";
 import { currentUser } from "./firebase.js?v=6";
-import { renderMore } from "./views/more.js?v=40";
-import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=40";
+import { renderMore } from "./views/more.js?v=41";
+import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=41";
 
 // Slice 4.10r (D173, AUDIT point 56): the sidebar's middle part (menu + rails) scrolls between the fixed logo / Search
 // and the fixed account row. While it holds more than it shows, its last visible line fades (`is-overflow`); scrolled

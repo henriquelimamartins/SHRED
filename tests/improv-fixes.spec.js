@@ -23,7 +23,7 @@ const BOXES = {
 test('the 4-fret box spans match the verifier for all 12 keys and 5 boxes', async ({ page }) => {
   await openApp(page);
   const got = await page.evaluate(async (keys) => {
-    const v = (await import(new URL('views/improv.js', location.origin + '/js/').href + '?v=20'));
+    const v = (await import(new URL('views/improv.js', location.origin + '/js/').href + '?v=49'));
     const out = {};
     for (const k of keys) out[k] = [0, 1, 2, 3, 4].map((b) => v.boxFrets(k, b).join('–'));
     return out;
@@ -61,10 +61,10 @@ test('Gate 4: chord names carry their numeral, tracks name no fixed key, "#4 abo
   const checks = Object.assign(all(0, 4), all(1, 5), all(2, 4));
   await openApp(page, { localState: baseState({ improvIndex: 3, improvChecks: checks }) });
   await openView(page, 'improv');
-  await expect(exercise(page, '2. Death Metal Dominant').locator('.ex-line-rule dd')).toContainText('Over the i (Am), play normal minor. The millisecond the V (E) hits, play a V dominant (E7) or vii° (G♯ diminished) arpeggio.');
+  await expect(exercise(page, '2. Death Metal Dominant').locator('.ex-line-rule dd')).toContainText('Over the i (C♯m), play normal minor. The millisecond the V (G♯) hits, play a V dominant (G♯7) or vii° (B♯ diminished) arpeggio.');
   expect(await imp(page).locator('.ex-line-track dd').allTextContents()).toEqual(
     ['Vamp matching the progression', 'Vamp matching the progression', 'Heavy pedal chug on the root', 'Vamp matching the progression', 'Dark prog metal in the key of the day', 'Ambient major drone on the root']);
-  await expect(exercise(page, '6. Space Rock Lydian').locator('.ex-line-rule dd')).toContainText('Target the ♯4 (F♯) above all.');
+  await expect(exercise(page, '6. Space Rock Lydian').locator('.ex-line-rule dd')).toContainText('Target the ♯4 (F𝄪) above all.');
 });
 
 test('the daily values are shown, never stored (signed in)', async ({ page }) => {

@@ -20,18 +20,18 @@ import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { hasFirebase, currentUser } from "../firebase.js?v=6";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { renderRails } from "./rails.js?v=42";
-import { streakLine, streakPill } from "./streak.js?v=21";
-import { icon, sidebarLogo, avatar, syncState } from "./shell.js?v=40";
+import { renderRails } from "./rails.js?v=43";
+import { streakLine, streakPill } from "./streak.js?v=22";
+import { icon, sidebarLogo, avatar, syncState } from "./shell.js?v=41";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { ESSENTIAL } from "../data/bhgs.js?v=3";
 import { todayName, todayISO, activeDay, isWeekendDay, localISO, currentStreak, totalStreak } from "../logic/dates.js?v=8";
-import { renderStreakCalendar } from "./calendar.js?v=57";
-import { IMPROV_GATES } from "../data/improv.js?v=6";
-import { sessionPlan, isBlockPracticed } from "../logic/daily.js?v=57";
-import { improvKeyOfDay, improvDayContext, boxFrets } from "./improv.js?v=48";
-import { todayKey, keyLabel, homeCircle, chordRow, RING, spellKey, pretty, NUMERALS, QUALITY } from "./daily-side.js?v=36";
-import { loggedDays, longestStreak } from "./account.js?v=41";
+import { renderStreakCalendar } from "./calendar.js?v=58";
+import { IMPROV_GATES } from "../data/improv.js?v=7";
+import { sessionPlan, isBlockPracticed } from "../logic/daily.js?v=58";
+import { improvKeyOfDay, improvDayContext, boxFrets } from "./improv.js?v=49";
+import { todayKey, keyLabel, homeCircle, chordRow, RING, spellKey, pretty, NUMERALS, QUALITY } from "./daily-side.js?v=37";
+import { loggedDays, longestStreak } from "./account.js?v=42";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 function svg(path, cls){
