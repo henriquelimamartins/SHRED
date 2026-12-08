@@ -8,7 +8,8 @@
 // Slice 4.8e (D149): the page as drawn on the 4.6 boards: groups ACCOUNT, CLOUD SYNC, BACKUPS, SETTINGS, RESET;
 // each action is a row (line icon, name, one-line description, button on the right); Restore and Reset open in
 // place under their row. The data-actions, messages, confirmations and warning texts are the same as before.
-// Settings holds only what exists: Sound (the same `dojo.audioMuted` switch that was on THEORY until 4.8d).
+// Settings holds only what exists: Sound (the same `dojo.audioMuted` switch that was on THEORY until 4.8d); since 4.10z
+// (D181) also a Language row that is not working yet (English only, nothing stored).
 // Without Firebase the Cloud sync group is left out; signed out it stays (its buttons explain that login is needed).
 // Slice 4.10i (D163; D152 points 15, 18, 23): eyebrow SETTINGS and first group PROFILE; signed in, the PROFILE card is
 // one button that opens the profile panel (desktop dialog, phone sheet from the bottom), where Logout now lives;
@@ -19,10 +20,10 @@ import { hasFirebase, currentUser } from "../firebase.js?v=6";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { listDeviceBackups, formatLocalTime, reasonLabel } from "../logic/backup.js?v=3";
-import { pageHeader, avatar, accountName, syncState, backToMore } from "./shell.js?v=39";
+import { pageHeader, avatar, accountName, syncState, backToMore } from "./shell.js?v=40";
 import { totalStreak, currentStreak, localISO } from "../logic/dates.js?v=8";
-import { renderRail, techniqueRail, improvRail, theoryRail } from "./rails.js?v=41";
-import { phaseSummary } from "./technique.js?v=42";
+import { renderRail, techniqueRail, improvRail, theoryRail } from "./rails.js?v=42";
+import { phaseSummary } from "./technique.js?v=43";
 import { PHASES } from "../data/bhgs.js?v=3";
 import { BHGS_PACK } from "../pack.js?v=1";
 
@@ -40,7 +41,8 @@ var ACCT_ICONS = {
   chevron: 'M9 6l6 6-6 6',
   close: 'M6 6l12 12M18 6L6 18',
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
-  google: 'M18.4 7.2A8 8 0 1 0 20 12h-7.5'
+  google: 'M18.4 7.2A8 8 0 1 0 20 12h-7.5',
+  globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'
 };
 function acctIcon(name, cls){
   return '<svg class="ico ' + (cls || 'acct-row-ic') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ACCT_ICONS[name] + '"></path></svg>';
@@ -194,11 +196,20 @@ function backupsGroup(){
 }
 
 // Settings: only what exists (D132 point 7, D149 point 4). Sound = the switch that was on THEORY (`dojo.audioMuted`).
+// Slice 4.10z (D181, AUDIT-4.10 point 91): the language choice is shown now, not working yet: English is chosen and is
+// the only choice; Português is shown but disabled until the language feature (Phase 6, I16). It has no data-action:
+// nothing is stored and nothing changes.
+function languageChoice(){
+  return '<span class="acct-seg" role="radiogroup" aria-labelledby="acct-n-language" aria-describedby="acct-s-language">' +
+    '<button type="button" class="acct-seg-opt on" role="radio" aria-checked="true" aria-label="English">EN</button>' +
+    '<button type="button" class="acct-seg-opt" role="radio" aria-checked="false" aria-label="Portugu\u00eas" disabled>PT</button></span>';
+}
 function settingsGroup(){
   var on = !state.dojo.audioMuted;
   var sw = '<button type="button" class="acct-switch' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-labelledby="acct-n-sound" aria-describedby="acct-s-sound" data-action="togglemute"><span class="acct-switch-track"><span class="acct-switch-knob"></span></span></button>';
   return group('settings', 'Settings', '<div class="acct-card acct-list">' +
     row({ id: 'sound', icon: 'sound', name: 'Sound', sub: 'Exercises that need sound are marked. When it is off, the app asks before one starts.', control: sw }) +
+    row({ id: 'language', icon: 'globe', name: 'Language', sub: 'Portugu\u00eas arrives in a later version.', control: languageChoice() }) +
     '</div>');
 }
 
@@ -209,7 +220,7 @@ function resetGroup(){
       '<div class="acct-actions"><button type="button" class="acct-btn" data-action="cancelreset">Cancel</button><button type="button" class="acct-btn danger" data-action="confirmreset">Yes, reset progress</button></div>';
   }
   return group('reset', 'Reset', '<div class="acct-list acct-danger">' +
-    row({ id: 'reset', icon: 'warn', name: 'Reset progress', sub: 'Erases Technique, Improv, Theory and Creative progress. Keeps your streak, calendar and Guitar Setup; backs up first.',
+    row({ id: 'reset', icon: 'warn', name: 'Reset progress', sub: 'Erases Technique, Improv, Theory and Creative progress. <br>Keeps your streak, calendar and Guitar Setup; backs up first.', // 4.10z (D181, point 92): two lines
       control: btn('reset', 'Reset', ' aria-describedby="acct-s-reset" aria-expanded="' + !!ui.resetConfirm + '"' + (ui.resetConfirm ? ' aria-controls="acct-panel-reset"' : '')),
       panel: panel }) +
     '</div>');

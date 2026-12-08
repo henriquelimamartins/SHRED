@@ -70,10 +70,10 @@ test('signed out (B1): Cloud sync stays and its buttons ask for login, nothing w
   expect(await localSaved(page)).toEqual(before);
 });
 
-test('Settings: Sound only, on by default; the switch stores dojo.audioMuted, keeps focus and survives a reload', async ({ page }) => {
+test('Settings: Sound and the Language row (4.10z), Sound on by default; the switch stores dojo.audioMuted, keeps focus and survives a reload', async ({ page }) => {
   await openApp(page);
   const account = await accountPanel(page);
-  await expect(account.locator('[data-group="settings"] .acct-row')).toHaveCount(1);
+  await expect(account.locator('[data-group="settings"] .acct-row')).toHaveCount(2); // 4.10z (D181): Sound + Language
   const row = account.locator('[data-row="sound"]');
   await expect(row.locator('.acct-row-name')).toHaveText('Sound');
   await expect(row.locator('.acct-row-sub')).toHaveText('Exercises that need sound are marked. When it is off, the app asks before one starts.');

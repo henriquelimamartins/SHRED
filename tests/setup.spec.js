@@ -57,7 +57,8 @@ test('default: PRS, E Standard, 7 steps including the tremolo float', async ({ p
     'Adjust Neck Relief (Truss Rod)', 'Set the String Action', 'Set Intonation', 'Adjust Pickup Height',
   ]);
   await expect(setup(page)).toContainText('at the last fret (24th)');
-  await expect(setup(page)).toContainText('the High E to 1.1–1.2 mm') // 4.10v (D177): en dash for the range;
+  // 4.10z (D181): the target values sit in chips (same values; en dash for the range, 4.10v).
+  await expect(setup(page).locator('.setup-chip', { hasText: 'High E' })).toHaveText('High E 1.1–1.2\u00a0mm');
   await expect(setup(page).getByRole('button', { name: 'Official PRS Setup Guide' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('setup-prs.png'), fullPage: true });
   expect(unexpectedConsoleErrors(monitor)).toEqual([]);

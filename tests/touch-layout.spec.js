@@ -189,7 +189,7 @@ test('desktop: every Gate description fits on one line at 1440, 1180 and 1024 px
 
 // --- Point 73 + the reading rule ----------------------------------------------------------------------------------
 
-test('reading rule: running text justified with hyphenation on desktop, left-aligned on the phone; labels stay left', async ({ page, isMobile }) => {
+test('reading rule: running text justified (no hyphenation since 4.10z) on desktop, left-aligned on the phone; labels stay left', async ({ page, isMobile }) => {
   await openApp(page, { localState: progressState({ phaseIndex: 1 }) });
   await openView(page, 'setup');
   const step = page.locator('#panel-setup .setup-step-body p').first();
@@ -197,7 +197,7 @@ test('reading rule: running text justified with hyphenation on desktop, left-ali
     expect(await css(step, 'text-align')).toMatch(/^(start|left)$/);
   } else {
     expect(await css(step, 'text-align')).toBe('justify');
-    expect(await css(step, 'hyphens')).toBe('auto');
+    expect(await css(step, 'hyphens')).toBe('manual'); // 4.10z (D181): no hyphenation on desktop, still justified
   }
   expect(await css(page.locator('#panel-setup .setup-note'), 'text-align')).toBe('center'); // 4.10u (D176): the one-line note is centred
   expect(await css(page.locator('#panel-setup .setup-tile-label').first(), 'text-align')).toBe('center');

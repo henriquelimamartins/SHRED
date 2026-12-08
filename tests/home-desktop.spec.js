@@ -44,7 +44,9 @@ test.describe('desktop', () => {
     await page.setViewportSize({ width: 1920, height: 1000 });
     await openApp(page, { localState: progressState() });
     expect(Math.round((await box(page, '.home-brief')).width)).toBe(720);
-    expect(Math.round((await box(page, '.home-week')).width)).toBe(316);
+    // 4.10z (D181, point 84): This week takes the rest of the width (1920 px: 1596 − 720 − 380 − 40 gaps = 456).
+    expect(Math.round((await box(page, '.home-week')).width)).toBe(456);
+    expect(Math.round((await box(page, '.home-key')).width)).toBe(380);
   });
 
   test('1180–1399 px: two columns, This week under the calendar, Today\'s key on the right', async ({ page }) => {
