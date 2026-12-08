@@ -6,7 +6,7 @@
 // Slice 4.5b (D125, D126): the drawn page header (muted eyebrow + large title).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
 import { setupData } from "../data/setup.js?v=2";
-import { pageHeader, backToMore } from "./shell.js?v=39";
+import { pageHeader, backToMore } from "./shell.js?v=40";
 import { state } from "../store.js?v=6";
 
 // Tunings offered, in menu order (owner, D138: all six kept until I01).
@@ -64,46 +64,80 @@ export function setupTiles(guitar, conf){
   return t;
 }
 
-// The steps for the chosen guitar and tuning: { title, paras: [html] }.
+// The steps for the chosen guitar and tuning: { title, blocks }. A block is { p: [lines] } (a paragraph whose lines
+// start on their own line), { chips: [[label, value]] } (target values) or { cases: [[label, action]] } (labelled cases
+// with an arrow to the action).
 // Texts rewritten in 4.8b with the owner (D138) and checked by the content verifier (D134) against PRS's published
 // setup guides (support.prsguitars.com: step-by-step setup, SE specifications, PRS Tremolo, neck relief, pickup height)
 // and StewMac (Tune-o-matic); values still come from data/setup.js.
+// Slice 4.10z (D181, AUDIT-4.10 point 90, board "90 Guitar Setup steps"): the same instructions in a new format: the
+// target values leave the end of the sentences and sit in chips; "Too much gap / Too little gap" and "sharp / flat" are
+// labelled lines with an arrow; no colon is left at a line end; where a paragraph takes two lines its second sentence
+// starts on its own line (step 1: one break only, before "About every six months"); the last sentence of step 2 and the
+// closing paragraph of step 6 are gone (owner); "No gap" is now "Too little gap".
 export function setupSteps(guitar, conf){
   var isPrs = guitar === "prs";
   var g = setupData[guitar];
   var steps = [];
-  steps.push({ title: 'Remove Strings and Clean', paras: [
-    'Take the old strings off and clean the fretboard and frets. About every six months, if an unfinished fretboard (rosewood, laurel, ebony) looks dry, wipe on a thin coat of fretboard conditioner, leave it for 10 minutes, then wipe off the excess. Never oil a lacquered maple fretboard. Clean the body and hardware with instrument-safe products.',
-    'While the strings are off, put a little nut lubricant (or graphite from a soft pencil) into each nut slot, so the strings slide freely instead of sticking and pinging.'
+  steps.push({ title: 'Remove Strings and Clean', blocks: [
+    { p: ['Take the old strings off and clean the fretboard and frets.',
+      'About every six months, if an unfinished fretboard (rosewood, laurel, ebony) looks dry, wipe on a thin coat of fretboard conditioner, leave it for 10\u00a0minutes, then wipe off the excess. Never oil a lacquered maple fretboard. Clean the body and hardware with instrument-safe products.'] },
+    { p: ['While the strings are off, put a little nut lubricant (or graphite from a soft pencil) into each nut slot, so the strings slide freely instead of sticking and pinging.'] }
   ]});
-  steps.push({ title: 'Restring and Stretch', paras: [
-    'Fit the new strings, seat each one in its saddle slot, and tune up to pitch from below. Stretch each string by gently pulling it away from the fretboard along its length, then retune; repeat until it stays in tune. Measuring before the strings settle gives false readings.'
+  steps.push({ title: 'Restring and Stretch', blocks: [
+    { p: ['Fit the new strings, seat each one in its saddle slot, and tune up to pitch from below.',
+      'Stretch each string by gently pulling it away from the fretboard along its length, then retune; repeat until it stays in tune.'] }
   ]});
-  if(isPrs) steps.push({ title: 'Set the Tremolo Float', paras: [
-    'The PRS tremolo sits parallel to the body, with a gap of about 1.6\u00a0mm (1/16\u2033) underneath it. To change it, remove the back cavity cover and turn the two claw screws about a quarter turn at a time: tighten to pull the bridge down, loosen to let it rise. Retune after every turn, because the strings and springs balance each other.',
-    'If you change the saddle heights later, check the float again.'
+  if(isPrs) steps.push({ title: 'Set the Tremolo Float', blocks: [
+    { p: ['The PRS tremolo sits parallel to the body, with a small gap underneath it.'] },
+    { chips: [['Target', '1.6\u00a0mm (1/16\u2033)']] },
+    { p: ['To change it, remove the back cavity cover and turn the two claw screws about a quarter turn at a time.',
+      'Tighten them to pull the bridge down, loosen them to let it rise. Retune after every turn, because the strings and springs balance each other.'] },
+    { p: ['If you change the saddle heights later, check the float again.'] }
   ]});
-  steps.push({ title: 'Adjust Neck Relief (Truss Rod)', paras: [
-    'Capo the 1st fret and hold the Low E down at the last fret. At the 8th fret, measure the gap between the bottom of the string and the top of the fret with a feeler gauge: aim for <b>' + conf.relief + '\u00a0mm</b>.',
-    'Too much gap: tighten the truss rod (clockwise, looking at the headstock) an eighth of a turn at a time. No gap: loosen it (anticlockwise). Retune and give the neck a few minutes to settle before measuring again.'
+  steps.push({ title: 'Adjust Neck Relief (Truss Rod)', blocks: [
+    { p: ['Capo the 1st fret and hold the Low E down at the last fret.',
+      'At the 8th fret, measure the gap between the bottom of the string and the top of the fret with a feeler gauge.'] },
+    { chips: [['Target', conf.relief + '\u00a0mm']] },
+    { cases: [['Too much gap', 'Tighten the truss rod (clockwise, looking at the headstock) an eighth of a turn at a time'],
+      ['Too little gap', 'Loosen it (anticlockwise)']] },
+    { p: ['Retune and give the neck a few minutes to settle before measuring again.'] }
   ]});
-  steps.push({ title: 'Set the String Action', paras: [
-    'Measure at the 12th fret, from the top of the fret to the bottom of the string. Set the Low E to <b>' + conf.actBass + '\u00a0mm</b> and the High E to <b>' + conf.actTreb + '\u2013' + (conf.actTreb + 0.1).toFixed(1) + '\u00a0mm</b>.',
-    (isPrs
-      ? 'Raise or lower each saddle with the small Allen key on its height screws, and set the middle strings so the saddles follow the ' + g.radius + ' fretboard radius.'
-      : 'Turn the two thumbwheels of the Tune-o-matic bridge: the bass-side wheel sets the Low E, the treble-side wheel the High E. The saddles already follow the ' + g.radius + ' fretboard radius.') +
-    ' Then bend the High E a step and a half above the 15th fret: if the note chokes, raise that side slightly.'
+  steps.push({ title: 'Set the String Action', blocks: [
+    { p: ['Measure at the 12th fret, from the top of the fret to the bottom of the string.'] },
+    { chips: [['Low E', conf.actBass + '\u00a0mm'], ['High E', conf.actTreb + '\u2013' + (conf.actTreb + 0.1).toFixed(1) + '\u00a0mm']] },
+    { p: isPrs
+      ? ['Raise or lower each saddle with the small Allen key on its height screws, and set the middle strings so the saddles follow the ' + g.radius + ' radius.',
+        'If the High E chokes when bent 1\u00bd steps at the 15th fret, raise that side slightly.']
+      : ['Turn the two thumbwheels of the Tune-o-matic bridge. The bass-side wheel sets the Low E, the treble-side wheel the High E.',
+        'The saddles already follow the ' + g.radius + ' radius. If the High E chokes when bent 1\u00bd steps at the 15th fret, raise that side slightly.'] }
   ]});
-  steps.push({ title: 'Set Intonation', paras: [
-    'Do this once the action is set. Tune the open string, then compare the note fretted at the 12th fret with the 12th-fret harmonic. If the fretted note is <b>sharp</b>, move the saddle <b>away from the neck</b>; if it is <b>flat</b>, move it <b>towards the neck</b>. ' +
-    (isPrs ? 'On the PRS tremolo the intonation screws are at the back of the bridge.' : 'On the Tune-o-matic the intonation screws face the neck.') +
-    ' Retune the open string after every adjustment and repeat until both match.'
+  steps.push({ title: 'Set Intonation', blocks: [
+    { p: ['Do this once the action is set.',
+      'Tune the open string, then compare the note fretted at the 12th fret with the 12th-fret harmonic.'] },
+    { cases: [['Fretted note sharp', 'Move the saddle <b>away from the neck</b>'], ['Fretted note flat', 'Move it <b>towards the neck</b>']] },
+    { p: [(isPrs ? 'On the PRS tremolo the intonation screws are at the back of the bridge.' : 'On the Tune-o-matic the intonation screws face the neck.') +
+      ' Retune the open string after every adjustment and repeat until both match.'] }
   ]});
-  steps.push({ title: 'Adjust Pickup Height', paras: [
-    'Hold the Low E down at the last fret (' + (isPrs ? '24th' : '22nd') + ') and measure from the top of the pickup to the bottom of the string; repeat with the High E. With the height screws, set the bass side to <b>2.5\u00a0mm</b> and the treble side to <b>1.5\u00a0mm</b>.',
-    'Too close, and the magnets pull on the strings: sustain suffers and notes can go out of tune. Keeping the bass side a little lower keeps the low end tight under high gain.'
+  steps.push({ title: 'Adjust Pickup Height', blocks: [
+    { p: ['Hold the Low E down at the last fret (' + (isPrs ? '24th' : '22nd') + ') and measure from the top of the pickup to the bottom of the string; repeat with the High E.',
+      'Set it with the height screws.'] },
+    { chips: [['Bass side', '2.5\u00a0mm'], ['Treble side', '1.5\u00a0mm']] }
   ]});
   return steps;
+}
+
+// Slice 4.10z (D181): one step block as HTML (a paragraph with its lines, the value chips or the labelled cases).
+var ARROW_ICON = '<svg class="setup-case-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>';
+export function stepBlock(b){
+  if(b.p) return '<p>' + b.p.join(' <br>') + '</p>'; // the space keeps the sentences apart in the text read aloud
+  if(b.chips) return '<ul class="setup-chips" role="list">' + b.chips.map(function(c){
+    return '<li class="setup-chip">' + c[0] + ' <b>' + c[1] + '</b></li>';
+  }).join('') + '</ul>';
+  if(b.cases) return '<dl class="setup-cases">' + b.cases.map(function(c){
+    return '<div class="setup-case"><dt>' + c[0] + ARROW_ICON + '</dt><dd>' + c[1] + '</dd></div>';
+  }).join('') + '</dl>';
+  return '';
 }
 
 export function setupNote(guitar, tuning, conf){
@@ -163,7 +197,7 @@ export function renderSetup(){
   html += '<div class="note setup-note">' + setupNote(guitar, tuning, conf) + '</div>';
   html += '<ol class="setup-steps" aria-label="Steps">' + steps.map(function(s, i){
     return '<li class="setup-step"><span class="setup-num" aria-hidden="true">' + (i + 1) + '</span><div class="setup-step-body">' +
-      '<h3 class="setup-step-title">' + s.title + '</h3>' + s.paras.map(function(p){ return '<p>' + p + '</p>'; }).join('') + '</div></li>';
+      '<h3 class="setup-step-title">' + s.title + '</h3>' + s.blocks.map(stepBlock).join('') + '</div></li>';
   }).join('') + '</ol>';
   // Slice 4.10u (D176): a 44 px red button, the play icon beside the label; the video's full title where it fits on
   // one line (measured, as the DAILY / HOME titles), else "Setup Guide"; its accessible name is always the full title.

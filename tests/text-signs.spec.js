@@ -146,7 +146,7 @@ test('one name per thing: Guitar Setup on MORE, Sign in signed out, the Reset te
   const acct = page.locator('#panel-account');
   await expect(acct.locator('.account-auth')).toHaveText('Sign in');
   await expect(acct.locator('.account-note')).toHaveText('Your progress is saved on this device only. Sign in to keep it in your account.');
-  await expect(acct.locator('#acct-s-reset')).toHaveText('Erases Technique, Improv, Theory and Creative progress. Keeps your streak, calendar and Guitar Setup; backs up first.');
+  await expect(acct.locator('#acct-s-reset')).toHaveText('Erases Technique, Improv, Theory and Creative progress. Keeps your streak, calendar and Guitar Setup; backs up first.'); // two lines since 4.10z (D181), same text
   expect(await acct.innerText()).not.toMatch(/Log ?in|Log ?out|SETUP/);
   if (isMobile) {
     await page.locator('#botnav [data-action="more"]').click();

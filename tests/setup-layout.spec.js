@@ -101,7 +101,7 @@ test('texts as rewritten (D138, D176): note and the PRS-only parts', async ({ pa
   // Slice 4.10u (D176, owner): the introduction leaves; the note keeps its first sentence (D107 point 4).
   await expect(setup(page).locator('.setup-lede')).toHaveCount(0);
   await expect(setup(page).locator('.setup-note')).toHaveText('Note: These targets suit 10-46 strings in E Standard on the PRS SE CE 24 (25″ scale).');
-  await expect(setup(page)).toContainText('aim for 0.15 mm');
+  await expect(setup(page).locator('.setup-chip').filter({ hasText: '0.15' })).toHaveText('Target 0.15\u00a0mm'); // 4.10z (D181): the target in a chip
   await expect(setup(page)).toContainText('On the PRS tremolo the intonation screws are at the back of the bridge.');
   await expect(setup(page)).not.toContainText('F# Test');
   await expect(setup(page)).not.toContainText('stratitis');

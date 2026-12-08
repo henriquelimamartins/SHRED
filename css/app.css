@@ -855,7 +855,8 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 .u-left{text-align:left !important;}
 .u-center{text-align:center !important;}
 /* Slice 4.10t (D175, reading rule): justified only on desktop; the phone is always left-aligned. */
-@media (min-width: 768px){ .u-justify{text-align:justify !important;hyphens:auto;-webkit-hyphens:auto;} }
+/* Slice 4.10z (D181, AUDIT-4.10 point 90): no hyphenation on desktop anywhere; running text stays justified. */
+@media (min-width: 768px){ .u-justify{text-align:justify !important;hyphens:manual;-webkit-hyphens:manual;} }
 .u-muted{color:var(--muted) !important;}
 .u-fs-13{font-size:var(--fs-md) !important;}
 .u-fs-18{font-size:var(--fs-xl) !important;}
@@ -1012,7 +1013,7 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 }
 @media (min-width: 1400px){
   /* Three columns (D169 point 1): the first column at most 720 px; the key and This week run its full height. */
-  .home-grid { grid-template-columns:minmax(0,720px) 316px 380px; grid-template-areas:"main week side"; /* owner: This week second, the key third */ align-items:stretch; }
+  .home-grid { grid-template-columns:minmax(0,720px) minmax(316px,1fr) 380px; grid-template-areas:"main week side"; /* owner: This week second, the key third; 4.10z (D181, point 84): This week takes the rest of the width */ align-items:stretch; }
   .home-col-side .home-key, .home-col-week .home-week { flex:1; }
   /* Owner (2026-11-24): the key card spreads its free height between its parts instead of leaving it above the link. */
   .home-col-side .home-key { justify-content:space-between; }
@@ -1460,6 +1461,15 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 #panel-setup .setup-step-body p{margin:0 0 8px;font-size:var(--fs-base);line-height:1.5;color:var(--text-soft);}
 #panel-setup .setup-step-body p:last-child{margin-bottom:0;}
 #panel-setup .setup-step-body b{color:var(--text);}
+/* Slice 4.10z (D181, point 90): target values as chips; the cases as labelled lines with an arrow. */
+#panel-setup .setup-chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:2px 0 12px;padding:0;}
+#panel-setup .setup-chip{display:inline-flex;align-items:baseline;gap:8px;padding:7px 12px;border-radius:8px;background:var(--card2);border:1px solid var(--line-2);font-size:var(--fs-sm);color:var(--text-3);}
+#panel-setup .setup-chip b{font-family:var(--font-head);font-size:16px;font-weight:600;letter-spacing:.02em;color:var(--text);white-space:nowrap;}
+#panel-setup .setup-cases{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;margin:0 0 10px;font-size:var(--fs-base);line-height:1.5;color:var(--text-soft);}
+#panel-setup .setup-case{display:contents;}
+#panel-setup .setup-cases dt{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--text);}
+#panel-setup .setup-cases dd{margin:0;}
+#panel-setup .setup-case-arrow{flex:none;width:16px;height:16px;margin-left:auto;color:var(--red-tint);}
 #panel-setup .setup-video{grid-area:video;margin:0;min-height:48px;padding:0 16px;font-family:var(--font-head);font-size:15px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;}
 #panel-setup .btn-video-ic{width:18px;height:18px;flex:0 0 18px;}
 /* Owner (D138): on desktop the introduction, note and video sit in one row between the measurements and the steps,
@@ -1477,6 +1487,12 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
   #panel-setup .setup-tiles{grid-template-columns:repeat(2,minmax(0,1fr));}
   #panel-setup .setup-tile-val{font-size:24px;}
   #panel-setup .setup-steps{padding:4px 16px;}
+  /* 4.10z (D181): on the phone each case's action goes under its label, at the full width. */
+  #panel-setup .setup-cases{display:block;}
+  #panel-setup .setup-case{display:block;margin-bottom:8px;}
+  #panel-setup .setup-cases dt{display:flex;}
+  #panel-setup .setup-case-arrow{margin-left:0;}
+  #panel-setup .setup-cases dd{margin-top:2px;}
 }
 
 /* ---------- IMPROVISATION as drawn (slice 4.8c, D132 point 3, D139) ---------- */
@@ -1612,6 +1628,12 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 #panel-account .acct-switch-knob{width:24px;height:24px;border-radius:50%;background:var(--muted);}
 #panel-account .acct-switch.on .acct-switch-knob{background:var(--white);}
 #panel-account .acct-switch:focus-visible{outline:2px solid var(--blue-tint);outline-offset:2px;border-radius:var(--r-pill);}
+/* Slice 4.10z (D181, point 91): the language choice, EN chosen, PT shown but disabled (Phase 6). */
+#panel-account .acct-seg{flex:none;display:flex;border:1px solid var(--ctl-line);border-radius:var(--r-md);overflow:hidden;}
+#panel-account .acct-seg-opt{min-width:52px;min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--text-3);font:700 13px var(--font-body);letter-spacing:.04em;cursor:default;}
+#panel-account .acct-seg-opt.on{background:var(--card2);color:var(--text);}
+#panel-account .acct-seg-opt:disabled{color:var(--dot-off);}
+#panel-account .acct-seg-opt:focus-visible{outline:2px solid var(--blue-tint);outline-offset:-2px;}
 @media (max-width: 767px){
   #panel-account .acct-cols{gap:14px;}
   #panel-account .acct-btn{padding:0 12px;}
@@ -1756,7 +1778,7 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
   #panel-improv .improv-gate-count{display:none;}
 }
 
-/* Point 73 + the reading rule (D171 point 3): running-text paragraphs justified with hyphenation on desktop;
+/* Point 73 + the reading rule (D171 point 3): running-text paragraphs justified on desktop (no hyphenation since 4.10z, D181);
    labels, buttons, notifications and short lines stay left; the phone is always left-aligned. */
 @media (min-width: 768px){
   #panel-setup .setup-step-body p,
@@ -1764,7 +1786,7 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
   #panel-improv .improv-lede, #panel-improv .improv-target-help, #panel-improv .ex-line-rule dd,
   #panel-dojo .theory-lede, #panel-dojo #dojo-codex-reader p:not(.codex-ref), #panel-dojo .feedback-box p,
   #panel-technique .tech-note, #panel-daily .daily-review-help, #panel-daily .daily-review-note,
-  #panel-account .account-note{text-align:justify;hyphens:auto;-webkit-hyphens:auto;}
+  #panel-account .account-note{text-align:justify;hyphens:manual;-webkit-hyphens:manual;} /* 4.10z (D181): no hyphenation */
 }
 
 /* Point 75: on the phone the profile sheet's content is always 1 px taller than the sheet, so iOS lets it
