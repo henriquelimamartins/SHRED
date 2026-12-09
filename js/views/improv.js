@@ -1,4 +1,8 @@
 // IMPROVISATION view (the 5 Gates).
+// Slice 4.10ab (D183): rules one sentence per line; SCALE lines name today's root; references on three lines (by, then
+// the record in italics: 'Song' · Album, Year, the album hidden on the phone, then the note); hyphens unbreakable and a
+// break allowed after a slash (improvText); phone Gate titles "G1 · …" and the Mastered button at the end of each
+// exercise (CSS); the intro's second sentence on its own line; the Target help in two short lines.
 // Slice 4.10aa (D182): the rules' notes and chords follow today's key (fillRule, logic/spell.js).
 // Slice 4.10l (D154 point 3): the optional extra review (improvExtraPlan), read by DAILY on Mon, Thu and Sat.
 // Slice 4.8c3 (D146): the Review queue for DAILY (improvReviewPicks) and the new intro line (D145 point 5).
@@ -8,16 +12,16 @@
 // references, each labelled Verified analysis / Stylistic association); the
 // example key is gone (the target gives the key). Passed Gates open in place in the list; locked Gates show a lock.
 // Same actions and stored keys as before (togimprov, advanceimprov, toggleacc improvG{i}); showing the page writes nothing.
-// `exerciseLines`, `listenBox` and `masteryButton` are shared with LIBRARY's Expression Track (one source of text).
+// `exerciseLines` is shared with DAILY's Review and Bonus round (one source of text).
 // Slice 4.5b (D125, D126): the drawn page header (muted eyebrow + large title).
 // Slice 4.4: Improv rail on top (phone).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
-import { IMPROV_GATES } from "../data/improv.js?v=7";
+import { IMPROV_GATES } from "../data/improv.js?v=8";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
-import { pageHeader } from "./shell.js?v=41";
+import { pageHeader } from "./shell.js?v=42";
 import { spellDegree, noteText } from "../logic/spell.js?v=1";
-import { improvPageRail, improvCard, improvSub } from "./rails.js?v=43";
+import { improvPageRail, improvCard, improvSub } from "./rails.js?v=44";
 
 // The Daily Transposition Target (one key per day of the year). Slice 4.5c (D129): moved out of renderImprov()
 // unchanged so HOME's "Today's Improv" card shows the same key as this page.
@@ -175,6 +179,20 @@ export function improvExtraPlan(day, today){
   return { picks: chosen, jam: n === 1 ? 5 : 0, empty: false };
 }
 
+// Slice 4.10ab (D183, AUDIT-4.10 points 99, 102): line-break rules for the IMPROVISATION texts. A written hyphen
+// between two letters or digits becomes a non-breaking hyphen (U+2011, same look); a slash between two words may break
+// after it (<wbr>); an en dash joining two names ("Em–A") never breaks; "Beat 1" / "Bar 2" stay together.
+// Applied to the plain data text, before any markup is added.
+export function improvText(text){
+  return text
+    .replace(/([0-9A-Za-z\u00C0-\u024F\u266D\u266F])-(?=[0-9A-Za-z\u00C0-\u024F])/g, '$1\u2011')
+    .replace(/([A-Za-z])\/(?=[A-Za-z])/g, '$1/<wbr>')
+    .replace(/(\S)\u2013(?=\S)/g, '$1\u2060\u2013\u2060')
+    .replace(/\b(Beat|Bar) (\d)/g, '$1\u00a0$2');
+}
+// The root of the day as shown ("C♯").
+export function rootText(){ return keyText(improvDayContext().root); }
+
 // Slice 4.10aa (D182): {n:<degree>} becomes that degree's note in today's key, as plain text (logic/spell.js).
 function fillRule(text){
   if(text.indexOf('{') < 0) return text;
@@ -197,11 +215,20 @@ function improvIcon(name, cls){
 }
 
 // The lines of one exercise, in the order of the boards; only the lines the exercise has.
+// Slice 4.10ab (D183): the RULE shows one sentence per line; the SCALE line names today's root ("C Lydian").
 var EX_LINES = [['changes', 'Changes'], ['scale', 'Scale'], ['tuning', 'Tuning'], ['meter', 'Meter'], ['track', 'Track'], ['rule', 'Rule']];
+function lineText(ex, field){
+  if(field === 'rule'){
+    var lines = Array.isArray(ex.rule) ? ex.rule : [ex.rule];
+    return lines.map(function(t){ return '<span class="ex-rule-line">' + fillRule(improvText(t)) + '</span>'; }).join(' ');
+  }
+  if(field === 'scale') return rootText() + '\u00a0' + ex.scale;
+  return improvText(ex[field]);
+}
 export function exerciseLines(ex){
   var html = '<dl class="ex-lines">';
   EX_LINES.forEach(function(l){
-    if(ex[l[0]]) html += '<div class="ex-line ex-line-' + l[0] + '"><dt>' + l[1] + '</dt><dd>' + (l[0] === 'rule' ? fillRule(ex.rule) : ex[l[0]]) + '</dd></div>';
+    if(ex[l[0]]) html += '<div class="ex-line ex-line-' + l[0] + '"><dt>' + l[1] + '</dt><dd>' + lineText(ex, l[0]) + '</dd></div>';
   });
   return html + '</dl>';
 }
@@ -209,9 +236,15 @@ export function exerciseLines(ex){
 // The listening references in one box (D139 point 7, D140): each with its classification label, by and note.
 var REF_LABELS = { verified: 'Verified analysis', stylistic: 'Stylistic association' };
 export function listenBox(ex){
+  // Slice 4.10ab (D183, AUDIT-4.10 point 100): three lines: the guitarist (bold), the record in italics ('Song' · Album,
+  // Year; the album is hidden on the phone) with the song's name never split, the note.
   var items = ex.refs.map(function(r){
+    var song = "'" + r.song.replace(/ /g, '\u00a0') + "'";
+    var album = '<span class="ex-ref-album">' + improvText(r.album) + (r.recorded ? ', recorded ' : ', ') + '</span>';
     return '<li class="ex-ref" data-kind="' + r.kind + '"><span class="ex-listen-label">' + REF_LABELS[r.kind] + '</span>' +
-      '<p><b>' + r.by + '</b> \u00b7 ' + r.listen + '</p></li>';
+      '<p class="ex-ref-by"><b>' + r.by + '</b></p>' +
+      '<p class="ex-ref-rec"><span class="ex-ref-song">' + improvText(song) + '</span> \u00b7 ' + album + '<span class="ex-ref-year">' + r.year + (r.after || '') + '</span></p>' +
+      '<p class="ex-ref-note">' + improvText(r.note) + '</p></li>';
   }).join('');
   return '<div class="ex-listen" role="group" aria-label="Listening">' + improvIcon('listen', 'ex-listen-ic') +
     '<ul class="ex-refs">' + items + '</ul></div>';
@@ -228,24 +261,34 @@ function targetCard(tKey){
   return '<section class="improv-target" aria-label="Daily Transposition Target">' +
     '<div class="improv-target-label">Daily Transposition Target</div>' +
     '<div class="improv-target-key"><b class="improv-key">' + keyText(tKey.k) + '</b><span class="improv-style">' + tKey.t + '</span></div>' +
-    '<p class="improv-target-help">Play every exercise below on today\'s root, <b>' + keyText(tKey.k.split(' ')[0]) + '</b>: in <b>' + keyText(tKey.k) + '</b>, or in the scale its SCALE line names. ' +
-    'Notes and chords in the rules are written in today\'s key, with their degrees in brackets. This breaks vertical habits and builds true neck mastery.</p>' +
+    // Slice 4.10ab (D183, AUDIT-4.10 point 94): two short lines, phone and desktop.
+    '<p class="improv-target-help"><span class="improv-target-line">Play every exercise on today\'s root, <b>' + rootText() + '</b>.</span> ' +
+    '<span class="improv-target-line">Notes in the rules are counted from <b>' + rootText() + '</b>.</span></p>' +
     '</section>';
 }
 
+function gateDesc(g){
+  if(g.descOneLine || g.desc.indexOf(': ') < 0) return g.desc;
+  var k = g.desc.indexOf(': ');
+  return g.desc.slice(0, k + 1) + '<br class="gate-desc-br"> ' + g.desc.slice(k + 2);
+}
 function gateCard(g, i){
   var done = 0;
   var rows = g.exercises.map(function(ex, j){
     var isChecked = !!state.improvChecks["g" + i + "e" + j];
     if(isChecked) done++;
     return '<li class="improv-ex' + (isChecked ? ' done' : '') + '">' +
-      '<div class="ex-head"><h3 class="ex-title">' + ex.t + '</h3><div class="ex-btn">' + masteryButton(i, j) + '</div></div>' +
-      exerciseLines(ex) + listenBox(ex) + '</li>';
+      // Slice 4.10ab (D183, point 97): the button after the listening box in the page order (read last on the phone,
+      // where it shows full width at the end); on desktop CSS grid puts it beside the title.
+      '<div class="ex-head"><h3 class="ex-title">' + ex.t + '</h3></div>' +
+      exerciseLines(ex) + listenBox(ex) + '<div class="ex-btn">' + masteryButton(i, j) + '</div></li>';
   }).join('');
   var html = '<section class="improv-gate" data-gate="' + i + '">' +
-    '<div class="improv-gate-head"><h2 class="improv-gate-title">Gate ' + (i + 1) + ' · ' + g.title + '</h2>' +
+    // Slice 4.10ab (D183, points 95, 96): "Gate 1 · …" on desktop, "G1 · …" on the phone (G1 in white); on the phone
+    // the description breaks after its colon, except where it fits one line (Gate 2).
+    '<div class="improv-gate-head"><h2 class="improv-gate-title" data-short="G' + (i + 1) + '"><span class="gate-long">Gate ' + (i + 1) + '</span> · ' + g.title + '</h2>' +
     '<span class="improv-gate-count">' + done + ' of ' + g.exercises.length + ' mastered</span></div>' +
-    '<p class="improv-gate-desc">' + g.desc + '</p>' +
+    '<p class="improv-gate-desc">' + gateDesc(g) + '</p>' +
     '<ul class="improv-exs">' + rows + '</ul>';
   if(done === g.exercises.length){
     html += '<button class="tbtn purple improv-unlock" data-action="advanceimprov">' + improvIcon('unlock', 'improv-unlock-ic') + 'Unlock Gate ' + (i + 2) + '</button>';
@@ -307,7 +350,7 @@ export function renderImprov(){
   var html=pageHeader('Pillar · Musical Development','Improvisation','<span class="pillar-sub">'+improvSub()+'</span>');
   html+='<div class="pillar-rail">'+improvPageRail()+'</div>';
   html+=improvCard();
-  html+='<p class="improv-lede">Use the boxes and positions you know without being tied to them. Five Gates of constraints train your ear to lead your hands, in a new key every day. Mark every exercise of a Gate Mastered to open the next; mastered exercises come back in DAILY as review.</p>';
+  html+='<p class="improv-lede">Use the boxes and positions you know without being tied to them. Five Gates of constraints train your ear to lead your hands, in a new key every day.<br> Mark every exercise of a Gate Mastered to open the next \u2014 mastered exercises come back in DAILY as review.</p>';
 
   var actGate = Math.min(state.improvIndex, IMPROV_GATES.length - 1);
   var allDone = state.improvIndex >= IMPROV_GATES.length;

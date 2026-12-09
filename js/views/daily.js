@@ -16,17 +16,17 @@
 // Slice 4.5b (D125, D126): the drawn page header (muted eyebrow + large title).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
 import { PHASES, TESTCATS, THEORY_DOCS, THEORY_GROUPS, THEORY_ITEMS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=3";
-import { IMPROV_GATES } from "../data/improv.js?v=7";
+import { IMPROV_GATES } from "../data/improv.js?v=8";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { todayISO, todayName, isWeekendDay, activeDay } from "../logic/dates.js?v=8";
-import { k } from "../logic/technique.js?v=58";
+import { k } from "../logic/technique.js?v=59";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { linked, checkItem, prereqItem, docItem, chopRow, dayPicker, blk, getDailyActiveSequence } from "./components.js?v=58";
-import { renderDailySide } from "./daily-side.js?v=37";
-import { streakLine, streakPill } from "./streak.js?v=22";
-import { improvKeyOfDay, improvReviewPicks, improvExtraPlan, improvDayContext, exerciseLines, EXTRA_DAYS, keyText } from "./improv.js?v=49";
+import { linked, checkItem, prereqItem, docItem, chopRow, dayPicker, blk, getDailyActiveSequence } from "./components.js?v=59";
+import { renderDailySide } from "./daily-side.js?v=38";
+import { streakLine, streakPill } from "./streak.js?v=23";
+import { improvKeyOfDay, improvReviewPicks, improvExtraPlan, improvDayContext, exerciseLines, EXTRA_DAYS, keyText, rootText } from "./improv.js?v=50";
 
 // Slice 4.10h (D162 point 4; AUDIT-4.10 point 33): today's date (the device's local day) as the page eyebrow, long
 // ("Tuesday · November 10th, 2026") or short ("Tue · Nov 10th, 2026"); the title "Daily Practice" or "Daily"; on the
@@ -107,14 +107,14 @@ function microLine(essential, essUrl){
 // views/improv.js (5 min on weekdays, 3 × 5 min on Sunday), each with a native "Show exercise" that opens its lines
 // with today's values. Nothing when nothing is Mastered; reads only, writes nothing.
 // Slice 4.10aa (D182): the rule's notes are written in today's key.
-var REVIEW_NOTE = 'Notes and chords in the rule are written in today\'s key, with their degrees in brackets.';
+// Slice 4.10ab (D183): the note and the help name today's root (the major-mode exercises play on it too).
+function reviewNote(){ return 'Notes in the rule are counted from ' + rootText() + '.'; }
 var CHEVRON = '<svg class="ico daily-review-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>';
 function reviewPart(day){
   var picks = improvReviewPicks(day, todayISO());
   if(!picks.length) return '';
   var sun = day === 'Sun', many = picks.length > 1;
-  var key = keyText(improvKeyOfDay().k);
-  var help = 'First, from memory: play ' + (many ? 'them' : 'it') + ' in today\'s key (' + key + ')' + (sun && picks.length === 3 ? ', 5&nbsp;min each' : '') +
+  var help = 'First, from memory: play ' + (many ? 'them' : 'it') + ' on today\'s root (' + rootText() + ')' + (sun && picks.length === 3 ? ', 5&nbsp;min each' : '') +
     ', in your usual tuning, over any track or a drone on the root. Then open ' + (many ? 'each' : 'it') + ' to check.' +
     (sun && !many ? ' Change box or position every 5&nbsp;minutes.' : '');
   var items = picks.map(function(p){
@@ -122,7 +122,7 @@ function reviewPart(day){
     return '<li class="daily-review-ex" data-g="' + p.g + '" data-e="' + p.e + '">' +
       '<p class="daily-review-name"><b>' + name + '</b> &middot; Gate&nbsp;' + (p.g + 1) + '</p>' +
       '<details class="daily-review-more"><summary>' + CHEVRON + '<span class="daily-review-show">Show exercise</span><span class="daily-review-hide">Hide exercise</span></summary>' +
-      '<div class="daily-review-body"><p class="daily-review-note">' + REVIEW_NOTE + '</p>' + exerciseLines(p.ex) + '</div></details></li>';
+      '<div class="daily-review-body"><p class="daily-review-note">' + reviewNote() + '</p>' + exerciseLines(p.ex) + '</div></details></li>';
   }).join('');
   return '<div class="daily-review" role="group" aria-label="Review">' +
     '<span class="daily-review-tag">Review &middot; ' + (sun ? 15 : 5) + '&nbsp;min</span>' +
@@ -166,7 +166,7 @@ function extraPart(day){
   var tiles = plan.picks.map(function(p, k){
     var name = p.ex.t.replace(/^\d+\.\s*/, '');
     var show = '<details class="daily-review-more dx-more"><summary>' + CHEVRON + '<span class="daily-review-show">Show</span><span class="daily-review-hide">Hide</span></summary>' +
-      '<div class="daily-review-body"><p class="daily-review-note">' + REVIEW_NOTE + '</p>' + exerciseLines(p.ex) + '</div></details>';
+      '<div class="daily-review-body"><p class="daily-review-note">' + reviewNote() + '</p>' + exerciseLines(p.ex) + '</div></details>';
     return extraTile('dx-ex', '0' + (k + 1) + ' &middot; Gate&nbsp;' + (p.g + 1) + (p.again ? '<span class="dx-again">Next Review too</span>' : ''),
       name, '5&nbsp;min', show, ' data-g="' + p.g + '" data-e="' + p.e + '"');
   }).join('');

@@ -23,19 +23,19 @@
 import { ui } from "./ui.js?v=3";
 import { BHGS_PACK } from "./pack.js?v=1";
 import { ensureDailyReset } from "./logic/dates.js?v=8";
-import { initCalCarousel } from "./views/calendar.js?v=58";
-import { renderHome, watchHomeHeader } from "./views/home.js?v=58";
-import { renderTechnique, watchChopNames } from "./views/technique.js?v=44";
-import { renderDaily, watchDailyHeader } from "./views/daily.js?v=58";
-import { renderImprov } from "./views/improv.js?v=49";
-import { renderLibrary } from "./views/library.js?v=59";
-import { renderSetup, watchSetupVideo } from "./views/setup.js?v=48";
-import { renderDojoView } from "./views/dojo.js?v=49";
-import { renderRails } from "./views/rails.js?v=43";
-import { renderAccount, renderProfilePanel } from "./views/account.js?v=42";
+import { initCalCarousel } from "./views/calendar.js?v=59";
+import { renderHome, watchHomeHeader } from "./views/home.js?v=59";
+import { renderTechnique, watchChopNames } from "./views/technique.js?v=45";
+import { renderDaily, watchDailyHeader } from "./views/daily.js?v=59";
+import { renderImprov } from "./views/improv.js?v=50";
+import { renderLibrary } from "./views/library.js?v=60";
+import { renderSetup, watchSetupVideo } from "./views/setup.js?v=49";
+import { renderDojoView } from "./views/dojo.js?v=50";
+import { renderRails } from "./views/rails.js?v=44";
+import { renderAccount, renderProfilePanel, watchMonths } from "./views/account.js?v=43";
 import { currentUser } from "./firebase.js?v=6";
-import { renderMore } from "./views/more.js?v=41";
-import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=41";
+import { renderMore } from "./views/more.js?v=42";
+import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=42";
 
 // Slice 4.10r (D173, AUDIT point 56): the sidebar's middle part (menu + rails) scrolls between the fixed logo / Search
 // and the fixed account row. While it holds more than it shows, its last visible line fades (`is-overflow`); scrolled
@@ -219,6 +219,8 @@ export function render(){
     watchSetupVideo(); // slice 4.10u (D176): long or short video title by measured room
     // Slice 4.10j (D164 point 1): HOME's long title and date, the same rule.
     watchHomeHeader();
+    // Slice 4.10ab (D183, point 104): "Practicing since" in full where it fits (This week, the profile panel).
+    watchMonths();
     // Slice 4.10r (D173, point 56): the sidebar's middle fades its last line while it holds more than it shows.
     watchSidebar();
     // Slice 4.10y (D180 point 3): on the phone a chop-builder name drops "Picking" only where it would break (measured).

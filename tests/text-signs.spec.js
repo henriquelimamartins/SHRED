@@ -102,9 +102,9 @@ test('sharps and flats: IMPROVISATION, the DAILY Review text and THEORY', async 
   expect(await page.locator('#panel-improv').innerText()).not.toMatch(/(?<![A-Za-z])[A-G]#/);
   await openView(page, 'daily');
   const review = page.locator('#panel-daily .daily-review-help');
-  await expect(review).toContainText('C♯ minor');
+  await expect(review).toContainText('(C♯)'); // 4.10ab (D183): today's root
   const data = await page.evaluate(async () => {
-    const d = await import('/js/data/dojo.js?v=3'), i = await import('/js/data/improv.js?v=7');
+    const d = await import('/js/data/dojo.js?v=3'), i = await import('/js/data/improv.js?v=8');
     return JSON.stringify([d, i]);
   });
   // Slice 4.10w (D178): the Listening Vault data left the app, so its check left with it.

@@ -43,15 +43,16 @@ const show = (s) => s.replace(/^([A-G])(bb|b|#|x)?/, (m, l, a) => l + ({ bb: '\u
 function expected(r) {
   const k = V[r], d = (x) => show(k.deg[x]), t = k.target3;
   const nb = ' ';
+  // Slice 4.10ab (D183): the rules rewritten one sentence per line; the fragments below follow the new texts.
   return {
-    '1. One-String Doom': `Focus on finding the 1, ♭3, 5 and ♭7 (${d('1')},${nb}${d('b3')},${nb}${d('5')},${nb}${d('b7')}) horizontally.`,
-    '1. The Target 3rd': `(i ${show(t[0][0])} -> ${show(t[0][1])} (♭3), VI ${show(t[1][0])} -> ${show(t[1][1])} (1), III ${show(t[2][0])} -> ${show(t[2][1])} (5), VII ${show(t[3][0])} -> ${show(t[3][1])} (2))`,
+    '1. One-String Doom': `Find the 1, ♭3, 5 and ♭7 along it (${d('1')},${nb}${d('b3')},${nb}${d('5')},${nb}${d('b7')}).`,
+    '1. The Target 3rd': `(i${nb}${show(t[0][0])}${nb}→${nb}${show(t[0][1])}${nb}(♭3), VI${nb}${show(t[1][0])}${nb}→${nb}${show(t[1][1])}${nb}(1), III${nb}${show(t[2][0])}${nb}→${nb}${show(t[2][1])}${nb}(5), VII${nb}${show(t[3][0])}${nb}→${nb}${show(t[3][1])}${nb}(2)).`,
     '3. Arpeggio Outlining': `When the V7 (${show(k.V7)}) hits, you must emphasize the ${d('7')} (7).`,
-    '5. The Sludge to Dominant Turn': `When the V7 (${show(k.V7)}) hits, switch instantly to the harmonic minor of the key (${show(k.hm)} here; target the raised 7th, ${d('7')}).`,
-    '1. Desert Rock Dorian': `Focus purely on the Dorian Major 6th (${d('6')}, 6).`,
-    '2. Death Metal Dominant': `Over the i (${show(t[0][0])}), play normal minor. The millisecond the V (${show(k.V)}) hits, play a V dominant (${show(k.V7)}) or vii° (${show(k.vii)} diminished) arpeggio. Focus on the sinister drop from ${d('1')} (1) to ${d('7')} (7).`,
-    '3. Oppressive Phrygian/Locrian': `Abuse the minor 2nd (${d('b2')}, ♭2) and the flat 5th (${d('b5')}, ♭5).`,
-    '4. Mixolydian Classic Rock': `Mix the Major 3rd (${d('3')}, 3) and the minor 3rd (${d('b3')}, ♭3) constantly.`,
+    '5. The Sludge to Dominant Turn': `On the V7 (${show(k.V7)}), switch to ${show(k.hm)}. Target its raised 7th (${d('7')}, 7).`,
+    '1. Desert Rock Dorian': `Focus purely on the Dorian major 6th (${d('6')}, 6).`,
+    '2. Death Metal Dominant': `Over the i (${show(t[0][0])}), play natural minor. On the V (${show(k.V)}), play a V7 (${show(k.V7)}) or vii°7 (${show(k.vii)}${nb}dim7) arpeggio. Focus on the sinister drop from ${d('1')} (1) to ${d('7')} (7).`,
+    '3. Oppressive Phrygian/Locrian': `Abuse the ♭2 (${d('b2')}), shared by Phrygian and Locrian. Add Locrian's ♭5 (${d('b5')}) for the tritone.`,
+    '4. Mixolydian Classic Rock': `mix ${d('3')} (3) and ${d('b3')} (♭3).`,
     '6. Space Rock Lydian': `Target the ♯4 (${d('#4')}) above all.`,
   };
 }
@@ -74,8 +75,8 @@ test('every rule shows its notes in the day\'s key, for each of the 12 keys, wit
   for (let i = 0; i < 12; i++) {
     await page.clock.setFixedTime(new Date(Date.UTC(2026, 10, 8 + i, 12)));
     const res = await page.evaluate(async () => {
-      const v = await import('/js/views/improv.js?v=49');
-      const g = (await import('/js/data/improv.js?v=7')).IMPROV_GATES;
+      const v = await import('/js/views/improv.js?v=50');
+      const g = (await import('/js/data/improv.js?v=8')).IMPROV_GATES;
       const box = document.createElement('div');
       const rules = {};
       let raw = false;
@@ -108,7 +109,8 @@ test('IMPROVISATION and DAILY show the same rule in today\'s key (C♯ minor), a
   const onPage = page.locator('#panel-improv .improv-ex', { hasText: '1. The Target 3rd' }).locator('.ex-line-rule dd');
   await expect(onPage).toContainText(want);
   await expect(page.locator('#panel-improv .improv-target-help')).toContainText(
-    "Notes and chords in the rules are written in today's key, with their degrees in brackets.");
+    'Notes in the rules are counted from C♯.'); // 4.10ab (D183, point 94)
+  // The IV7 of the Mixolydian rule (degree 4, outside the verifier's table), checked by hand for C♯: F♯7.
   await expect(page.locator('#panel-improv')).not.toContainText('example key');
   await openView(page, 'daily');
   // The only Mastered exercise, so Tuesday's Review serves it.
@@ -130,8 +132,7 @@ test('DAILY\'s Bonus round (Monday) shows the rule in today\'s key with the new 
   const tile = page.locator('#panel-daily .dx-ex', { hasText: 'Space Rock Lydian' });
   await expect(tile).toHaveCount(1);
   await tile.locator('.dx-more > summary').click();
-  await expect(tile.locator('.daily-review-note')).toHaveText(
-    "Notes and chords in the rule are written in today's key, with their degrees in brackets.");
+  await expect(tile.locator('.daily-review-note')).toHaveText('Notes in the rule are counted from C♯.'); // 4.10ab (D183)
   await expect(tile.locator('.ex-line-rule dd')).toContainText(expected('C#')['6. Space Rock Lydian']);
   await expect(page.locator('#panel-daily')).not.toContainText('{n:');
   expect(await localSaved(page)).toEqual(before);

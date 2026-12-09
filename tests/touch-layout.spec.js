@@ -162,10 +162,10 @@ test('IMPROVISATION: the Gate card count is hidden on desktop and shown on the p
   const count = page.locator('#panel-improv .improv-gate-count');
   if (isMobile) await expect(count).toBeVisible(); else await expect(count).toBeHidden();
   await expect(page.locator('#panel-improv .improv-gate-desc')).toHaveText('Leave the boxes: expressive melodies along the neck.');
-  const descs = await page.evaluate(async () => (await import('/js/data/improv.js?v=7')).IMPROV_GATES.map((g) => g.desc));
+  const descs = await page.evaluate(async () => (await import('/js/data/improv.js?v=8')).IMPROV_GATES.map((g) => g.desc));
   expect(descs).toEqual([
     'Leave the boxes: expressive melodies along the neck.',
-    'Kill the lag: land on the changes exactly as they happen.',
+    'Kill the lag: land exactly on the changes.', // 4.10ab (D183, point 96)
     "Break the square: end phrases where the ear doesn't expect.",
     'Turn theory into emotion: command colors without leaving the key.',
     'The Master Level: your ear leads and your hands follow.',
@@ -177,7 +177,7 @@ test('desktop: every Gate description fits on one line at 1440, 1180 and 1024 px
   await openApp(page);
   await openView(page, 'improv');
   const desc = page.locator('#panel-improv .improv-gate-desc');
-  const texts = await page.evaluate(async () => (await import('/js/data/improv.js?v=7')).IMPROV_GATES.map((g) => g.desc));
+  const texts = await page.evaluate(async () => (await import('/js/data/improv.js?v=8')).IMPROV_GATES.map((g) => g.desc));
   for (const w of [1440, 1180, 1024]) {
     await page.setViewportSize({ width: w, height: 900 });
     for (const t of texts) {

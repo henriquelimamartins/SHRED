@@ -991,6 +991,15 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 .hw-row.future { background:transparent; border:1px dashed var(--border); }
 .hw-row.future .hw-dot { border-style:dashed; border-color:var(--border); }
 .hw-row.future .hw-num, .hw-row.future .hw-plan { color:var(--muted); }
+/* Slice 4.10ab (D183, AUDIT-4.10 point 103): a practiced day in the calendar's darkest green (option A2); a past day not
+   practiced is dimmed with a dash in its circle and reads "Missed" (option A). */
+.hw-row.hit { background:#102017; border-color:#1E3C27; }
+.hw-row.hit .hw-dot { background:#245A33; border-color:#245A33; color:#A6E2B2; }
+.hw-row.today.hit { border-color:var(--red-edge); } /* today keeps its red outline once practiced */
+.hw-row.missed .hw-day, .hw-row.missed .hw-num, .hw-row.missed .hw-plan, .hw-row.missed .hw-state, .hw-row.missed .hw-min { color:var(--muted); }
+.hw-row.missed .hw-num { font-weight:500; }
+.hw-row.missed { background:transparent; border-color:var(--line); }
+.hw-dash { display:block; width:10px; height:2px; border-radius:1px; background:var(--muted); }
 .hw-stats { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; } /* owner: two blocks side by side, Practising since across */
 .hw-stats .s-since { grid-column:1 / -1; }
 .hw-stat { display:flex; flex-direction:column; gap:8px; min-width:0; padding:12px 14px; border-radius:12px; background:var(--card2); }
@@ -1002,6 +1011,12 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 .s-best .hw-stat-ic { background:var(--amber-bg); color:var(--amber-tint); border:1px solid var(--amber-line-soft); }
 .s-since .hw-stat-ic { background:var(--green-bg); color:var(--green-tint); border:1px solid var(--green-line); }
 .hw-stat-val { font-family:var(--font-head); font-size:20px; font-weight:600; letter-spacing:.02em; line-height:1.1; color:var(--text); white-space:nowrap; }
+/* Slice 4.10ab (D183, point 104): "Practicing since" in full where it fits (fitMonths() in views/account.js). */
+.fit-month .fm-short { display:none; }
+.fit-month.is-short .fm-long { display:none; }
+.fit-month.is-short .fm-short { display:inline; }
+.profile-stat-val { white-space:nowrap; }
+.profile-stat { min-width:0; }
 .hw-stat-sub { margin-left:auto; font-size:var(--fs-sm); color:var(--text-3); white-space:nowrap; }
 /* Desktop (D169 point 4): the streak line leaves the HOME header; This week carries the streak. The phone keeps its pill. */
 #panel-home .home-head .home-streak { display:none; }
@@ -1573,6 +1588,33 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 .ex-listen p{margin:0;font-size:13px;line-height:1.5;color:var(--text-soft);}
 .ex-listen b{color:var(--purple-soft);}
 .ex-today{color:var(--text);font-weight:600;}
+
+/* Slice 4.10ab (D183, AUDIT-4.10 points 94–100): one RULE sentence per line; Target help in two lines; references on
+   three lines (by / the record in italics / the note), the album hidden on the phone; the Gate title "G1 · …" on the
+   phone (the long form stays for screen readers); the description breaks after its colon on the phone; the exercise
+   title takes the full width on the phone and the Mastered button goes to the end of the exercise. */
+#panel-improv .ex-rule-line{display:block;}
+#panel-improv .improv-target-line{display:block;}
+@media (min-width: 768px){
+  #panel-improv .improv-ex{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;}
+  #panel-improv .improv-ex .ex-head{grid-column:1;grid-row:1;align-self:center;}
+  #panel-improv .improv-ex .ex-btn{grid-column:2;grid-row:1;align-self:center;}
+  #panel-improv .improv-ex .ex-lines, #panel-improv .improv-ex .ex-listen{grid-column:1 / -1;}
+}
+.ex-listen p.ex-ref-by{margin:0;}
+.ex-listen p.ex-ref-rec{margin:0;font-style:italic;color:var(--text-2);}
+.ex-listen p.ex-ref-note{margin:2px 0 0;}
+.gate-desc-br{display:none;}
+@media (max-width: 767px){
+  .ex-ref-album{display:none;}
+  #panel-improv .gate-long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;}
+  #panel-improv .improv-gate-title::before{content:attr(data-short);content:attr(data-short) / "";color:var(--text);} /* decoration: screen readers keep "Gate 1" */
+  #panel-improv .gate-desc-br{display:inline;}
+  #panel-improv .improv-ex .ex-btn .mbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;box-sizing:border-box;}
+  /* Point 99 (owner): no last line of one or two words in IMPROVISATION's short blocks, phone only (ask before using it elsewhere). */
+  #panel-improv .ex-rule-line, #panel-improv .ex-line dd, #panel-improv .ex-ref-note,
+  #panel-improv .improv-gate-desc, #panel-improv .improv-target-line{text-wrap:balance;}
+}
 
 /* ---------- ACCOUNT & DATA as drawn (slice 4.8e, D132 point 7, D149) ---------- */
 #panel-account .acct-cols{display:flex;flex-direction:column;gap:22px;}

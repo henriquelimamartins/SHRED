@@ -82,7 +82,7 @@ test.describe('desktop', () => {
     await openApp(page, { localState: baseState({ phaseIndex: 1, streakDates: LOGGED }) });
     await expect(week(page).locator('h2.hw-label')).toHaveText(/^This week$/i);
     await expect(rows(page)).toHaveCount(7);
-    await expect(rows(page).locator('.hw-day')).toHaveText(['Mon 9', 'Tue 10', 'Wed 11', 'Thu 12', 'Fri 13', 'Sat 14', 'Sun 15'].map((t) => new RegExp('^' + t + '$', 'i')));
+    await expect(rows(page).locator('.hw-day')).toHaveText(['Monday 9', 'Tuesday 10', 'Wednesday 11', 'Thursday 12', 'Friday 13', 'Saturday 14', 'Sunday 15'] /* 4.10ab (D183, point 103): in full */.map((t) => new RegExp('^' + t + '$', 'i')));
     const states = await rows(page).evaluateAll((r) => r.map((x) => (x.querySelector('.hw-state') || {}).textContent || ''));
     expect(states).toEqual(['Practiced', 'Today', '', '', '', '', '']);
     await expect(rows(page).nth(0)).toHaveClass(/\bhit\b/);
@@ -93,11 +93,11 @@ test.describe('desktop', () => {
     await expect(week(page).locator('.hw-bar i')).toHaveClass('f1');
   });
 
-  test('This week: a past day not logged reads "Rest"; today, once practised, reads "Practised"', async ({ page }) => {
+  test('This week: a past day not logged reads "Missed" (4.10ab); today, once practised, reads "Practised"', async ({ page }) => {
     await openApp(page, { localState: baseState({ phaseIndex: 1, streakDates: ['2026-11-10'], practiced: { 'warmup.Tue': true } }),
       now: '2026-11-12T12:00:00Z' }); // Thursday
     const states = await rows(page).evaluateAll((r) => r.map((x) => (x.querySelector('.hw-state') || {}).textContent || ''));
-    expect(states).toEqual(['Rest', 'Practiced', 'Rest', 'Today', '', '', '']);
+    expect(states).toEqual(['Missed', 'Practiced', 'Missed', 'Today', '', '', '']); // 4.10ab (D183, point 103)
   });
 
   test('This week: each day\'s plan and minutes, as DAILY (micro-dose and Phase test with the BHGS pack)', async ({ page }) => {
@@ -124,7 +124,7 @@ test.describe('desktop', () => {
     await expect(week(page).locator('.hw-stat-label')).toHaveText([/^Current streak$/i, /^Longest streak$/i, /^Practicing since$/i]);
     await expect(stat('s-current')).toHaveText('1 day'); // Mon 9 logged, today not yet
     await expect(stat('s-best')).toHaveText('3 days'); // 20–22 Oct
-    await expect(stat('s-since')).toHaveText('Oct 2026');
+    await expect(stat('s-since')).toHaveText(/^(October|Oct)[\s\u00a0]2026$/, { useInnerText: true }); // 4.10ab (point 104): in full where it fits
     await expect(week(page).locator('.s-since .hw-stat-sub')).toHaveText('5 days logged');
     expect(await home(page).locator('.page-head .streak-run').textContent()).toBe('1'); // the shared count (header line, hidden)
   });
@@ -143,7 +143,7 @@ test.describe('desktop', () => {
     await expect(next.locator('.hk-next-title')).toHaveText('The Singing Acoustic Slide');
     await expect(next.locator('.hk-next-deg')).toHaveText('i – VI – VII');
     await expect(next.locator('.hk-next-chords')).toHaveText('C♯m – A – B'); // today's key: C♯ minor
-    await expect(next.locator('.hk-next-track')).toHaveText('Clean/Acoustic fingerpicked vamp');
+    await expect(next.locator('.hk-next-track')).toHaveText('Clean/Acoustic vamp');
     // Another key on the circle: the chords follow it.
     await home(page).locator('.home-key .kc-min-1').click(); // E minor
     await expect(next.locator('.hk-next-chords')).toHaveText('Em – C – D');

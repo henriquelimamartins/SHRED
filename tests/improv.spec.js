@@ -13,10 +13,10 @@ const toast = (page) => page.locator('#toast');
 
 // Gate titles and exercise counts on main.
 const GATES = [
-  { title: 'The Horizontal Prison', n: 4 },
-  { title: 'The Chord Tone Architect', n: 5 },
-  { title: 'The Rhythmic Displacer', n: 4 },
-  { title: 'The Modal Alchemist', n: 6 },
+  { title: 'Horizontal Prison', n: 4 },
+  { title: 'Chord Tone Architect', n: 5 },
+  { title: 'Rhythmic Displacer', n: 4 },
+  { title: 'Modal Alchemist', n: 6 },
   { title: 'Total Audiation', n: 4 },
 ];
 
@@ -43,7 +43,7 @@ test.describe('gates', () => {
   test('a new user sees Gate 1 open with 4 exercises and Gates 2–5 locked', async ({ page }, testInfo) => {
     const monitor = await openApp(page);
     await goTo(page, 'improv');
-    const open = gateCard(page, 'Gate 1 · The Horizontal Prison');
+    const open = gateCard(page, 'Gate 1 · Horizontal Prison');
     await expect(open).toBeVisible();
     await expect(open.locator('[data-action="togimprov"]')).toHaveCount(4);
     await expect(open.locator('[data-action="togimprov"]').first()).toHaveText('Unmastered');
@@ -100,10 +100,10 @@ test.describe('gates', () => {
     await expect(toast(page)).toHaveText('New Gate Unlocked!');
     expect((await localSaved(page)).improvIndex).toBe(1);
 
-    await expect(gateCard(page, 'Gate 2 · The Chord Tone Architect').locator('[data-action="togimprov"]')).toHaveCount(5);
+    await expect(gateCard(page, 'Gate 2 · Chord Tone Architect').locator('[data-action="togimprov"]')).toHaveCount(5);
     const done = improv(page).locator('[data-acc="improvG0"]');
     await expect(done).toContainText('Gate 1');
-    await expect(done).toContainText('The Horizontal Prison');
+    await expect(done).toContainText('Horizontal Prison');
     await expect(done).toContainText('Mastered');
     await expect(done).toHaveAttribute('aria-expanded', 'false');
     await done.click();
