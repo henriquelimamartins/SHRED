@@ -34,8 +34,8 @@ test('the key of the day on top, the Gate card, then the 5 Gates (phone order; d
   await expect(target.locator('.improv-key')).toHaveText('C♯ minor');
   await expect(target.locator('.improv-style')).toHaveText('Sabbath / Doom Core');
   await expect(target.locator('.improv-target-help')).toHaveText(
-    "Play every exercise below on today's root, C♯: in C♯ minor, or in the scale its SCALE line names. Notes and chords in the rules are written in today's key, with their degrees in brackets. This breaks vertical habits and builds true neck mastery."); // 4.8c2 (D142)
-  await expect(imp(page).locator('.improv-gate-title')).toHaveText('Gate 1 · The Horizontal Prison');
+    "Play every exercise on today's root, C♯. Notes in the rules are counted from C♯."); // 4.10ab (D183, point 94)
+  await expect(imp(page).locator('.improv-gate-title')).toHaveText('Gate 1 · Horizontal Prison'); // 4.10ab: "The" out (the phone's "G1" is drawn by CSS)
   await expect(imp(page).locator('.improv-gate-count')).toHaveText('2 of 4 mastered');
   await expect(imp(page).locator('.improv-list-title')).toHaveText('The 5 Gates of Freedom');
   const t = await box(target), g = await box(imp(page).locator('.improv-gate')), l = await box(imp(page).locator('.improv-list'));
@@ -69,7 +69,7 @@ test('exercises: no KEY line; CHANGES in Roman numerals, then TRACK and RULE; de
   await expect(imp(page)).not.toContainText('Key:');
   expect(await lines(exercise(page, '1. One-String Doom'))).toEqual([
     ['Track', 'Heavy Stoner/Doom drone'],
-    ['Rule', 'You can ONLY use the B string for 3 full minutes (the string changes from day to day). Focus on finding the 1, ♭3, 5 and ♭7 (C♯,\u00a0E,\u00a0G♯,\u00a0B) horizontally. Force yourself to use slides to connect notes instead of crossing strings.'], // 4.8c2: string of the day; 4.10aa (D182): the notes in today's key
+    ['Rule', 'Only the B string, for 3 full minutes. Find the 1, ♭3, 5 and ♭7 along it (C♯,\u00a0E,\u00a0G♯,\u00a0B). Connect the notes with slides, never by crossing strings.'], // 4.8c2: string of the day; 4.10aa (D182): the notes in today's key; 4.10ab (D183): one sentence per line
   ]);
   expect((await lines(exercise(page, '3. The Singing Acoustic Slide'))).map((l) => l[0])).toEqual(['Changes', 'Track', 'Rule']);
   await expect(exercise(page, '3. The Singing Acoustic Slide').locator('.ex-line-changes dd')).toHaveText('i – VI – VII');
@@ -83,15 +83,15 @@ test('every Gate: the approved CHANGES, and SCALE / TUNING / METER where the old
   await openApp(page, { localState: baseState({ improvIndex: 1, improvChecks: allMastered(0, 4) }) });
   await openView(page, 'improv');
   for (const [t, c] of Object.entries(CHANGES['Gate 2'])) await expect(exercise(page, t).locator('.ex-line-changes dd')).toHaveText(c);
-  await expect(exercise(page, '1. The Target 3rd').locator('.ex-line-rule dd')).toContainText('(i C♯m -> E (♭3), VI A -> C♯ (1), III E -> G♯ (5), VII B -> D♯ (2))');
+  await expect(exercise(page, '1. The Target 3rd').locator('.ex-line-rule dd')).toContainText('(i\u00a0C♯m\u00a0→\u00a0E\u00a0(♭3), VI\u00a0A\u00a0→\u00a0C♯\u00a0(1), III\u00a0E\u00a0→\u00a0G♯\u00a0(5), VII\u00a0B\u00a0→\u00a0D♯\u00a0(2)).');
   await expect(exercise(page, '3. Arpeggio Outlining').locator('.ex-line-rule dd')).toContainText('When the V7 (G♯7) hits, you must emphasize the B♯ (7).');
-  await expect(exercise(page, '5. The Sludge to Dominant Turn').locator('.ex-line-rule dd')).toContainText('(C♯ harmonic minor here; target the raised 7th, B♯)');
+  await expect(exercise(page, '5. The Sludge to Dominant Turn').locator('.ex-line-rule dd')).toContainText('On the V7 (G♯7), switch to C♯ harmonic minor. Target its raised 7th (B♯, 7).');
   // Gate 3 (index 2)
   await page.evaluate((s) => localStorage.setItem('shredRoadmapState_v10', JSON.stringify(s)), baseState({ improvIndex: 2, improvChecks: checks }));
   await page.reload();
   await openView(page, 'improv');
   await expect(exercise(page, '2. Sustain Beyond the Barline').locator('.ex-line-tuning dd')).toHaveText('B Standard');
-  await expect(exercise(page, '3. The Texas Drag').locator('.ex-line-scale dd')).toHaveText('Blues');
+  await expect(exercise(page, '3. The Texas Drag').locator('.ex-line-scale dd')).toHaveText('C♯\u00a0Blues');
   await expect(exercise(page, '4. Odd-Meter Survival').locator('.ex-line-meter dd')).toHaveText('7/8');
   await expect(imp(page).locator('.ex-line-changes')).toHaveCount(0);
   // Gate 4 (index 3)
@@ -99,11 +99,12 @@ test('every Gate: the approved CHANGES, and SCALE / TUNING / METER where the old
   await page.reload();
   await openView(page, 'improv');
   for (const [t, c] of Object.entries(CHANGES['Gate 4'])) await expect(exercise(page, t).locator('.ex-line-changes dd')).toHaveText(c);
-  expect(await imp(page).locator('.ex-line-scale dd').allTextContents()).toEqual(['Dorian', 'Harmonic minor', 'Mixolydian', 'Lydian']);
+  expect(await imp(page).locator('.ex-line-scale dd').allTextContents()).toEqual(['C♯\u00a0Dorian', 'C♯\u00a0Harmonic minor', 'C♯\u00a0Mixolydian', 'C♯\u00a0Lydian']); // 4.10ab: the root on the SCALE line
   await expect(exercise(page, '1. Desert Rock Dorian').locator('.ex-line-rule dd')).toContainText('(A♯, 6)');
   await expect(exercise(page, '2. Death Metal Dominant').locator('.ex-line-rule dd')).toContainText('from C♯ (1) to B♯ (7)');
-  await expect(exercise(page, '3. Oppressive Phrygian/Locrian').locator('.ex-line-rule dd')).toContainText('the minor 2nd (D, ♭2) and the flat 5th (G, ♭5)');
-  await expect(exercise(page, '4. Mixolydian Classic Rock').locator('.ex-line-rule dd')).toContainText('the Major 3rd (E♯, 3) and the minor 3rd (E, ♭3)');
+  await expect(exercise(page, '3. Oppressive Phrygian/Locrian').locator('.ex-line-rule dd')).toContainText("Abuse the ♭2 (D), shared by Phrygian and Locrian. Add Locrian's ♭5 (G) for the tritone.");
+  await expect(exercise(page, '4. Mixolydian Classic Rock').locator('.ex-line-rule dd')).toContainText('Over the I7 (C♯7), mix E♯ (3) and E (♭3).');
+  await expect(exercise(page, '4. Mixolydian Classic Rock').locator('.ex-line-rule dd')).toContainText('Over the IV7 (F♯7), play E (♭3), never E♯ (3).');
 });
 
 test('Gate 5: "Any", "Free" and "Shifting" are gone; "Any Blues Key" is SCALE Blues', async ({ page }) => {
@@ -112,7 +113,7 @@ test('Gate 5: "Any", "Free" and "Shifting" are gone; "Any Blues Key" is SCALE Bl
   await openView(page, 'improv');
   await expect(imp(page).locator('.improv-ex')).toHaveCount(4);
   expect(await imp(page).locator('.ex-line dt').allTextContents()).toEqual(['Track', 'Rule', 'Scale', 'Track', 'Rule', 'Track', 'Rule', 'Track', 'Rule']);
-  await expect(exercise(page, '2. Vocal Call & Response').locator('.ex-line-scale dd')).toHaveText('Blues');
+  await expect(exercise(page, '2. Vocal Call & Response').locator('.ex-line-scale dd')).toHaveText('C♯\u00a0Blues');
 });
 
 test('listening references in one box, each labelled with its classification (D140)', async ({ page }) => {
@@ -123,8 +124,11 @@ test('listening references in one box, each labelled with its classification (D1
   await expect(one.locator('.ex-ref')).toHaveCount(2);
   expect(await one.locator('.ex-listen-label').allTextContents()).toEqual(['Verified analysis', 'Stylistic association']);
   await expect(one.locator('.ex-ref').nth(0).locator('b')).toHaveText('Adrian Smith (Iron Maiden)'); // 4.8c2 (D142)
-  await expect(one.locator('.ex-ref').nth(0).locator('p')).toHaveText("Adrian Smith (Iron Maiden) · 'Wasted Years' (Somewhere in Time, 1986) — the intro riff runs along the high E string, from the 12th fret down to the 2nd, against the open string: one string carrying a whole melody.");
-  await expect(one.locator('.ex-ref').nth(1).locator('b')).toHaveText('Black Sabbath');
+  // 4.10ab (D183, point 100): three lines: by / 'Song' · Album, Year (album hidden on the phone) / the note.
+  await expect(one.locator('.ex-ref').nth(0).locator('.ex-ref-by')).toHaveText('Adrian Smith (Iron Maiden)');
+  await expect(one.locator('.ex-ref').nth(0).locator('.ex-ref-rec')).toHaveText("'Wasted\u00a0Years' · Somewhere in Time, 1986");
+  await expect(one.locator('.ex-ref').nth(0).locator('.ex-ref-note')).toHaveText('The intro riff runs along the high E string, from the 12th fret down to the 2nd, against the open string: one string carrying a whole melody.');
+  await expect(one.locator('.ex-ref').nth(1).locator('b')).toHaveText('Tony Iommi (Black Sabbath)');
   // A single reference when the documented one already comes from the owner's world.
   const four = exercise(page, '2. The 4-Fret Box').locator('.ex-ref');
   await expect(four).toHaveCount(1);

@@ -20,18 +20,18 @@ import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { hasFirebase, currentUser } from "../firebase.js?v=6";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { renderRails } from "./rails.js?v=43";
-import { streakLine, streakPill } from "./streak.js?v=22";
-import { icon, sidebarLogo, avatar, syncState } from "./shell.js?v=41";
+import { renderRails } from "./rails.js?v=44";
+import { streakLine, streakPill } from "./streak.js?v=23";
+import { icon, sidebarLogo, avatar, syncState } from "./shell.js?v=42";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { ESSENTIAL } from "../data/bhgs.js?v=3";
 import { todayName, todayISO, activeDay, isWeekendDay, localISO, currentStreak, totalStreak } from "../logic/dates.js?v=8";
-import { renderStreakCalendar } from "./calendar.js?v=58";
-import { IMPROV_GATES } from "../data/improv.js?v=7";
-import { sessionPlan, isBlockPracticed } from "../logic/daily.js?v=58";
-import { improvKeyOfDay, improvDayContext, boxFrets } from "./improv.js?v=49";
-import { todayKey, keyLabel, homeCircle, chordRow, RING, spellKey, pretty, NUMERALS, QUALITY } from "./daily-side.js?v=37";
-import { loggedDays, longestStreak } from "./account.js?v=42";
+import { renderStreakCalendar } from "./calendar.js?v=59";
+import { IMPROV_GATES } from "../data/improv.js?v=8";
+import { sessionPlan, isBlockPracticed } from "../logic/daily.js?v=59";
+import { improvKeyOfDay, improvDayContext, boxFrets } from "./improv.js?v=50";
+import { todayKey, keyLabel, homeCircle, chordRow, RING, spellKey, pretty, NUMERALS, QUALITY } from "./daily-side.js?v=38";
+import { loggedDays, longestStreak, sinceText } from "./account.js?v=43";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 function svg(path, cls){
@@ -221,7 +221,7 @@ function todayKeyCard(){
 // minutes and its state from streakDates (Practised / Today / Rest; nothing for a day still to come); then the
 // current and longest streak and the first logged month with the days logged. Real values only (D71); reads only.
 var WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-var SHORT_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var WEEK_FULL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const IC_TROPHY = 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4v3h-4z';
 const IC_FLAME = 'M12 3c.5 3.5 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5.5.5 1.5 1.5 2.5 2.5 2.5-.5-2.5-.5-5 0-7.5z';
 const IC_FLAG = 'M5 21V4M5 4h11l-2 4 2 4H5';
@@ -242,15 +242,18 @@ function thisWeek(){
     var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow + k), iso = localISO(d);
     var future = iso > today, isToday = iso === today, hit = !future && !!logged[iso];
     if(hit) n++;
-    var st = hit ? 'Practiced' : isToday ? 'Today' : future ? '' : 'Rest', p = dayPlan(WEEK[k]);
-    rows += '<li class="hw-row' + (hit ? ' hit' : '') + (isToday ? ' today' : '') + (future ? ' future' : '') + '" data-day="' + WEEK[k] + '"' + (isToday ? ' aria-current="date"' : '') + '>' +
-      '<span class="hw-dot" aria-hidden="true">' + (hit ? svg(TICK) : '') + '</span>' +
-      '<span class="hw-main"><span class="hw-day">' + WEEK[k] + ' <span class="hw-num">' + d.getDate() + '</span></span>' +
+    // Slice 4.10ab (D183, AUDIT-4.10 point 103): weekday names in full; a past day not practiced reads "Missed" (row dimmed,
+    // a dash in its circle); a practiced day in the calendar's darkest green (CSS).
+    var missed = !hit && !isToday && !future;
+    var st = hit ? 'Practiced' : isToday ? 'Today' : future ? '' : 'Missed', p = dayPlan(WEEK[k]);
+    rows += '<li class="hw-row' + (hit ? ' hit' : '') + (isToday ? ' today' : '') + (future ? ' future' : '') + (missed ? ' missed' : '') + '" data-day="' + WEEK[k] + '"' + (isToday ? ' aria-current="date"' : '') + '>' +
+      '<span class="hw-dot" aria-hidden="true">' + (hit ? svg(TICK) : missed ? '<i class="hw-dash"></i>' : '') + '</span>' +
+      '<span class="hw-main"><span class="hw-day">' + WEEK_FULL[k] + ' <span class="hw-num">' + d.getDate() + '</span></span>' +
       '<span class="hw-plan">' + esc(p.text) + '</span></span>' +
       '<span class="hw-side">' + (st ? '<span class="hw-state">' + st + '</span>' : '') + (p.mins ? '<span class="hw-min">' + p.mins + ' min</span>' : '') + '</span></li>';
   }
   var pl = function(v){ return v + (v === 1 ? ' day' : ' days'); }, total = totalStreak();
-  var since = days.length ? (function(p){ return SHORT_MONTHS[+p[1] - 1] + ' ' + p[0]; })(days[0].split('-')) : 'Not yet';
+  var since = sinceText(days);
   // Owner (2026-11-24, during the slice): compact blocks, label on top, the icon beside the value; the days logged on
   // their own line (to the right of the value where there is room).
   var stat = function(cls, ic, label, val, sub){

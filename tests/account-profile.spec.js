@@ -83,7 +83,8 @@ test('the panel opens from the card: photo in the ring, name, email, Google, syn
   await expect(d.locator('.profile-sync')).toHaveText('Synced');
   // Four boxes, centred, from streakDates.
   await expect(d.locator('.profile-stat-label')).toHaveText(['Practicing since', 'Days logged', 'Current streak', 'Longest streak']);
-  await expect(d.locator('.profile-stat-val')).toHaveText(['Sep 2026', '13', '4 days', '8 days']);
+  // 4.10ab (D183, point 104): the month in full where it fits on one line.
+  await expect(d.locator('.profile-stat-val')).toHaveText([/^(September|Sep)[\s\u00a0]2026$/, '13', '4 days', '8 days'], { useInnerText: true });
   await expect(d.locator('.profile-stat-sub')).toHaveCount(0); // 4.10p (D170): "first logged day" left the Practising since box
   for (const s of await d.locator('.profile-stat').all()) await expect(s).toHaveCSS('text-align', 'center');
   // Rails: values, no percentage.
@@ -138,7 +139,7 @@ test('longest streak counts consecutive local days only (duplicates and bad entr
   await openSignedIn(page, { streakDates: ['2026-10-30', '2026-10-31', '2026-10-31', '2026-11-01', 'junk', '2026-11-03'] });
   await card(page).click();
   await expect(dialog(page).locator('.profile-stat-val').nth(3)).toHaveText('3 days');
-  await expect(dialog(page).locator('.profile-stat-val').nth(0)).toHaveText('Oct 2026');
+  await expect(dialog(page).locator('.profile-stat-val').nth(0)).toHaveText(/^(October|Oct)[\s\u00a0]2026$/, { useInnerText: true });
 });
 
 test('closes with the close button, Escape and the backdrop; focus goes in and back to the card; the rest is inert', async ({ page }) => {

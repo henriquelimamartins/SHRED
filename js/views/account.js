@@ -20,10 +20,10 @@ import { hasFirebase, currentUser } from "../firebase.js?v=6";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { listDeviceBackups, formatLocalTime, reasonLabel } from "../logic/backup.js?v=3";
-import { pageHeader, avatar, accountName, syncState, backToMore } from "./shell.js?v=41";
+import { pageHeader, avatar, accountName, syncState, backToMore } from "./shell.js?v=42";
 import { totalStreak, currentStreak, localISO } from "../logic/dates.js?v=8";
-import { renderRail, techniqueRail, improvRail, theoryRail } from "./rails.js?v=43";
-import { phaseSummary } from "./technique.js?v=44";
+import { renderRail, techniqueRail, improvRail, theoryRail } from "./rails.js?v=44";
+import { phaseSummary } from "./technique.js?v=45";
 import { PHASES } from "../data/bhgs.js?v=3";
 import { BHGS_PACK } from "../pack.js?v=1";
 
@@ -118,6 +118,36 @@ function accountCard(){
 // ---------- profile panel (slice 4.10i, D163 point 4) ----------
 
 var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var FULL_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+// Slice 4.10ab (D183, AUDIT-4.10 point 104): "Practicing since" shows the month in full where it fits on one line, else
+// abbreviated; both are in the page and fitMonths() picks one by the measured width (This week, the profile panel).
+export function sinceText(days){
+  if(!days.length) return "Not yet";
+  var p = days[0].split("-"), m = +p[1] - 1;
+  return '<span class="fit-month"><span class="fm-long">' + FULL_MONTHS[m] + '\u00a0' + p[0] + '</span><span class="fm-short">' + MONTHS[m] + '\u00a0' + p[0] + '</span></span>';
+}
+export function fitMonths(){
+  document.querySelectorAll('.fit-month').forEach(function(el){
+    el.classList.remove('is-short');
+    var box = el.closest('.hw-stat-row, .profile-stat');
+    if(!box || !box.offsetWidth) return;
+    if(box.classList.contains('profile-stat')){
+      // A centred box: compare the full month's width with the box's content width.
+      var cs = getComputedStyle(box), room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if(el.querySelector('.fm-long').getBoundingClientRect().width > room + 0.5) el.classList.add('is-short');
+    } else if(box.scrollWidth > box.clientWidth + 1) el.classList.add('is-short');
+  });
+}
+var monthsHooked = false;
+export function watchMonths(){
+  if(!monthsHooked){
+    monthsHooked = true;
+    window.addEventListener('resize', fitMonths);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitMonths);
+    if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitMonths);
+  }
+  fitMonths();
+}
 export function loggedDays(){ // also read by HOME's This week (slice 4.10o, D169)
   var seen = {};
   (state.streakDates || []).forEach(function(d){ if(typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)) seen[d] = true; });
@@ -156,7 +186,7 @@ function profileRails(){
 }
 export function renderProfilePanel(){
   var s = syncState(), days = loggedDays();
-  var since = days.length ? (function(p){ return MONTHS[+p[1] - 1] + ' ' + p[0]; })(days[0].split("-")) : "Not yet";
+  var since = sinceText(days);
   var html = '<div class="profile-backdrop" data-action="closeprofile"></div>' +
     '<div class="profile-dialog' + (ui.profileAnim ? ' is-entering' : '') + '" id="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-title">' +
     '<div class="profile-head"><h2 class="profile-title" id="profile-title">Profile</h2>' +

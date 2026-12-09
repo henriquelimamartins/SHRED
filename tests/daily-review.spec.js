@@ -40,7 +40,7 @@ test('no Review part while nothing is Mastered; the rest of the block is unchang
   const blk = daily(page).locator('.blk.improv');
   await expect(blk).toHaveCount(1);
   await expect(review(page)).toHaveCount(0);
-  await expect(blk.locator('.gate-line')).toHaveText('Gate 1: The Horizontal Prison');
+  await expect(blk.locator('.gate-line')).toHaveText('Gate 1: Horizontal Prison');
   await expect(blk).toContainText('Next up: 1. One-String Doom');
   await expect(blk.locator('[data-action="go"][data-view="improv"]')).toHaveText('Open Improv Masterclass');
   expect(unexpectedConsoleErrors(monitor)).toEqual([]);
@@ -54,7 +54,7 @@ test('Tuesday, one exercise Mastered: the Review part comes first, with the exac
   await expect(review(page).locator('.daily-review-tag')).toHaveText('Review · 5 min');
   await expect(review(page).locator('.daily-review-name')).toHaveText(['The 4-Fret Box · Gate 1']);
   await expect(review(page).locator('.daily-review-help')).toHaveText(
-    "First, from memory: play it in today's key (C♯ minor), in your usual tuning, over any track or a drone on the root. Then open it to check.");
+    "First, from memory: play it on today's root (C♯), in your usual tuning, over any track or a drone on the root. Then open it to check.");
   // Review first, then the unchanged Gate line, Next up and button.
   const order = await blk.evaluate((el) => {
     const r = el.querySelector('.daily-review'), g = el.querySelector('.gate-line');
@@ -78,10 +78,9 @@ test('"Show exercise" opens the lines with today\'s values and the degrees note,
   await more.locator('summary').click();
   await expect(more).toHaveAttribute('open', '');
   expect(await more.locator('summary').innerText()).toBe('Hide exercise');
-  await expect(more.locator('.daily-review-note')).toHaveText(
-    "Notes and chords in the rule are written in today's key, with their degrees in brackets.");
+  await expect(more.locator('.daily-review-note')).toHaveText('Notes in the rule are counted from C♯.'); // 4.10ab (D183)
   const rule = more.locator('.ex-line-rule');
-  await expect(rule).toContainText('Stay strictly between frets 6 and 9 today: box 5 of the C♯ minor pentatonic');
+  await expect(rule).toContainText("Stay between frets 6\u00a0and\u00a09 (it changes daily). That's box\u00a05 of the C♯\u00a0minor pentatonic.");
   await expect(more.locator('.ex-line-track dd')).toHaveText('Slow minor blues vamp');
   await expect(more).not.toContainText('{');
   await more.locator('summary').click();
@@ -109,7 +108,7 @@ test('only the Improv days have it: Tue, Wed, Fri one exercise; Sunday three; Mo
   expect(new Set(sun).size).toBe(3);
   sun.forEach((n) => expect(GATE1).toContain(n));
   await expect(review(page).locator('.daily-review-help')).toHaveText(
-    "First, from memory: play them in today's key (C♯ minor), 5 min each, in your usual tuning, over any track or a drone on the root. Then open each to check.");
+    "First, from memory: play them on today's root (C♯), 5 min each, in your usual tuning, over any track or a drone on the root. Then open each to check.");
   await expect(review(page).locator('details.daily-review-more')).toHaveCount(3);
 });
 
@@ -119,12 +118,12 @@ test('Sunday with one or two exercises Mastered shows only those', async ({ page
   await showDay(page, 'Sun');
   expect(await names(page)).toEqual(['One-String Doom']);
   await expect(review(page).locator('.daily-review-help')).toHaveText(
-    "First, from memory: play it in today's key (C♯ minor), in your usual tuning, over any track or a drone on the root. Then open it to check. Change box or position every 5 minutes.");
+    "First, from memory: play it on today's root (C♯), in your usual tuning, over any track or a drone on the root. Then open it to check. Change box or position every 5 minutes.");
   await reloadWith(page, state({ improvChecks: { g0e0: true, g0e3: true } }));
   await showDay(page, 'Sun');
   expect((await names(page)).sort()).toEqual(['One-String Doom', 'Pre-Bending the Fuzz']);
   await expect(review(page).locator('.daily-review-help')).toHaveText(
-    "First, from memory: play them in today's key (C♯ minor), in your usual tuning, over any track or a drone on the root. Then open each to check.");
+    "First, from memory: play them on today's root (C♯), in your usual tuning, over any track or a drone on the root. Then open each to check.");
 });
 
 test('every Mastered exercise from every Gate is in the queue, the current Gate included', async ({ page }) => {
@@ -214,11 +213,13 @@ test('IMPROVISATION: new intro line; Gate 1 and Gate 5 descriptions rewritten', 
   await openApp(page, { localState: state() });
   await openView(page, 'improv');
   const lede = page.locator('#panel-improv .improv-lede');
-  await expect(lede).toHaveText("Use the boxes and positions you know without being tied to them. Five Gates of constraints train your ear to lead your hands, in a new key every day. Mark every exercise of a Gate Mastered to open the next; mastered exercises come back in DAILY as review.");
+  // 4.10ab (D183, point 88): the second sentence on its own line, with an em dash.
+  await expect(lede).toHaveText("Use the boxes and positions you know without being tied to them. Five Gates of constraints train your ear to lead your hands, in a new key every day. Mark every exercise of a Gate Mastered to open the next \u2014 mastered exercises come back in DAILY as review.");
+  await expect(lede.locator('br')).toHaveCount(1);
   if (isMobile) await expect(lede).toBeHidden(); // not on the phone board (4.8c)
   await expect(page.locator('#panel-improv')).not.toContainText('muscle memory');
   // Slice 4.10t (D175, AUDIT point 72): the Gate descriptions approved in D171 point 3 (still free of the old texts).
-  await expect(page.locator('#panel-improv .improv-gate-desc')).toHaveText('Leave the boxes: expressive melodies along the neck.');
-  const g5 = await page.evaluate(async () => (await import('/js/data/improv.js?v=7')).IMPROV_GATES[4].desc);
+  await expect(page.locator('#panel-improv .improv-gate-desc')).toHaveText('Leave the boxes: expressive melodies along the neck.'); // phone: a <br> after the colon (4.10ab)
+  const g5 = await page.evaluate(async () => (await import('/js/data/improv.js?v=8')).IMPROV_GATES[4].desc);
   expect(g5).toBe('The Master Level: your ear leads and your hands follow.');
 });
