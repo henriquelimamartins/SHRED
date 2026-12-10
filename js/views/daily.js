@@ -15,18 +15,18 @@
 // Texts, links, buttons, which items show and every action are unchanged (D24, D30).
 // Slice 4.5b (D125, D126): the drawn page header (muted eyebrow + large title).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
-import { PHASES, TESTCATS, THEORY_DOCS, THEORY_GROUPS, THEORY_ITEMS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=3";
+import { PHASES, TESTCATS, THEORY_DOCS, THEORY_GROUPS, THEORY_ITEMS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=4";
 import { IMPROV_GATES } from "../data/improv.js?v=8";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { todayISO, todayName, isWeekendDay, activeDay } from "../logic/dates.js?v=8";
-import { k } from "../logic/technique.js?v=59";
+import { k } from "../logic/technique.js?v=60";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { linked, checkItem, prereqItem, docItem, chopRow, dayPicker, blk, getDailyActiveSequence } from "./components.js?v=59";
-import { renderDailySide } from "./daily-side.js?v=38";
-import { streakLine, streakPill } from "./streak.js?v=23";
-import { improvKeyOfDay, improvReviewPicks, improvExtraPlan, improvDayContext, exerciseLines, EXTRA_DAYS, keyText, rootText } from "./improv.js?v=50";
+import { linked, checkItem, prereqItem, docItem, chopRow, dayPicker, blk, getDailyActiveSequence, itemName } from "./components.js?v=60";
+import { renderDailySide } from "./daily-side.js?v=39";
+import { streakLine, streakPill } from "./streak.js?v=24";
+import { improvKeyOfDay, improvReviewPicks, improvExtraPlan, improvDayContext, exerciseLines, EXTRA_DAYS, keyText, rootText } from "./improv.js?v=51";
 
 // Slice 4.10h (D162 point 4; AUDIT-4.10 point 33): today's date (the device's local day) as the page eyebrow, long
 // ("Tuesday · November 10th, 2026") or short ("Tue · Nov 10th, 2026"); the title "Daily Practice" or "Daily"; on the
@@ -248,7 +248,7 @@ function renderSession(day, editable){
 
     var monExHtml = p.exercises.map(function(t,i){
       var kk = k(p.id,"e",i);
-      return checkItem(t.t, kk, t.url, editable);
+      return checkItem(itemName(t), kk, t.url, editable);
     }).join("");
     if(monExHtml) focusBody+='<p class="daily-sub u-mt-8">Exercises in rotation <span class="daily-sub-note">&middot; check off once solid</span></p><ul class="check">'+monExHtml+'</ul>';
     else focusBody+='<p class="u-mt-8 u-muted">All exercises mastered for this phase! 🎸</p>';
@@ -256,7 +256,7 @@ function renderSession(day, editable){
   } else if(day==="Tue"){
     var tueExHtml = p.exercises.map(function(t,i){
       var kk = k(p.id,"e",i);
-      return checkItem(t.t, kk, t.url, editable);
+      return checkItem(itemName(t), kk, t.url, editable);
     }).join("");
     if(tueExHtml) focusBody+='<p class="daily-sub u-mb-8">Exercises in rotation <span class="daily-sub-note">&middot; check off once solid</span></p><ul class="check">'+tueExHtml+'</ul>';
     else focusBody+='<p class="u-mb-8 u-muted">All exercises mastered for this phase! 🎸</p>';

@@ -170,13 +170,13 @@ test.describe('68 · one back control', () => {
     expect(Math.round((await box(loc)).height)).toBeGreaterThanOrEqual(44);
   }
 
-  test('TECHNIQUE sub-pages on the phone: "‹ Technique", grey', async ({ page, isMobile }) => {
+  test('TECHNIQUE sub-pages on the phone: "‹ Current phase" (D184), grey', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'TECHNIQUE sub-pages are the phone layout');
     await openApp(page, { localState: progressState({ phaseIndex: 1 }) });
     await openView(page, 'technique');
     await techPart(page, 'essentials');
     const back = page.locator('#panel-technique .tech-part-essentials .tech-back');
-    await checkBack(page, back, 'Technique');
+    await checkBack(page, back, 'Current phase');
     await back.click();
     await expect(page.locator('#panel-technique .tech-links')).toBeVisible();
   });

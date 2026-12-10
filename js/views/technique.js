@@ -17,17 +17,17 @@
 // title. Phone: a sticky 112 px header (title, "Beginner · n of N", rail), no progress card, and link rows to three
 // sub-pages (All phases, Essential Skills, Phase settings) with "‹ Technique" to come back (`ui.techSub`, page state
 // only, never saved). The desktop shows every part on the page as before.
-import { PHASES, CHOP, TESTCATS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=3";
+import { PHASES, CHOP, TESTCATS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=4";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { todayName } from "../logic/dates.js?v=8";
-import { MICRO_ICONS } from "./daily-side.js?v=38";
+import { MICRO_ICONS } from "./daily-side.js?v=39";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=59";
-import { linked, checkItem, watchItem, prereqItem } from "./components.js?v=59";
-import { pageHeader, backLink } from "./shell.js?v=42";
-import { renderRail, techniqueRail, progressCard } from "./rails.js?v=44";
+import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=60";
+import { linked, checkItem, watchItem, prereqItem, itemName } from "./components.js?v=60";
+import { pageHeader, backLink } from "./shell.js?v=43";
+import { renderRail, techniqueRail, progressCard } from "./rails.js?v=45";
 
 function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
 
@@ -227,7 +227,7 @@ function stepBody(i, s, tag){
     var ek = keysOf(p, "e", p.exercises);
     var hit = CHOP.filter(function(c){ return (state.chop[c.key] || 0) >= p.target; }).length;
     return stepHead(s, tag) + '<div class="tech-step-cols">' +
-      '<div class="tech-step-col">' + listHead(sub, "Exercises", ofCount(ek)) + '<ul class="check">' + p.exercises.map(function(t, j){ return checkItem(t.t, k(p.id, "e", j), t.url); }).join('') + '</ul></div>' +
+      '<div class="tech-step-col">' + listHead(sub, "Exercises", ofCount(ek)) + '<ul class="check">' + p.exercises.map(function(t, j){ return checkItem(itemName(t), k(p.id, "e", j), t.url); }).join('') + '</ul></div>' +
       '<div class="tech-step-col">' + listHead(sub, "Chop-builders", hit + ' of ' + CHOP.length) + chopList(p.target) + '</div></div>';
   }
   if(s.id === "play"){
@@ -272,9 +272,21 @@ var OPEN_ICON = 'M14 5h5v5M19 5l-8 8M11 7H6v11h11v-5';
 function essIcon(path, cls){
   return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"></path></svg>';
 }
+// Slice 4.10ac (D184, point 108 option A): on Saturday and Sunday a card in the "today" style above the tiles says
+// there is no skill today and names Monday's; the footer is then left out. Display only.
+var MOON_ICON = 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z';
+function weekendCard(today){
+  var mon = ESSENTIAL.Mon;
+  return '<div class="ess-weekend" data-day="' + today + '" aria-current="date">' +
+    '<span class="ess-ic">' + essIcon(MOON_ICON) + '</span>' +
+    '<span class="ess-weekend-text"><span class="ess-day">' + DAY_FULL[today] + ' <span class="ess-today">· Today</span></span>' +
+    '<span class="ess-weekend-title">No skill today</span>' +
+    '<span class="ess-weekend-note">Weekends have no micro-dose. ' + mon.replace(/-/g, '‑') + ' is back on Monday.</span></span></div>';
+}
 function essentialSkills(){
-  var today = todayName();
+  var today = todayName(), weekend = !ESSENTIAL[today];
   var html = '<div class="tech-section-head"><h2 class="tech-section-title">Essential Skills</h2><span class="tech-section-sub">One a day, in DAILY · a 5 min micro-dose, Mon–Fri</span></div>';
+  if(weekend) html += weekendCard(today);
   html += '<ul class="ess-tiles">' + Object.keys(ESSENTIAL).map(function(d){
     var name = ESSENTIAL[d], url = ESSENTIAL_URL[name], cur = d === today;
     var shown = name.replace(/-/g, '‑');
@@ -284,7 +296,7 @@ function essentialSkills(){
       : '<span class="ess-none">No video: your weakest skill</span>';
     return '<li class="ess-tile' + (cur ? ' cur' : '') + '" data-day="' + d + '"' + (cur ? ' aria-current="date"' : '') + '>' + day +
       '<span class="ess-mid"><span class="ess-ic">' + essIcon(MICRO_ICONS[name] || OPEN_ICON) + '</span><span class="ess-name">' + shown + '</span></span>' + act + '</li>';
-  }).join('') + '</ul><p class="ess-foot">Weekends: no micro-dose.</p>';
+  }).join('') + '</ul>' + (weekend ? '' : '<p class="ess-foot">Weekends: no micro-dose.</p>');
   return html;
 }
 
@@ -336,10 +348,11 @@ export const TECH_SUBS = [
 ];
 
 // Sub-page frame: a back link to the main TECHNIQUE page (phone; desktop too since slice 4.10s, D174 point 6).
-// Slice 4.10r (D173, point 68): the shared back control (chevron + "Technique", muted grey; no longer red).
+// Slice 4.10r (D173, point 68): the shared back control (chevron + parent name, muted grey; no longer red).
+// Slice 4.10ac (D184, point 106): it reads "Current phase" (the main page is the current phase in four steps).
 function part(id, body){
   return '<section class="tech-part tech-part-' + id + '" data-part="' + id + '">' +
-    backLink('Technique', 'data-action="techsub" data-sub=""', 'tech-back') + body + '</section>';
+    backLink('Current phase', 'data-action="techsub" data-sub=""', 'tech-back') + body + '</section>';
 }
 
 export function renderTechnique(){

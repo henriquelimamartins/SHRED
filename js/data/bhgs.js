@@ -4,20 +4,23 @@
 import { I } from './helpers.js?v=1';
 // Slice 4.10v (D177): a solo with its band apart, so the band can show on its own line under the song's name.
 function S(t, by, url){ return { t: t, by: by, url: url }; }
+// Slice 4.10ac (D184, point 107): an exercise with a long name beside its short one. The long name shows from 768 px
+// and is always the accessible name; the short name (D177) shows on the phone. Keys and links are unchanged.
+function IL(t, long, url){ return { t: t, long: long, url: url }; }
 
 export const PHASES=[
  {id:"p0",label:"Setup",short:"Setup & Baseline",kind:"setup"},
  {id:"p1",label:"Beginner",short:"Levels 1–2",target:3,testReq:2,
    concept:[I("Alternate Picking (Part 1)","https://tinyurl.com/2na6k9kj"),I("Sweep Picking Guide","https://tinyurl.com/2p94rrf2"),I("Economy Picking Guide","https://tinyurl.com/bdfs3ptn"),I("Arpeggio Masterclass","https://tinyurl.com/57t8dup4")],
-   exercises:[I("Simple Alt Picking Exercise","https://tinyurl.com/4zckb2nt"),I("Melodic Soloing","https://tinyurl.com/4mttk257"),I("Simple Soloing","https://tinyurl.com/yd3pumbx"),I("Tornado Of Souls (Easy)","https://tinyurl.com/mpaes6yj")],
+   exercises:[I("Simple Alt Picking Exercise","https://tinyurl.com/4zckb2nt"),IL("Melodic Soloing","Melodic vs Shred Soloing (Melodic)","https://tinyurl.com/4mttk257"),IL("Simple Soloing","Simple vs Complex Soloing (Simple)","https://tinyurl.com/yd3pumbx"),IL("Tornado Of Souls (Easy)","Tornado Of Souls (Simplified)","https://tinyurl.com/mpaes6yj")],
    songs:[S("Psycho","System Of A Down","https://tinyurl.com/4hy7vacm"),S("Paranoid","Black Sabbath","https://tinyurl.com/aa5u3azt"),S("Ace Of Spades","Motörhead","https://tinyurl.com/ydkwndkb"),S("Heartwork","Carcass","https://tinyurl.com/3wbrb8vs"),S("Fade To Black","Metallica","https://tinyurl.com/yja86djw")]},
  {id:"p2",label:"Intermediate",short:"Level 3",target:6,testReq:3,
    concept:[I("Alternate Picking (Part 2)","https://tinyurl.com/3yj5fw7n"),I("Pick-Slanting Masterclass","http://tinyurl.com/yppc9rsk"),I("Hand Sync Masterclass","https://tinyurl.com/yc8kkmvr"),I("Vibrato Masterclass","https://tinyurl.com/35vrckd8")],
-   exercises:[I("Alt Picking Endurance Test","https://tinyurl.com/ykvr6ay4"),I("ABBA Neoclassical Solo","https://tinyurl.com/5n7fftb4"),I("Ultimate Bending Workout","https://tinyurl.com/5yn8yzw5"),I("Intermediate Challenge","https://tinyurl.com/yvdf8han")],
+   exercises:[I("Alt Picking Endurance Test","https://tinyurl.com/ykvr6ay4"),IL("ABBA Neoclassical Solo","ABBA Neoclassical (Solo)","https://tinyurl.com/5n7fftb4"),I("Ultimate Bending Workout","https://tinyurl.com/5yn8yzw5"),I("Intermediate Challenge","https://tinyurl.com/yvdf8han")],
    songs:[S("Crystal Mountain","Death","http://tinyurl.com/yth44h56"),S("Bed Of Razors","Children of Bodom","https://tinyurl.com/522r8529"),S("The Trooper","Iron Maiden","https://tinyurl.com/2fz9ktbr"),S("Electric Crown","Testament","https://tinyurl.com/3x2kwpwn"),S("Mr. Crowley","Ozzy Osbourne","https://tinyurl.com/29v67k8r")]},
  {id:"p3",label:"Advanced",short:"Level 4",target:8,testReq:4,
    concept:[I("Picking Speed Builder","https://tinyurl.com/bdpzvn69"),I("Sweeping Speed Builder","https://tinyurl.com/4cxbx9nw"),I("Hand Strength Builder","https://tinyurl.com/d6237w33"),I("Speed Picking Hack","https://tinyurl.com/y2pfv5vx")],
-   exercises:[I("10 Sick Neoclassical Licks","https://tinyurl.com/3rhfwuzr"),I("Eruption Sweeping Workout","http://tinyurl.com/yy5jv45v"),I("20 Scales In 1 Solo","https://tinyurl.com/43924kfz"),I("Shred Soloing","https://tinyurl.com/4mttk257"),I("Complex Soloing","https://tinyurl.com/yd3pumbx")],
+   exercises:[I("10 Sick Neoclassical Licks","https://tinyurl.com/3rhfwuzr"),I("Eruption Sweeping Workout","http://tinyurl.com/yy5jv45v"),I("20 Scales In 1 Solo","https://tinyurl.com/43924kfz"),IL("Shred Soloing","Melodic vs Shred Soloing (Shred)","https://tinyurl.com/4mttk257"),IL("Complex Soloing","Simple vs Complex Soloing (Complex)","https://tinyurl.com/yd3pumbx")],
    songs:[S("Hail To The King","Avenged Sevenfold","https://tinyurl.com/4zjmkpxz"),S("Bark At The Moon","Ozzy Osbourne","https://tinyurl.com/4p4vwebc"),S("Play With Me","Extreme","https://tinyurl.com/ykhckrvf"),S("Domination","Pantera","https://tinyurl.com/3atm4xdd"),S("Tornado Of Souls","Megadeth","https://tinyurl.com/52s7ape4")]},
  {id:"p4",label:"Pro",short:"Level 5",target:10,testReq:5,concept:[],
    exercises:[I("Heavenly Arpeggios","https://tinyurl.com/27ha3u7z"),I("Ultimate Soloing Challenge","https://tinyurl.com/432hkhmp"),I("Quintuplets Workout","https://tinyurl.com/5n7psubr"),I("Thrash Metal Workout","https://tinyurl.com/57f7e6nc"),I("Ultimate Neoclassical Workout","https://tinyurl.com/5a4n28wm"),I("Serrana Arpeggios","https://tinyurl.com/2z4m6c49")],
