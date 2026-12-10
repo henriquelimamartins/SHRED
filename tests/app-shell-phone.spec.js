@@ -89,19 +89,19 @@ test.describe('phone', () => {
     }
   });
 
-  test('MORE page as drawn: title, RESOURCES / TOOLS / ACCOUNT & DATA rows with subtitles, no rails', async ({ page }) => {
+  test('MORE page as drawn: title, RESOURCES / TOOLS / SETTINGS rows with subtitles, no rails (SETTINGS: 4.10ad, D185)', async ({ page }) => {
     const monitor = await openApp(page);
     const more = await openMore(page);
     await expect(more.locator('.page-title')).toHaveText('More');
     await expect(more.locator('.page-title')).toBeVisible();
     await expect(more.locator('.page-eyebrow')).toBeHidden();
     await expect(more.locator('[data-rail]')).toHaveCount(0);
-    expect(await more.locator('.more-group').evaluateAll((g) => g.map((x) => x.dataset.group))).toEqual(['resources', 'tools', 'account']);
+    expect(await more.locator('.more-group').evaluateAll((g) => g.map((x) => x.dataset.group))).toEqual(['resources', 'tools', 'settings']);
     expect(await rowTexts(more.locator('[data-group="resources"] .more-row'))).toEqual(['Library']);
     expect(await rowTexts(more.locator('[data-group="tools"] .more-row'))).toEqual(['Guitar Setup']);
-    expect(await rowTexts(more.locator('[data-group="account"] .more-row'))).toEqual(['Cloud sync', 'Download backup', 'Restore backup', 'Reset progress']);
+    // Slice 4.10ad (D185, point 112; changed on purpose, D107 point 4): one Account & data row under SETTINGS.
+    expect(await rowTexts(more.locator('[data-group="settings"] .more-row'))).toEqual(['Account & data']);
     await expect(more.locator('[data-group="tools"] .more-row-sub')).toHaveText('PRS SE CE 24 · E Standard');
-    await expect(more.locator('[data-row="reset"] .more-row-label')).toHaveCSS('color', 'rgb(255, 92, 97)');
     for (const r of await more.locator('.more-row').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) expect(Math.round(r)).toBeGreaterThanOrEqual(44);
     expect(monitor.pageErrors).toEqual([]);
     expect(unexpectedConsoleErrors(monitor)).toEqual([]);
@@ -119,7 +119,7 @@ test.describe('phone', () => {
   test('with the BHGS pack off the RESOURCES group keeps LIBRARY, and the bar has no LIBRARY (4.10k, D165)', async ({ page }) => {
     await openApp(page, { bhgsPack: false });
     const more = await openMore(page);
-    expect(await more.locator('.more-group').evaluateAll((g) => g.map((x) => x.dataset.group))).toEqual(['resources', 'tools', 'account']);
+    expect(await more.locator('.more-group').evaluateAll((g) => g.map((x) => x.dataset.group))).toEqual(['resources', 'tools', 'settings']);
     await expect(page.locator('#botnav [data-view="library"]')).toHaveCount(0);
   });
 
@@ -145,68 +145,12 @@ test.describe('phone', () => {
     await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
   });
 
-  test('Cloud sync row shows the real sync state and opens Account & data', async ({ page }) => {
-    await openApp(page);
-    let more = await openMore(page);
-    await expect(more.locator('[data-row="sync"] .sync-text')).toHaveText('Saved on this device only');
-    await more.locator('[data-row="sync"]').click();
-    await expect(page.locator('#panel-account')).toHaveClass(/active/);
-  });
-
-  test('signed in, the Cloud sync row reads "Synced" once the cloud was read', async ({ page }) => {
-    await openApp(page, { user: TEST_USER, docs: { [USER_DOC]: progressState() } });
-    await settle(page);
-    const more = await openMore(page);
-    await expect(more.locator('[data-row="sync"] .sync-text')).toHaveText('Synced');
-    await expect(more.locator('[data-row="sync"] .sync-dot')).toHaveClass(/ok/);
-  });
-
-  test('Download backup row downloads the backup file and changes nothing', async ({ page }) => {
-    await openApp(page, { localState: progressState() });
-    const before = await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY);
-    const more = await openMore(page);
-    const downloadP = page.waitForEvent('download');
-    await more.locator('[data-row="download"]').click();
-    const download = await downloadP;
-    expect(download.suggestedFilename()).toBe('shred-roadmap-backup-2026-11-10.json');
-    expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toBe(before);
-    await expect(page.locator('#panel-more')).toHaveClass(/active/);
-  });
-
-  test('Restore backup row opens Account & data with the restore list', async ({ page }) => {
-    await openApp(page, { localState: progressState() });
-    const more = await openMore(page);
-    await more.locator('[data-row="restore"]').click();
-    const account = page.locator('#panel-account');
-    await expect(account).toHaveClass(/active/);
-    await expect(account.locator('[data-action="pickrestorefile"]')).toBeVisible();
-    await expect(account.locator('[data-action="cancelrestore"]')).toBeVisible();
-  });
-
-  test('Reset progress row opens the same confirmation; nothing is reset until confirmed', async ({ page }) => {
-    await openApp(page, { localState: progressState() });
-    const before = await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY);
-    const more = await openMore(page);
-    await more.locator('[data-row="reset"]').click();
-    const account = page.locator('#panel-account');
-    await expect(account).toHaveClass(/active/);
-    await expect(account.getByText('Reset all progress?')).toBeVisible();
-    await expect(account.locator('[data-action="confirmreset"]')).toHaveText('Yes, reset progress');
-    expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toBe(before);
-    await account.locator('[data-action="cancelreset"]').click();
-    await expect(account.locator('[data-action="reset"]')).toBeVisible();
-    // Coming back through Restore after Reset shows the restore list, not the reset confirmation.
-    await openMore(page);
-    await page.locator('#panel-more [data-row="restore"]').click();
-    await expect(account.getByText('Reset all progress?')).toHaveCount(0);
-  });
-
   test('opening MORE and its rows writes nothing (device or cloud)', async ({ page }) => {
     await openApp(page, { user: TEST_USER, docs: { [USER_DOC]: progressState() } });
     await settle(page);
     const before = await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY);
     const writesBefore = (await cloudWrites(page)).length;
-    for (const r of ['sync', 'restore', 'reset']) {
+    for (const r of ['account']) { // 4.10ad (D185): the only row under SETTINGS
       await openMore(page);
       await page.locator(`#panel-more [data-row="${r}"]`).click();
       await expect(page.locator('#panel-account')).toHaveClass(/active/);

@@ -294,7 +294,6 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
 .more-row-label { display:block; font-size:15px; font-weight:500; }
 .more-row-sub { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); margin-top:1px; }
 .more-row-arrow { color:var(--muted); font-size:18px; }
-.more-row-danger .more-row-label { color:var(--red-tint); }
 
 @media (min-width: 768px) {
   .sidebar { display:flex; }
@@ -470,8 +469,9 @@ ul.check li.lib-dayrow, ul.check li.lib-dayrow:last-child{display:flex;align-ite
 .toast-milestone{--toast-c:var(--red);--toast-soft:var(--red-bg);}
 @keyframes toast-in{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 @media (min-width: 768px) {
-  /* Slice 4.10n (AUDIT point 30, owner): desktop stack at the bottom right, newest nearest the corner (as the phone). */
-  .toasts{left:auto;right:20px;top:auto;bottom:20px;width:360px;flex-direction:column;justify-content:flex-end;}
+  /* Slice 4.10ad (D185, point 105; reverses 4.10n): desktop stack at the top right again, newest on top, nearest
+     the corner (cards are appended, so the column is reversed). */
+  .toasts{left:auto;right:20px;top:20px;bottom:auto;width:360px;flex-direction:column-reverse;justify-content:flex-start;}
   .toast-card.toast-out{transform:translateX(12px);}
   @keyframes toast-in{from{opacity:0;transform:translateX(12px);}to{opacity:1;transform:none;}}
 }
@@ -1499,6 +1499,7 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
 #panel-setup .setup-cases dt{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--text);}
 #panel-setup .setup-cases dd{margin:0;}
 #panel-setup .setup-case-arrow{flex:none;width:16px;height:16px;margin-left:auto;color:var(--red-tint);}
+#panel-setup .setup-case-turn{display:none;} /* slice 4.10ad (D185, point 109): phone only, below */
 #panel-setup .setup-video{grid-area:video;margin:0;min-height:48px;padding:0 16px;font-family:var(--font-head);font-size:15px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;}
 #panel-setup .btn-video-ic{width:18px;height:18px;flex:0 0 18px;}
 /* Owner (D138): on desktop the introduction, note and video sit in one row between the measurements and the steps,
@@ -1520,9 +1521,17 @@ button.tech-phase{width:100%;text-align:left;color:var(--text);font:inherit;curs
   #panel-setup .setup-cases{display:block;}
   #panel-setup .setup-case{display:block;margin-bottom:8px;}
   #panel-setup .setup-cases dt{display:flex;}
-  #panel-setup .setup-case-arrow{margin-left:0;}
   #panel-setup .setup-cases dd{margin-top:2px;}
+  /* Slice 4.10ad (D185, point 109, option B): the label's arrow goes; the action line starts with an L-shaped arrow
+     and its text hangs after it. */
+  #panel-setup .setup-cases dt .setup-case-arrow{display:none;}
+  #panel-setup .setup-cases dd{display:flex;align-items:flex-start;gap:8px;}
+  #panel-setup .setup-case-turn{display:block;flex:none;width:16px;height:16px;margin-top:3px;color:var(--red-tint);}
+  #panel-setup .setup-case-act{flex:1;min-width:0;}
 }
+/* Slice 4.10ad (D185, point 111): the gauge note under the measurement tiles, one sentence per line, muted. */
+#panel-setup .setup-gauge-note{margin:14px 0 0;font-size:var(--fs-sm);line-height:1.5;color:var(--muted);text-align:left;}
+#panel-setup .setup-gauge-note span{display:block;}
 
 /* ---------- IMPROVISATION as drawn (slice 4.8c, D132 point 3, D139) ---------- */
 #panel-improv .improv-lede{max-width:none;margin:0 0 22px;font-size:var(--fs-base);line-height:1.55;color:var(--text-soft);text-align:left;}

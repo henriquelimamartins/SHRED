@@ -162,22 +162,8 @@ test('while a confirmation waits, Save, Load and Download are disabled; Restoreâ
   await expect(account.locator('[data-row="reset"] .acct-row-sub')).toBeVisible();
 });
 
-test.describe('phone', () => {
-  test.skip(({ isMobile }) => !isMobile, 'MORE is a phone page');
-
-  test('MORE Restore / Reset rows open the panel and bring it into view', async ({ page }) => {
-    await openApp(page, { localState: baseState() });
-    for (const [row, action] of [['restore', 'cancelrestore'], ['reset', 'cancelreset']]) {
-      await page.locator('#botnav [data-action="more"]').click();
-      await page.locator(`#panel-more [data-row="${row}"]`).click();
-      const target = page.locator(`#panel-account #acct-panel-${row}`);
-      await expect(target).toBeVisible();
-      await expect(target).toBeInViewport();
-      await page.locator(`#panel-account [data-action="${action}"]`).click();
-    }
-    expect(await localSaved(page)).toEqual(baseState());
-  });
-});
+// Slice 4.10ad (D185, point 112): the MORE Restore / Reset rows are gone (their test was removed on purpose,
+// D107 point 4); Restore and Reset open in place on this page, tested above.
 
 test('touch targets at least 44 px; no inline style; no sideways overflow', async ({ page }) => {
   await openApp(page, { user: TEST_USER, docs: { [USER_DOC]: progressState({ phaseIndex: 1 }) } });

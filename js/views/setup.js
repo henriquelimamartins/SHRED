@@ -6,7 +6,7 @@
 // Slice 4.5b (D125, D126): the drawn page header (muted eyebrow + large title).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
 import { setupData } from "../data/setup.js?v=2";
-import { pageHeader, backToMore } from "./shell.js?v=43";
+import { pageHeader, backToMore } from "./shell.js?v=44";
 import { state } from "../store.js?v=6";
 
 // Tunings offered, in menu order (owner, D138: all six kept until I01).
@@ -115,7 +115,7 @@ export function setupSteps(guitar, conf){
   steps.push({ title: 'Set Intonation', blocks: [
     { p: ['Do this once the action is set.',
       'Tune the open string, then compare the note fretted at the 12th fret with the 12th-fret harmonic.'] },
-    { cases: [['Fretted note sharp', 'Move the saddle <b>away from the neck</b>'], ['Fretted note flat', 'Move it <b>towards the neck</b>']] },
+    { cases: [['Fretted note sharp', 'Move the saddle <b>away from the\u00a0neck</b>'], ['Fretted note flat', 'Move it <b>towards the\u00a0neck</b>']] },
     { p: [(isPrs ? 'On the PRS tremolo the intonation screws are at the back of the bridge.' : 'On the Tune-o-matic the intonation screws face the neck.') +
       ' Retune the open string after every adjustment and repeat until both match.'] }
   ]});
@@ -129,13 +129,15 @@ export function setupSteps(guitar, conf){
 
 // Slice 4.10z (D181): one step block as HTML (a paragraph with its lines, the value chips or the labelled cases).
 var ARROW_ICON = '<svg class="setup-case-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>';
+var TURN_ICON = '<svg class="setup-case-turn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v8a3 3 0 0 0 3 3h10M15 11l4 4-4 4"></path></svg>';
 export function stepBlock(b){
   if(b.p) return '<p>' + b.p.join(' <br>') + '</p>'; // the space keeps the sentences apart in the text read aloud
   if(b.chips) return '<ul class="setup-chips" role="list">' + b.chips.map(function(c){
     return '<li class="setup-chip">' + c[0] + ' <b>' + c[1] + '</b></li>';
   }).join('') + '</ul>';
+  // Slice 4.10ad (D185, point 109): on the phone (CSS) the action line starts with an L-shaped arrow instead.
   if(b.cases) return '<dl class="setup-cases">' + b.cases.map(function(c){
-    return '<div class="setup-case"><dt>' + c[0] + ARROW_ICON + '</dt><dd>' + c[1] + '</dd></div>';
+    return '<div class="setup-case"><dt>' + c[0] + ARROW_ICON + '</dt><dd>' + TURN_ICON + '<span class="setup-case-act">' + c[1] + '</span></dd></div>';
   }).join('') + '</dl>';
   return '';
 }
@@ -173,6 +175,9 @@ export function watchSetupVideo(){
   fitSetupVideo();
 }
 
+// Slice 4.10ad (D185, point 111): every gauge in data/setup.js follows the feel of a 10–46 set on the PRS 25″ scale.
+var GAUGE_NOTE = '<p class="setup-gauge-note"><span>Gauges match the feel of a 10\u201346 set on a 25\u2033 scale, adjusted for this guitar\'s scale and tuning.</span> ' +
+  '<span>With another set, keep these targets and set the relief, action and intonation again.</span></p>';
 export function renderSetup(){
   var guitar = state.setupGuitar, tuning = state.setupTuning;
   var isPrs = guitar === "prs";
@@ -186,7 +191,8 @@ export function renderSetup(){
     field('Tuning', 'setTuning', TUNINGS, tuning) + '</div>';
 
   html += '<section class="setup-measure" aria-labelledby="setup-measure-title"><h2 id="setup-measure-title" class="setup-measure-title">Recommended Measurements</h2>' +
-    '<div class="setup-tiles n' + setupTiles(guitar, conf).length + '">' + setupTiles(guitar, conf).join('') + '</div></section>';
+    '<div class="setup-tiles n' + setupTiles(guitar, conf).length + '">' + setupTiles(guitar, conf).join('') + '</div>' +
+    GAUGE_NOTE + '</section>';
 
   var steps = setupSteps(guitar, conf);
   var vidUrl = isPrs ? 'https://www.youtube.com/watch?v=wmoc9ksdZdE' : 'https://www.youtube.com/watch?v=3Dhn56ybQHg';

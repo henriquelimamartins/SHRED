@@ -8,8 +8,8 @@ import { PHASES, CHOP, TESTCATS, PREREQ } from "../data/bhgs.js?v=4";
 import { saveState, state, backupBeforeReplace, newerSchema, NEWER_SCHEMA_MSG } from "../store.js?v=6";
 import { ui, showToast } from "../ui.js?v=3";
 import { todayISO, ensureDailyReset, updateStreakStatus } from "./dates.js?v=8";
-import { isFullyDoneToday } from "./daily.js?v=60";
-import { render } from "../render.js?v=61";
+import { isFullyDoneToday } from "./daily.js?v=61";
+import { render } from "../render.js?v=62";
 
 export function k(){return Array.prototype.slice.call(arguments).join(".");}
 
