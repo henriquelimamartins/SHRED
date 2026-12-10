@@ -1,6 +1,6 @@
 // Slice 4.10b (D152 points 6 and 7): notifications as stacked cards and no splash screen.
 // Notifications: a card per message with an icon and a colour by kind, a close button and auto-close after 4 s;
-// desktop bottom right since slice 4.10n (newest nearest the corner; AUDIT point 30), phone above the bottom bar (newest nearest the bar); at most 3 at once; the same
+// desktop top right again since slice 4.10ad (newest on top, nearest the corner; D185, point 105), phone above the bottom bar (newest nearest the bar); at most 3 at once; the same
 // message is not stacked twice; the newest card is #toast (an empty #toast stays when none is shown).
 // Splash: the page opens straight on the app; the installed app (manifest) uses the app's dark colours.
 // Firebase is stubbed; nothing leaves the machine.
@@ -106,11 +106,13 @@ test('kinds: success, info, warn, error, unlock and milestone each get their own
   expect(kinds).toEqual(['success', 'info', 'warn', 'warn', 'warn', 'error', 'error', 'error', 'info']);
 });
 
-test('placement: desktop bottom right, newest nearest the corner; phone above the bottom bar', async ({ page, isMobile }) => {
+test('placement: desktop top right, newest on top; phone above the bottom bar', async ({ page, isMobile }) => {
   await openApp(page);
   await saveSignedOut(page);
   await page.locator('#panel-account [data-action="cloudload"]').click();
   await expect(page.locator('.toast-card')).toHaveCount(2);
+  // measure once the slide-in has finished (4.10ad)
+  await page.evaluate(() => Promise.all(Array.from(document.querySelectorAll('.toast-card')).flatMap((c) => c.getAnimations().map((a) => a.finished))));
   const vp = page.viewportSize();
   const newest = await page.locator('#toast').boundingBox();
   const older = await page.locator('.toast-card:not(#toast)').boundingBox();
@@ -120,11 +122,10 @@ test('placement: desktop bottom right, newest nearest the corner; phone above th
     expect(newest.y).toBeGreaterThan(older.y);
     expect(newest.x).toBeLessThan(20);
   } else {
-    // Slice 4.10n (AUDIT point 30; changed on purpose, D107 point 4): bottom right, 20 px from the edges.
-    expect(newest.y + newest.height).toBeGreaterThan(vp.height - 40);
-    expect(newest.y + newest.height).toBeLessThanOrEqual(vp.height - 10);
-    expect(newest.x + newest.width).toBeGreaterThan(vp.width - 40);
-    expect(newest.y).toBeGreaterThan(older.y);
+    // Slice 4.10ad (D185, point 105; changed on purpose, D107 point 4): top right, 20 px from the edges, newest on top.
+    expect(Math.round(newest.y)).toBe(20);
+    expect(Math.round(vp.width - newest.x - newest.width)).toBe(20);
+    expect(newest.y + newest.height).toBeLessThanOrEqual(older.y + 1);
   }
 });
 

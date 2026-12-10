@@ -21,12 +21,12 @@
 import { defaultState, defaultDojoState, saveState, state, replaceState, backupBeforeReplace, migrate, newerSchema, NEWER_SCHEMA_MSG } from "./store.js?v=6";
 import { hasFirebase, auth, db, googleProvider, currentUser, cloudReady, cloudReadFailed, CLOUD_READ_FAILED_MSG, requestCloudWrite, loadFromCloud, signInWithPopup, signOut } from "./firebase.js?v=6";
 import { ui, showToast } from "./ui.js?v=3";
-import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJump, cancelPhaseJumpBack } from "./logic/technique.js?v=60";
-import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=60";
-import { changeCalMonth, calCanGo } from "./views/calendar.js?v=60";
-import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=51";
-import { updateNav, render, updateAccountRow } from "./render.js?v=61";
-import { initDailySwipe } from "./views/daily-swipe.js?v=38";
+import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJump, cancelPhaseJumpBack } from "./logic/technique.js?v=61";
+import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=61";
+import { changeCalMonth, calCanGo } from "./views/calendar.js?v=61";
+import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=52";
+import { updateNav, render, updateAccountRow } from "./render.js?v=62";
+import { initDailySwipe } from "./views/daily-swipe.js?v=39";
 import { buildBackupFile, backupFileName, listDeviceBackups, parseBackupFile, isNewerCopy, restoredState, formatLocalTime, reasonLabel, MAX_BACKUP_FILE_BYTES, INVALID_BACKUP_MSG, NEWER_BACKUP_MSG } from "./logic/backup.js?v=3";
 
 // Slice 4.8e (D149): Restore and Reset open in place on the same page, so opening one closes the other.
@@ -204,9 +204,6 @@ function openPage(view){
   render();
 }
 
-// Slice 4.8e: scroll an Account & data row (and its opened panel) into view; "instant" also stops the smooth
-// scroll to the top that openPage() has just started.
-function showAccountRow(id){ var r=document.querySelector('#panel-account [data-row="'+id+'"]'); if(r && r.scrollIntoView) r.scrollIntoView({block:"start", behavior:"instant"}); }
 // Slice 4.8e: after Restore / Reset open or close in place, keyboard focus goes to the panel's first control,
 // or back to the row's button.
 function focusAccount(sel){ var b=document.querySelector('#panel-account '+sel); if(b) b.focus({preventScroll:true}); }
@@ -296,10 +293,6 @@ document.addEventListener("click",function(e){
   var a=t.dataset.action;
   
   if(a==="more"){ openPage("more"); return; }
-  // Slice 4.8e (D149 point 2): the MORE rows also bring the opened panel into view.
-  if(a==="morerestore"){ openPage("account"); openRestore(); showAccountRow("restore"); return; }
-  if(a==="morereset"){ openPage("account"); handleReset(); showAccountRow("reset"); return; }
-
   if(a==="go"){ openPage(t.dataset.view); return; }
   if(a==="profile"){ openProfile(); return; }
   if(a==="closeprofile"){ closeProfile(); return; }

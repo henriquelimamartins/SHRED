@@ -111,13 +111,13 @@ test.describe('phone', () => {
   test.skip(({ isMobile }) => !isMobile, 'phone layout');
 
   // Slice 4.5b2 (D128): MORE is a page; its last group is Account & data.
-  test('More has an "Account & data" group that opens the page; More shows as active there', async ({ page }) => {
+  test('More has a "Settings" group whose Account & data row opens the page; More shows as active there (4.10ad, D185)', async ({ page }) => {
     await openApp(page);
     const more = page.locator('#botnav [data-action="more"]');
     await more.click();
     const groups = await labels(page.locator('#panel-more .more-group-title'));
-    expect(groups[groups.length - 1]).toBe('Account & data');
-    await page.locator('#panel-more [data-row="sync"]').click();
+    expect(groups[groups.length - 1]).toBe('Settings');
+    await page.locator('#panel-more [data-row="account"]').click();
     await expect(page.locator('#panel-account')).toHaveClass(/active/);
     await expect(more).toHaveClass(/active/);
     // The bottom bar itself is unchanged.

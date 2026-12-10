@@ -31,7 +31,7 @@ for (const g of ['epi', 'prs']) {
       `Target ${relief} mm`, `Low E ${low} mm`, `High E ${high} mm`, 'Bass side 2.5 mm', 'Treble side 1.5 mm',
     ]);
     expect(await setup(page).locator('.setup-cases dt').allTextContents()).toEqual(['Too much gap', 'Too little gap', 'Fretted note sharp', 'Fretted note flat']);
-    expect(await setup(page).locator('.setup-cases dd').allTextContents()).toEqual([
+    expect((await setup(page).locator('.setup-cases dd').allTextContents()).map((t) => t.replace(/\u00a0/g, ' '))).toEqual([ // 4.10ad: "the\u00a0neck"
       'Tighten the truss rod (clockwise, looking at the headstock) an eighth of a turn at a time', 'Loosen it (anticlockwise)',
       'Move the saddle away from the neck', 'Move it towards the neck',
     ]);
@@ -65,7 +65,7 @@ for (const g of ['epi', 'prs']) {
   });
 }
 
-test('Guitar Setup cases: label and arrow beside the action on desktop, the action under its label on the phone', async ({ page, isMobile }) => {
+test('Guitar Setup cases: label and arrow beside the action on desktop, the action under its label on the phone (its arrow: closing-b.spec.js)', async ({ page, isMobile }) => {
   await openApp(page, { localState: progressState({ setupGuitar: 'epi', setupTuning: 'e_std' }) });
   await openView(page, 'setup');
   const dt = await rect(setup(page).locator('.setup-cases dt').first());

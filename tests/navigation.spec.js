@@ -80,7 +80,7 @@ test.describe('phone', () => {
     await more.click();
     await expect(page.locator('#panel-more')).toHaveClass(/active/);
     await expect(more).toHaveClass(/active/);
-    expect(await labels(page.locator('#panel-more .more-group-title'))).toEqual(['Resources', 'Tools', 'Account  data']); // labels() keeps letters and spaces only
+    expect(await labels(page.locator('#panel-more .more-group-title'))).toEqual(['Resources', 'Tools', 'Settings']); // 4.10ad (D185): SETTINGS replaces ACCOUNT & DATA
 
     await page.locator('#panel-more [data-view="setup"]').click();
     await expect(page.locator('#panel-setup')).toHaveClass(/active/);

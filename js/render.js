@@ -23,19 +23,19 @@
 import { ui } from "./ui.js?v=3";
 import { BHGS_PACK } from "./pack.js?v=1";
 import { ensureDailyReset } from "./logic/dates.js?v=8";
-import { initCalCarousel } from "./views/calendar.js?v=60";
-import { renderHome, watchHomeHeader } from "./views/home.js?v=60";
-import { renderTechnique, watchChopNames } from "./views/technique.js?v=46";
-import { renderDaily, watchDailyHeader } from "./views/daily.js?v=60";
-import { renderImprov } from "./views/improv.js?v=51";
-import { renderLibrary } from "./views/library.js?v=61";
-import { renderSetup, watchSetupVideo } from "./views/setup.js?v=50";
-import { renderDojoView } from "./views/dojo.js?v=51";
-import { renderRails } from "./views/rails.js?v=45";
-import { renderAccount, renderProfilePanel, watchMonths } from "./views/account.js?v=44";
+import { initCalCarousel } from "./views/calendar.js?v=61";
+import { renderHome, watchHomeHeader } from "./views/home.js?v=61";
+import { renderTechnique, watchChopNames } from "./views/technique.js?v=47";
+import { renderDaily, watchDailyHeader } from "./views/daily.js?v=61";
+import { renderImprov } from "./views/improv.js?v=52";
+import { renderLibrary } from "./views/library.js?v=62";
+import { renderSetup, watchSetupVideo } from "./views/setup.js?v=51";
+import { renderDojoView } from "./views/dojo.js?v=52";
+import { renderRails } from "./views/rails.js?v=46";
+import { renderAccount, renderProfilePanel, watchMonths } from "./views/account.js?v=45";
 import { currentUser } from "./firebase.js?v=6";
-import { renderMore } from "./views/more.js?v=43";
-import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=43";
+import { renderMore } from "./views/more.js?v=44";
+import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=44";
 
 // Slice 4.10r (D173, AUDIT point 56): the sidebar's middle part (menu + rails) scrolls between the fixed logo / Search
 // and the fixed account row. While it holds more than it shows, its last visible line fades (`is-overflow`); scrolled
@@ -137,13 +137,8 @@ export function updateAccountRow(){
   if(!el) return;
   var html = accountRow();
   if(html !== lastAccountRow){ el.innerHTML = html; lastAccountRow = html; }
-  // Slice 4.5b2 (D128): the same for the Cloud sync row of the phone MORE page.
+  // Slice 4.10ad (D185): MORE has no Cloud sync row any more, so nothing to refresh there.
   var s = syncState();
-  var sub = document.querySelector('#panel-more [data-row="sync"] .more-row-sub');
-  if(sub){
-    var line = '<i class="sync-dot ' + s.tone + '"></i><span class="sync-text">' + s.text + '</span>';
-    if(sub.innerHTML !== line) sub.innerHTML = line;
-  }
   // Slice 4.10a: the sync line of the Account card on the Account & data page follows too (it was drawn once and
   // could stay on "Changes not synced yet" while the sidebar row already read "Synced"). Reads only, writes nothing.
   var acctLine = '<i class="sync-dot ' + s.tone + '"></i>' + s.text;

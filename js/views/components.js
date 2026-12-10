@@ -5,7 +5,7 @@ import { CHOP, TESTCATS, BONUS } from "../data/bhgs.js?v=4";
 import { DAY_ORDER } from "../data/days.js?v=1";
 import { state } from "../store.js?v=6";
 import { todayISO, todayName, activeDay } from "../logic/dates.js?v=8";
-import { isBlockPracticed } from "../logic/daily.js?v=60";
+import { isBlockPracticed } from "../logic/daily.js?v=61";
 
 /* ---------- render helpers ---------- */
 // Slice 4.10ac (D184, point 107): an item's name; with a long name, the long one from 768 px (and always for screen

@@ -21,12 +21,12 @@ import { DAY_FULL } from "../data/days.js?v=1";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { todayISO, todayName, isWeekendDay, activeDay } from "../logic/dates.js?v=8";
-import { k } from "../logic/technique.js?v=60";
+import { k } from "../logic/technique.js?v=61";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { linked, checkItem, prereqItem, docItem, chopRow, dayPicker, blk, getDailyActiveSequence, itemName } from "./components.js?v=60";
-import { renderDailySide } from "./daily-side.js?v=39";
-import { streakLine, streakPill } from "./streak.js?v=24";
-import { improvKeyOfDay, improvReviewPicks, improvExtraPlan, improvDayContext, exerciseLines, EXTRA_DAYS, keyText, rootText } from "./improv.js?v=51";
+import { linked, checkItem, prereqItem, docItem, chopRow, dayPicker, blk, getDailyActiveSequence, itemName } from "./components.js?v=61";
+import { renderDailySide } from "./daily-side.js?v=40";
+import { streakLine, streakPill } from "./streak.js?v=25";
+import { improvKeyOfDay, improvReviewPicks, improvExtraPlan, improvDayContext, exerciseLines, EXTRA_DAYS, keyText, rootText } from "./improv.js?v=52";
 
 // Slice 4.10h (D162 point 4; AUDIT-4.10 point 33): today's date (the device's local day) as the page eyebrow, long
 // ("Tuesday · November 10th, 2026") or short ("Tue · Nov 10th, 2026"); the title "Daily Practice" or "Daily"; on the
