@@ -2,13 +2,13 @@
 // Slice 4.5b (D126): sessionPlan() lists a day's blocks with the titles and minutes DAILY shows, for the read-only
 // Today block in the sidebar (a test checks it matches the DAILY page for every day).
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
-import { PHASES } from "../data/bhgs.js?v=3";
+import { PHASES } from "../data/bhgs.js?v=4";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { saveState, state } from "../store.js?v=6";
 import { showToast } from "../ui.js?v=3";
 import { todayISO, isWeekendDay, activeDay, ensureDailyReset } from "./dates.js?v=8";
-import { applyStateChange } from "./technique.js?v=59";
-import { render } from "../render.js?v=60";
+import { applyStateChange } from "./technique.js?v=60";
+import { render } from "../render.js?v=61";
 
 export function blockPKey(name,day){ return name+"."+day; }
 export function isBlockPracticed(name,day){ return !!state.practiced[blockPKey(name,day)]; }

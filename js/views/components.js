@@ -1,13 +1,18 @@
 // Small HTML builders shared by the views (checklist rows, steppers, day picker, DAILY blocks).
 // Slice 4.4 (D123): the 5-segment phase bar (progressBar) is gone; the pillar rails (views/rails.js) replace it.
 // Moved unchanged from index.html in Phase 2, slice 2.4 (DECISIONS D95, D97); only import/export lines added.
-import { CHOP, TESTCATS, BONUS } from "../data/bhgs.js?v=3";
+import { CHOP, TESTCATS, BONUS } from "../data/bhgs.js?v=4";
 import { DAY_ORDER } from "../data/days.js?v=1";
 import { state } from "../store.js?v=6";
 import { todayISO, todayName, activeDay } from "../logic/dates.js?v=8";
-import { isBlockPracticed } from "../logic/daily.js?v=59";
+import { isBlockPracticed } from "../logic/daily.js?v=60";
 
 /* ---------- render helpers ---------- */
+// Slice 4.10ac (D184, point 107): an item's name; with a long name, the long one from 768 px (and always for screen
+// readers) and the short one on the phone (CSS `.nm-long` / `.nm-short`).
+export function itemName(item){
+  return item.long ? '<span class="nm-long">'+item.long+'</span><span class="nm-short" aria-hidden="true">'+item.t+'</span>' : item.t;
+}
 export function linked(label,url){ return url? '<a href="'+url+'" target="_blank" rel="noopener">'+label+'</a>' : label; }
 // Slice 4.10v (D177): optional `by` = a solo's band, shown on its own muted line under the name (never a link).
 export function checkItem(label,key,url,editable,by){

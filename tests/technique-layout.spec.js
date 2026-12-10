@@ -41,7 +41,7 @@ test.describe('desktop', () => {
     expect(unexpectedConsoleErrors(monitor)).toEqual([]);
   });
 
-  test('three tiles open All phases, Essential Skills and Phase settings as sub-pages with "‹ Technique" (D174)', async ({ page }) => {
+  test('three tiles open All phases, Essential Skills and Phase settings as sub-pages with "‹ Current phase" (D174, D184)', async ({ page }) => {
     await openApp(page, { localState: beginner() });
     await openView(page, 'technique');
     for (const id of ['phases', 'essentials', 'settings']) await expect(part(page, id)).toBeHidden();
@@ -51,7 +51,7 @@ test.describe('desktop', () => {
     await tech(page).locator('.tech-links [data-sub="settings"]').click();
     await expect(part(page, 'settings')).toBeVisible();
     await expect(tech(page).locator('.tech-steps')).toBeHidden();
-    await expect(part(page, 'settings').locator('.tech-back')).toHaveText('Technique');
+    await expect(part(page, 'settings').locator('.tech-back')).toHaveText('Current phase'); // D184 point 106
     // Slice 4.10y (D180 point 2): a solid card with the phases listed at once (the tile that opens it stays dashed).
     await expect(part(page, 'settings').locator('.tech-settings')).toHaveCSS('border-top-style', 'solid');
     await expect(part(page, 'settings').locator('.ps-row')).toHaveCount(5);

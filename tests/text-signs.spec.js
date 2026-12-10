@@ -15,41 +15,57 @@ const MONDAY = '2026-11-09T12:00:00Z';
 const tech = (page) => page.locator('#panel-technique');
 const NOTE_HASH = /(?<![A-Za-z])[A-G]#|(?<![A-Za-z])[A-G]b(?![a-z])|\(b\d|(?<![\w♯♭])[#b]\d/;
 
+// Slice 4.10ac (D184, point 107): six exercises carry a long name (shown from 768 px) beside the short one (the phone).
+// The name a user sees: the long one on desktop, the short one on the phone.
+const LONG = { 'Melodic Soloing': 'Melodic vs Shred Soloing (Melodic)', 'Simple Soloing': 'Simple vs Complex Soloing (Simple)',
+  'Tornado Of Souls (Easy)': 'Tornado Of Souls (Simplified)', 'ABBA Neoclassical Solo': 'ABBA Neoclassical (Solo)',
+  'Shred Soloing': 'Melodic vs Shred Soloing (Shred)', 'Complex Soloing': 'Simple vs Complex Soloing (Complex)' };
+const shown = (isMobile, name) => (isMobile || !LONG[name] ? name : LONG[name]);
+const seenNames = (loc) => loc.evaluateAll((els) => els.map((e) => {
+  const c = e.cloneNode(true);
+  const long = e.querySelector('.nm-long');
+  const hidden = long && getComputedStyle(long).position === 'absolute' ? '.nm-long' : '.nm-short';
+  c.querySelectorAll(hidden).forEach((x) => x.remove());
+  return c.textContent;
+}));
+
 async function openStep(page, step) {
   await tech(page).locator(`.tech-step-btn[data-step="${step}"]`).click();
   return tech(page).locator(`.tech-step-${step}`);
 }
 
-test('the approved exercise and video names show on TECHNIQUE (Phase 1 to 3)', async ({ page }) => {
+test('the approved exercise and video names show on TECHNIQUE (Phase 1 to 3)', async ({ page, isMobile }) => {
   const monitor = await openApp(page, { localState: baseState({ phaseIndex: 1 }) });
   await openView(page, 'technique');
   await expect((await openStep(page, 'learn')).locator('.itxt').first()).toHaveText('Alternate Picking (Part 1)');
   const drill = await openStep(page, 'drill');
-  const names = await drill.locator('.itxt').allTextContents();
-  expect(names).toEqual(['Simple Alt Picking Exercise', 'Melodic Soloing', 'Simple Soloing', 'Tornado Of Souls (Easy)']);
+  const names = await seenNames(drill.locator('.itxt'));
+  expect(names).toEqual(['Simple Alt Picking Exercise', 'Melodic Soloing', 'Simple Soloing', 'Tornado Of Souls (Easy)'].map((n) => shown(isMobile, n)));
   // The links still open the same videos as before.
   await expect(drill.locator('.itxt a', { hasText: 'Melodic Soloing' })).toHaveAttribute('href', 'https://tinyurl.com/4mttk257');
-  await expect(drill.locator('.itxt a', { hasText: 'Tornado Of Souls (Easy)' })).toHaveAttribute('href', 'https://tinyurl.com/mpaes6yj');
+  await expect(drill.locator('.itxt a', { hasText: 'Tornado Of Souls' })).toHaveAttribute('href', 'https://tinyurl.com/mpaes6yj');
   expect(monitor.pageErrors).toEqual([]);
   expect(unexpectedConsoleErrors(monitor)).toEqual([]);
 });
 
-test('Phase 2 names: Part 2, the ABBA solo; the endurance test keeps its short name', async ({ page }) => {
+test('Phase 2 names: Part 2, the ABBA solo; the endurance test keeps its short name', async ({ page, isMobile }) => {
   await openApp(page, { localState: baseState({ phaseIndex: 2 }) });
   await openView(page, 'technique');
   await expect((await openStep(page, 'learn')).locator('.itxt').first()).toHaveText('Alternate Picking (Part 2)');
   const drill = await openStep(page, 'drill');
   await expect(drill.locator('.itxt').first()).toHaveText('Alt Picking Endurance Test');
-  await expect(drill.locator('.itxt').nth(1)).toHaveText('ABBA Neoclassical Solo');
+  expect((await seenNames(drill.locator('.itxt')))[1]).toBe(shown(isMobile, 'ABBA Neoclassical Solo'));
 });
 
-test('Phase 3 names: Shred Soloing and Complex Soloing; no "(melodic)"-style or "Pt." name is left', async ({ page }) => {
+test('Phase 3 names: Shred Soloing and Complex Soloing; no lower-case "(melodic)"-style or "Pt." name is left', async ({ page, isMobile }) => {
   await openApp(page, { localState: baseState({ phaseIndex: 3 }) });
   await openView(page, 'technique');
-  const names = await (await openStep(page, 'drill')).locator('.itxt').allTextContents();
-  expect(names).toContain('Shred Soloing');
-  expect(names).toContain('Complex Soloing');
-  expect(names.join('|')).not.toMatch(/\((melodic|shred|simple|complex|simplified|solo)\)|Pt\.|vs /);
+  const names = await seenNames((await openStep(page, 'drill')).locator('.itxt'));
+  expect(names).toContain(shown(isMobile, 'Shred Soloing'));
+  expect(names).toContain(shown(isMobile, 'Complex Soloing'));
+  // Slice 4.10ac (D184): the long desktop names are back, in Title Case inside the brackets; the phone has no "vs".
+  expect(names.join('|')).not.toMatch(/\((melodic|shred|simple|complex|simplified|solo)\)|Pt\./);
+  if (isMobile) expect(names.join('|')).not.toMatch(/vs /);
 });
 
 test('a solo shows its band on its own line under the name, not in the link', async ({ page }) => {
@@ -86,7 +102,7 @@ test('DAILY Casual shows the solo of the day with its band line (Monday)', async
 test('the theory videos (LIBRARY, DAILY) use "(Part n)"', async ({ page }) => {
   await openApp(page);
   const names = await page.evaluate(async () => {
-    const m = await import('/js/data/bhgs.js?v=3');
+    const m = await import('/js/data/bhgs.js?v=4');
     const all = [];
     JSON.stringify(m, (k, v) => { if (k === 't' && typeof v === 'string') all.push(v); return v; });
     return all;

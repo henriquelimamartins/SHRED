@@ -94,7 +94,8 @@ test.describe('Essential Skills (point 86)', () => {
     await openView(page, 'technique');
     await techPart(page, 'essentials');
     await expect(tech(page).locator('.ess-tile.cur')).toHaveCount(0);
-    await expect(tech(page).locator('.ess-today')).toHaveCount(0);
+    // Slice 4.10ac (D184, point 108): "· Today" now shows only on the weekend card above the tiles (closing-a.spec.js).
+    await expect(tech(page).locator('.ess-tile .ess-today')).toHaveCount(0);
   });
 });
 

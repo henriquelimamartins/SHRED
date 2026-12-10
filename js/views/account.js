@@ -20,11 +20,11 @@ import { hasFirebase, currentUser } from "../firebase.js?v=6";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { listDeviceBackups, formatLocalTime, reasonLabel } from "../logic/backup.js?v=3";
-import { pageHeader, avatar, accountName, syncState, backToMore } from "./shell.js?v=42";
+import { pageHeader, avatar, accountName, syncState, backToMore } from "./shell.js?v=43";
 import { totalStreak, currentStreak, localISO } from "../logic/dates.js?v=8";
-import { renderRail, techniqueRail, improvRail, theoryRail } from "./rails.js?v=44";
-import { phaseSummary } from "./technique.js?v=45";
-import { PHASES } from "../data/bhgs.js?v=3";
+import { renderRail, techniqueRail, improvRail, theoryRail } from "./rails.js?v=45";
+import { phaseSummary } from "./technique.js?v=46";
+import { PHASES } from "../data/bhgs.js?v=4";
 import { BHGS_PACK } from "../pack.js?v=1";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }

@@ -23,19 +23,19 @@
 import { ui } from "./ui.js?v=3";
 import { BHGS_PACK } from "./pack.js?v=1";
 import { ensureDailyReset } from "./logic/dates.js?v=8";
-import { initCalCarousel } from "./views/calendar.js?v=59";
-import { renderHome, watchHomeHeader } from "./views/home.js?v=59";
-import { renderTechnique, watchChopNames } from "./views/technique.js?v=45";
-import { renderDaily, watchDailyHeader } from "./views/daily.js?v=59";
-import { renderImprov } from "./views/improv.js?v=50";
-import { renderLibrary } from "./views/library.js?v=60";
-import { renderSetup, watchSetupVideo } from "./views/setup.js?v=49";
-import { renderDojoView } from "./views/dojo.js?v=50";
-import { renderRails } from "./views/rails.js?v=44";
-import { renderAccount, renderProfilePanel, watchMonths } from "./views/account.js?v=43";
+import { initCalCarousel } from "./views/calendar.js?v=60";
+import { renderHome, watchHomeHeader } from "./views/home.js?v=60";
+import { renderTechnique, watchChopNames } from "./views/technique.js?v=46";
+import { renderDaily, watchDailyHeader } from "./views/daily.js?v=60";
+import { renderImprov } from "./views/improv.js?v=51";
+import { renderLibrary } from "./views/library.js?v=61";
+import { renderSetup, watchSetupVideo } from "./views/setup.js?v=50";
+import { renderDojoView } from "./views/dojo.js?v=51";
+import { renderRails } from "./views/rails.js?v=45";
+import { renderAccount, renderProfilePanel, watchMonths } from "./views/account.js?v=44";
 import { currentUser } from "./firebase.js?v=6";
-import { renderMore } from "./views/more.js?v=42";
-import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=42";
+import { renderMore } from "./views/more.js?v=43";
+import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=43";
 
 // Slice 4.10r (D173, AUDIT point 56): the sidebar's middle part (menu + rails) scrolls between the fixed logo / Search
 // and the fixed account row. While it holds more than it shows, its last visible line fades (`is-overflow`); scrolled
