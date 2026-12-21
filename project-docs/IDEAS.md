@@ -285,6 +285,16 @@ Status values: `NEW` (not yet discussed), `DISCUSSING`, `PARKED` (owner said lat
 - **Ask at:** Phase 6 planning (Theory v1, the minigames of D43). Claude raises it with concrete proposals for the owner to choose from (what it checks, model, when it runs).
 - **Idea:** a subagent that judges the Theory minigames as a game designer would: fun, variety and replay value, never repetitive, difficulty in step with the theory learned, no answer time limits, sound opt-in. The Learning-path reviewer judges teaching, not play.
  
+## I24 · Cloud Claude Projects (claude.ai/code)
+ 
+- **Raised:** 2026-12-21 · **Status:** PARKED (owner: not now; D192 point 4)
+- **Ask at:** after the pilot slice (D192) and a couple of real slices have gone smoothly on the Claude Code workflow. Claude raises it then, with the blockers below and a proposal for each.
+- **Idea:** run slices as cloud Claude Code sessions (claude.ai/code, sending work to a cloud project) instead of only on the owner's PC.
+- **Blockers to solve first, each with its own decision:**
+  1. The guard hook (`.claude/hooks/git-guard.js`) starts Node from a Windows path, so in the cloud it would block every command.
+  2. The private context (`SHRED-private`, `HANDOVER.md`) is not available in a cloud session; nothing private may be copied into the public repository (D187 point 3).
+  3. Several cloud sessions writing in parallel vs the one-writer rule (two sessions once took the same D number, CHECKPOINT 2026-11-22).
+ 
 ---
  
 ## Pointers — open items kept in other files
