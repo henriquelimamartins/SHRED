@@ -1,0 +1,56 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push * main)",
+      "Bash(git push * HEAD:main)",
+      "Bash(git push * refs/heads/main)",
+      "Bash(git push *--force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push *--mirror*)",
+      "Bash(git push *--tags*)",
+      "Bash(git push *--delete*)",
+      "Bash(git tag *)",
+      "Bash(gh pr merge*)",
+      "Bash(gh release *)",
+      "Bash(gh repo delete*)",
+      "PowerShell(git push * main)",
+      "PowerShell(git push * HEAD:main)",
+      "PowerShell(git push * refs/heads/main)",
+      "PowerShell(git push *--force*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(git push *--mirror*)",
+      "PowerShell(git push *--tags*)",
+      "PowerShell(git push *--delete*)",
+      "PowerShell(git tag *)",
+      "PowerShell(gh pr merge*)",
+      "PowerShell(gh release *)",
+      "PowerShell(gh repo delete*)"
+    ],
+    "ask": [
+      "Bash(git push*)",
+      "PowerShell(git push*)"
+    ]
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/Program Files/nodejs/node.exe",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/git-guard.js"],
+            "timeout": 10,
+            "onFailure": "block",
+            "statusMessage": "Checking git command"
+          }
+        ]
+      }
+    ]
+  }
+}
