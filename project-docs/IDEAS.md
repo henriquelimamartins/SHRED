@@ -279,6 +279,12 @@ Status values: `NEW` (not yet discussed), `DISCUSSING`, `PARKED` (owner said lat
   6. **Bugs seen in the preliminary file:** two models are both called "Tube" (the Tube Driver overdrive and the EP-2 tape delay): the per-guitar notes table is keyed by name, so the overdrive gets the delay's knobs and notes, a click on the delay opens the overdrive, and favourites cannot tell them apart; "TaiChi OD" and "UK 800" set the taste flag twice (`fit:true` then `fit:false`, the second wins).
   7. **Colours:** the guide uses purple for amps and blue for time effects, while in the app purple = Improvisation and blue = Theory (D117); to settle then.
  
+## I23 · Game-design reviewer for the Theory minigames
+ 
+- **Raised:** 2026-12-21 · **Status:** PARKED (D191 point 5)
+- **Ask at:** Phase 6 planning (Theory v1, the minigames of D43). Claude raises it with concrete proposals for the owner to choose from (what it checks, model, when it runs).
+- **Idea:** a subagent that judges the Theory minigames as a game designer would: fun, variety and replay value, never repetitive, difficulty in step with the theory learned, no answer time limits, sound opt-in. The Learning-path reviewer judges teaching, not play.
+ 
 ---
  
 ## Pointers — open items kept in other files
