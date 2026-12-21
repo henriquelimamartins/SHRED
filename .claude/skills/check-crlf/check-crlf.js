@@ -16,7 +16,7 @@ const { execFileSync } = require('child_process');
 const ROOT = process.cwd();
 const fix = process.argv.includes('--fix');
 const given = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const TEXT = /\.(md|js|mjs|cjs|json|css|html|txt|yml|yaml|svg|webmanifest)$|(^|\/)\.gitignore$/i;
+const TEXT = /\.(md|js|mjs|cjs|ts|tsx|json|css|html|txt|yml|yaml|svg|webmanifest)$|(^|\/)\.gitignore$/i;
 
 function git(args) {
   try {

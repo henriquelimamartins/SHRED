@@ -653,8 +653,8 @@
         {
           "id": "11",
           "title": "Roadmap side panel",
-          "status": "in_progress",
-          "pr": null
+          "status": "done",
+          "pr": 84
         },
         {
           "id": "Later",
@@ -670,8 +670,76 @@
       "name": "Music engine",
       "status": "planned",
       "tag": null,
-      "goal": null,
-      "slices": []
+      "goal": "One music engine that spells, places and plays any key, scale, mode, chord and voicing correctly, in Standard and Drop D, never tied to one example key or one position; reusable interactive pieces built on it; the Key & Scale Explorer and LIBRARY's quick reference as its first screens.",
+      "decision": "D194",
+      "slices": [
+        {
+          "id": "5.0",
+          "title": "Design round: Explorer, Chords mode, LIBRARY Reference, sound controls",
+          "status": "planned",
+          "pr": null
+        },
+        {
+          "id": "5.1",
+          "title": "Engine core: notes, spelling, intervals, scales, keys, diatonic chords",
+          "status": "planned",
+          "pr": null
+        },
+        {
+          "id": "5.2",
+          "title": "Reusable pieces: fretboard, circle of fifths, key card, chord box",
+          "status": "planned",
+          "pr": null
+        },
+        {
+          "id": "5.3",
+          "title": "Key & Scale Explorer, part 1",
+          "status": "planned",
+          "pr": null
+        },
+        {
+          "id": "5.4",
+          "title": "Explorer, part 2: CAGED, 3NPS, 4NPS",
+          "status": "planned",
+          "pr": null
+        },
+        {
+          "id": "5.5",
+          "title": "Voicing engine: the full voicing library",
+          "status": "planned",
+          "pr": null
+        },
+        {
+          "id": "5.6",
+          "title": "Explorer Chords mode",
+          "status": "planned",
+          "pr": null
+        },
+        {
+          "id": "5.7",
+          "title": "Sound engine: notes, chords, scales, drone (opt-in)",
+          "status": "planned",
+          "pr": null
+        },
+        {
+          "id": "5.8",
+          "title": "Quiz-answer builder",
+          "status": "planned",
+          "pr": null
+        },
+        {
+          "id": "5.9",
+          "title": "LIBRARY Reference",
+          "status": "planned",
+          "pr": null
+        },
+        {
+          "id": "5.10",
+          "title": "Phase close and tag v1-phase-5",
+          "status": "planned",
+          "pr": null
+        }
+      ]
     },
     {
       "id": "phase-6",

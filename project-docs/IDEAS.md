@@ -58,7 +58,7 @@ Status values: `NEW` (not yet discussed), `DISCUSSING`, `PARKED` (owner said lat
 ## I05 · Backing tracks
  
 - **Raised:** 2026-11-09 · **Status:** PARKED (D64: not essential, check later)
-- **Ask at:** Phase 5 planning (the sound engine must be able to play drones and loops).
+- **Ask at:** ~~Phase 5 planning (the sound engine must be able to play drones and loops)~~ (done: D194 (f): notes, chords, scales and a drone in the Explorer in Phase 5, slice 5.7), **Phase 7 planning** (the chord loops, with the new missions).
 - **Idea:** backing tracks for Improv missions.
 - **Notes for the debate:** no external URLs can be invented. A realistic in-app option: generated drones and simple chord loops (key from the mission or the Key & Scale Explorer, tempo from the metronome), using the Phase 5 sound engine, opt-in sound (D61). Natural phase: 7.
  
@@ -102,7 +102,7 @@ Status values: `NEW` (not yet discussed), `DISCUSSING`, `PARKED` (owner said lat
 ## I10 · Brilliant-style interactive lessons (learn by doing)
  
 - **Raised:** 2026-11-12 · **Status:** NEW
-- **Ask at:** Phase 5 planning (the music engine's fretboard, circle of fifths etc. must work as reusable interactive pieces) and Phase 6 planning (lesson format).
+- **Ask at:** ~~Phase 5 planning (the music engine's fretboard, circle of fifths etc. must work as reusable interactive pieces)~~ (done: D194 (d), slice 5.2) and Phase 6 planning (lesson format).
 - **Idea (owner):** a format like brilliant.org: concepts are introduced and consolidated through interaction, not only by reading.
 - **Proposal for the debate:** each Path chapter becomes a guided lesson of short steps: a few lines of explanation → the owner does something (taps notes on the neck, builds a chord, moves a root around the circle, picks which note sounds "outside") → immediate feedback with the reason → the next step builds on it → the chapter's drill at the end. Follows the guiding sequence Theory → Understanding → Sound → Application → Musical context (`CURRICULUM-STANDARDS.md`). The Compendium keeps the full, in-depth text as the reference (no condensing, D52), and the lesson links to it.
 - **Points to settle:**
@@ -152,7 +152,7 @@ Status values: `NEW` (not yet discussed), `DISCUSSING`, `PARKED` (owner said lat
 ## I13 · Chord voicings, inversions and chord diagrams (Theory + easy access)
  
 - **Raised:** 2026-11-14 · **Status:** DISCUSSING — Explorer Chords mode layout `→ D117` (2026-11-14: drawn on phone and desktop; owner "loves" it); voicing library, engine and drills still open
-- **Ask at:** ~~Phase 4 design (Explorer layout with a chords mode)~~ (done: D117), Phase 5 planning (the music engine must generate voicings), Phase 6 planning (chapters and drills).
+- **Ask at:** ~~Phase 4 design (Explorer layout with a chords mode)~~ (done: D117), ~~Phase 5 planning (the music engine must generate voicings)~~ (done: D194 (c): the full voicing library, slices 5.5 and 5.6), Phase 6 planning (chapters and drills).
 - **Idea (owner):** voicings, inversions, drop 2 and similar, with diagrams, in THEORY; all of it (triads included) also in the easy-access Explorer, like the scale diagrams.
 - **Already planned:** D46 (triads with inversions per string set, seventh arpeggios on the neck), D49 (diatonic triads and sevenths of the key; tapping a chord highlights its tones on the neck), `CURRICULUM-STANDARDS.md` (inversions, voice leading, "relate functions to voicings", context only).
 - **Not yet planned:** a voicing library (drop 2, drop 3, drop 2 & 4, shells, spread triads, quartal, power chords and other rock / metal shapes), chord-box diagrams, voicings per string set in the Explorer, and harmonising a key in one voicing family up the neck.
@@ -190,7 +190,7 @@ Status values: `NEW` (not yet discussed), `DISCUSSING`, `PARKED` (owner said lat
 ## I17 · Note names: A B C or Lá Si Dó
  
 - **Raised:** 2026-11-15 (4.6 design round) · **Status:** NEW
-- **Ask at:** Phase 5 planning (the music engine spells every note, so the naming must be one of its options from the start); the selector is already drawn in Settings on the 4.6 canvas.
+- **Ask at:** ~~Phase 5 planning (the music engine spells every note, so the naming must be one of its options from the start)~~ (done: D194 (a): the engine writes letters and fixed-Dó names from slice 5.1; the app keeps letters), **when the later Settings slice with the visible switch is planned** (a stored setting, its own data decision first); the selector is already drawn in Settings on the 4.6 canvas.
 - **Idea (owner):** a switch for the note notation: letters (A, B, C, D, E, F, G) or solfège syllables as used in Portugal (Lá, Si, Dó, Ré, Mi, Fá, Sol).
 - **Notes for the debate:**
   1. Independent of the app language (I16): the owner may read the app in English with Dó Ré Mi, or the reverse.
@@ -239,7 +239,7 @@ Status values: `NEW` (not yet discussed), `DISCUSSING`, `PARKED` (owner said lat
 ## I19 · The /teach skill as the method for writing Theory content
  
 - **Raised:** 2026-11-20 · **Status:** DISCUSSING — owner agreed with Claude's analysis and recommendations (2026-11-20); each part is decided one at a time as the project reaches it (D94)
-- **Ask at:** Phase 5 planning (point 3c: shuffled, equal-length answers in the engine) and Phase 6 planning (points 1, 2, 3, 4), together with I09, I10 and the review of `CURRICULUM-STANDARDS.md`.
+- **Ask at:** ~~Phase 5 planning (point 3c: shuffled, equal-length answers in the engine)~~ (done: D194 (b), slice 5.8) and Phase 6 planning (points 1, 2, 3, 4), together with I09, I10 and the review of `CURRICULUM-STANDARDS.md`.
 - **Source studied:** Matt Pocock's `/teach` skill (https://www.aihero.dev/skills-teach; `skills/productivity/teach/` in `mattpocock/skills`, MIT licence): a teaching workspace for one learner over many sessions (MISSION, RESOURCES, short HTML lessons, reference docs + glossary, learning records, reusable components). Principles: grounded in vetted sources, never the model's memory; storage strength over fluency (retrieval, spacing, interleaving; Bjork's storage vs retrieval strength); knowledge phase without difficulty, skill phase with difficulty and a tight feedback loop; coverage is not learning; next lesson in the learner's zone of proximal development; quiz answers of equal length, correct position varied. Known limits: no initial assessment, no review scheduling, does not know when to switch to review, correct answer always first, invented content in procedural notation; the author says lessons must be checked.
 - **Claude's view (owner agreed):** do not use `/teach` as the Theory pillar or beside it (contradicts D10; untested notation). Adopt its principles; several already match D40, D44, D70, D140, I10, and D70 + D41 cover its two biggest gaps (review scheduling, initial assessment). Not adopted: "cannot skip a quiz" (D40: never lock; recommend instead); online communities (our "wisdom" = applying theory in Improv missions and real songs, D52).
 - **Proposal, one decision each:**
@@ -259,7 +259,7 @@ Status values: `NEW` (not yet discussed), `DISCUSSING`, `PARKED` (owner said lat
 ## I21 · LIBRARY as the app's quick reference
  
 - **Raised:** 2026-12-05 (owner's final audit pass, AUDIT-4.10 point 82; moved here 2026-12-06 with D178) · **Status:** PARKED (owner: the future role of LIBRARY; not a rebuilt Listening Vault)
-- **Ask at:** Phase 5 planning (the music engine generates the content) and Phase 6 planning (links to Theory).
+- **Ask at:** ~~Phase 5 planning (the music engine generates the content)~~ (done: D194 (e): LIBRARY Reference, slice 5.9; the BHGS PDFs stay, their replacement asked after a side-by-side comparison) and Phase 6 planning (links to Theory).
 - **Idea (owner):** LIBRARY becomes the app's **quick reference**: scales, triads, chords and similar tables generated by the music engine (Phase 5), each linked to its Theory chapter (Phase 6). It can replace the two BHGS PDFs (AUDIT point 32; DAILY's "Theory in rotation" links too).
 - **Until then (D178):** LIBRARY = Guide & Info on top and the BHGS pack two by two under it; without the pack Guide & Info only, and LIBRARY stays in the menu and in MORE because it will grow.
 - **Notes for the debate (Claude):** the reference is generated, not written by hand, so spelling and intervals come from the same tested engine as the Key & Scale Explorer (D46, D49, I13, I17); where the Explorer is the interactive tool, the quick reference is the "look it up in seconds" view (one key at a time, printable); reading it never creates progress (D40); the BHGS PDFs stay until the owner decides (C01, I06).
