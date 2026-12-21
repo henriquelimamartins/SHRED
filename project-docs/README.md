@@ -16,6 +16,7 @@ Project docs (context, not decisions; the decisions themselves live in `DECISION
 - `DESIGN-NOTES.md` — design notes and the canvases they come from.
 - `IDEAS.md` — parked ideas and when to ask about each.
 - `APP-ICON.md` — the app icon (D160, D161).
+- `ROADMAP.json` — the roadmap data the Claude Code roadmap panel draws (D193); mirrors `CHECKPOINT.md` and `DECISIONS.md`, which win if they disagree; updated by the `deliver` skill each slice.
 
 History:
 

@@ -3,7 +3,7 @@ name: deliver
 description: Deliver a finished slice of The Shred Roadmap - product-rules check, checkpoint line, version bumps, CRLF, commit, push after asking, draft PR, ready when green, the delivery text and the session hand-over. Use when a slice's work and targeted tests are done.
 ---
 
-# Deliver a slice (CLAUDE.md, D121, D156, D172, D187, D188, D189, D191)
+# Deliver a slice (CLAUDE.md, D121, D156, D172, D187, D188, D189, D191, D193)
 
 ## 1. Product-rules check (D191)
 Go through the slice's changes and answer each line yes / no / not touched:
@@ -19,6 +19,7 @@ A "no" stops the delivery: fix it or ask the owner.
 
 ## 2. Files
 - `CHECKPOINT.md`: the slice's line (what, branch, tests, status "DELIVERED <date> on <branch>").
+- `project-docs/ROADMAP.json` (D193; the roadmap panel draws it): the slice's entry in its stage (id, short title, status `done` / `in_progress` / `planned`, PR number once known), the previous slice set to `done` once merged, a stage's status when it closes, `updated` to today. Only what CHECKPOINT and DECISIONS already say: never invented slices, goals or dates; nothing from `SHRED-private`. Check it still parses: `node -e "JSON.parse(require('fs').readFileSync('project-docs/ROADMAP.json','utf8'))"`.
 - `bump-versions` skill if any JS or CSS changed; `check-crlf` skill (`--fix` if needed).
 - `git status --short`: only the slice's files. Never `package-lock.json`, `node_modules/`, `test-results/`, `playwright-report/`, `Claude outputs/`.
 

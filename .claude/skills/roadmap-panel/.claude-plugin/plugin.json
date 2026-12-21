@@ -1,0 +1,6 @@
+{
+  "name": "roadmap-panel",
+  "version": "0.1.0",
+  "description": "The Shred Roadmap: a panel beside the chat that draws project-docs/ROADMAP.json as a flow chart (D193). No model calls.",
+  "types": "./types/index.d.ts"
+}
