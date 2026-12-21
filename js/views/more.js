@@ -5,7 +5,7 @@
 import { state } from "../store.js?v=6";
 import { BHGS_PACK } from "../pack.js?v=1";
 import { setupData } from "../data/setup.js?v=2";
-import { pageHeader, avatar } from "./shell.js?v=44";
+import { pageHeader, avatar } from "./shell.js?v=45";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 
