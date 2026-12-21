@@ -585,7 +585,7 @@
       "id": "move-to-claude-code",
       "number": null,
       "name": "Move to Claude Code",
-      "status": "current",
+      "status": "complete",
       "tag": null,
       "goal": null,
       "decision": "D187",
@@ -668,7 +668,7 @@
       "id": "phase-5",
       "number": 5,
       "name": "Music engine",
-      "status": "planned",
+      "status": "current",
       "tag": null,
       "goal": "One music engine that spells, places and plays any key, scale, mode, chord and voicing correctly, in Standard and Drop D, never tied to one example key or one position; reusable interactive pieces built on it; the Key & Scale Explorer and LIBRARY's quick reference as its first screens.",
       "decision": "D194",
@@ -676,7 +676,7 @@
         {
           "id": "5.0",
           "title": "Design round: Explorer, Chords mode, LIBRARY Reference, sound controls",
-          "status": "planned",
+          "status": "in_progress",
           "pr": null
         },
         {
