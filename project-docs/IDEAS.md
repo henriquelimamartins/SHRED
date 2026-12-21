@@ -12,7 +12,7 @@ Status values: `NEW` (not yet discussed), `DISCUSSING`, `PARKED` (owner said lat
 ## I01 · SETUP — add custom guitars (models and scale lengths)
  
 - **Raised:** 2026-11-11 · **Status:** DISCUSSING — data shape `→ D100` (2026-11-11); UI and suggestion rules still open
-- **Ask at:** ~~Phase 3 planning~~ (done: D100). ~~When TOOLS/SETUP is planned after Phase 4~~ → **right after the tag `v1-phase-4`, before Phase 5 (owner, 2026-12-10, closing pass)**: a short "Tools · Setup" series, first the preset guitar types (AUDIT-4.10-closing point 110: UI and data only, nothing stored), then the owner's own guitars from a preset (option C below; stored data, its own decision first). UI, suggestion rules and parameter list are settled at the start of that series.
+- **Ask at:** ~~Phase 3 planning~~ (done: D100). ~~When TOOLS/SETUP is planned after Phase 4~~ → ~~right after the tag `v1-phase-4`, before Phase 5 (owner, 2026-12-10, closing pass)~~ → **end of Phase 8, before Phase 9 (owner, 2026-12-21, D193: Phases 5–8 first)**: a short "Tools · Setup" series, first the preset guitar types (AUDIT-4.10-closing point 110: UI and data only, nothing stored), then the owner's own guitars from a preset (option C below; stored data, its own decision first). UI, suggestion rules and parameter list are settled at the start of that series.
 - **Idea:** in SETUP, the owner can add new guitars (model + scale length) and get setup targets for them. When adding one, the app asks for the relevant parameters.
 - **Owner's choice so far:** option **C**: the app suggests the targets from the parameters, and the owner can override any value.
 - **Point 110 (owner, 2026-12-10, AUDIT-4.10-closing):** preset guitar types first (e.g. Les Paul-style, Strat-style, Superstrat with Floyd Rose, PRS-style, Tele-style), each with its scale length, radius and bridge, targets from manufacturers' published guides, checked by the Content verifier; then the owner's own guitars from a preset with editable scale / radius / bridge.
@@ -122,7 +122,7 @@ Status values: `NEW` (not yet discussed), `DISCUSSING`, `PARKED` (owner said lat
 ## I12 · SETUP illustrated: exploded views and measuring diagrams per guitar type
  
 - **Raised:** 2026-11-14 · **Status:** DISCUSSING
-- **Ask at:** ~~together with I01, when TOOLS / SETUP is planned after Phase 4~~ → **end of Phase 5 (owner, 2026-12-10, closing pass)**, after the "Tools · Setup" series of I01 and when the owner has the photos of his guitars ready. A one-step mockup can be made earlier if the owner wants to see the style.
+- **Ask at:** ~~together with I01, when TOOLS / SETUP is planned after Phase 4~~ → ~~end of Phase 5 (owner, 2026-12-10, closing pass)~~ → **after the "Tools · Setup" series of I01 (moved after Phase 8 by D193, 2026-12-21)** and when the owner has the photos of his guitars ready. A one-step mockup can be made earlier if the owner wants to see the style.
 - **Idea (owner):** rebuild the SETUP page with 3D diagrams of each guitar type, close-up exploded views with the target measurement at each step (neck relief, string action, pickups, etc.), and diagrams showing how to measure. Varies with the guitar type.
 - **Note:** the owner mentioned an "/anatomy" skill; no such skill exists in Claude's sessions so far. The closest available tool is Claude's diagram guidance for inline SVG.
 - **Claude's view and proposal:**

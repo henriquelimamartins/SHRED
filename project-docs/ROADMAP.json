@@ -1,0 +1,736 @@
+{
+  "version": 1,
+  "updated": "2026-12-21",
+  "note": "Public roadmap data for the Claude Code roadmap panel (D193). Mirrors CHECKPOINT.md and DECISIONS.md; if they disagree, CHECKPOINT wins. Never add invented slices, goals or dates.",
+  "stages": [
+    {
+      "id": "phase-0",
+      "number": 0,
+      "name": "Foundations",
+      "status": "complete",
+      "tag": null,
+      "goal": null,
+      "slices": [
+        {
+          "id": "0.1",
+          "title": "Backup of owner data",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "0.2",
+          "title": "DECISIONS.md created",
+          "status": "done",
+          "pr": 2
+        },
+        {
+          "id": "0.3",
+          "title": "One-page CHECKPOINT.md",
+          "status": "done",
+          "pr": 2
+        },
+        {
+          "id": "0.4",
+          "title": "Security review",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "0.5",
+          "title": "Tag v1-pre-overhaul on current main",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "0.6",
+          "title": "Resolve contradiction C01",
+          "status": "done",
+          "pr": null
+        }
+      ]
+    },
+    {
+      "id": "phase-1",
+      "number": 1,
+      "name": "Safety net",
+      "status": "complete",
+      "tag": "v1-phase-1",
+      "goal": null,
+      "slices": [
+        {
+          "id": "Prep",
+          "title": "Repo moved out of OneDrive",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "1.1",
+          "title": "Test setup: Playwright, Firebase stubs, smoke test",
+          "status": "done",
+          "pr": 3
+        },
+        {
+          "id": "1.2",
+          "title": "Persistence and sync tests",
+          "status": "done",
+          "pr": 4
+        },
+        {
+          "id": "1.3",
+          "title": "Technique tests",
+          "status": "done",
+          "pr": 5
+        },
+        {
+          "id": "1.4",
+          "title": "DAILY, calendar and streak tests",
+          "status": "done",
+          "pr": 6
+        },
+        {
+          "id": "1.5",
+          "title": "Improv, Setup, Library, Dojo tests",
+          "status": "done",
+          "pr": 7
+        },
+        {
+          "id": "1.6",
+          "title": "Run the tests automatically on every PR",
+          "status": "done",
+          "pr": 8
+        }
+      ]
+    },
+    {
+      "id": "phase-2",
+      "number": 2,
+      "name": "Split files",
+      "status": "complete",
+      "tag": "v1-phase-2",
+      "goal": "Same app, same look, same behaviour; code spread over files.",
+      "slices": [
+        {
+          "id": "2.1",
+          "title": "CSS → css/app.css",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "2.2",
+          "title": "Data → js/data/ as ES modules",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "2.3",
+          "title": "Persistence + Firebase → js/store.js + js/firebase.js",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "2.4",
+          "title": "Non-persistence logic → modules",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "2.5",
+          "title": "Two inline onclick → central event handler",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "2.6",
+          "title": "Content Security Policy",
+          "status": "done",
+          "pr": 14
+        }
+      ]
+    },
+    {
+      "id": "phase-3",
+      "number": 3,
+      "name": "Safe data",
+      "status": "complete",
+      "tag": "v1-phase-3",
+      "goal": "Progress is never lost, between PC and phone or in a Reset; the app looks the same.",
+      "slices": [
+        {
+          "id": "3.1",
+          "title": "schemaVersion 1 + automatic on-device backups",
+          "status": "done",
+          "pr": 15
+        },
+        {
+          "id": "3.2",
+          "title": "Safeguard 1: snapshot before every whole-state replacement",
+          "status": "done",
+          "pr": 16
+        },
+        {
+          "id": "3.3",
+          "title": "Safeguard 2: no cloud write before the cloud has been read",
+          "status": "done",
+          "pr": 17
+        },
+        {
+          "id": "3.4",
+          "title": "Safeguard 3: stale sessions never overwrite newer cloud data",
+          "status": "done",
+          "pr": 19
+        },
+        {
+          "id": "3.5",
+          "title": "Reset Everything as D83",
+          "status": "done",
+          "pr": 20
+        },
+        {
+          "id": "CI",
+          "title": "Tests in parallel on GitHub",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "3.6",
+          "title": "Extra streak day fix",
+          "status": "done",
+          "pr": 22
+        },
+        {
+          "id": "3.7",
+          "title": "\"Today\" = device's local day",
+          "status": "done",
+          "pr": 23
+        },
+        {
+          "id": "3.8",
+          "title": "UI only: Download backup / Restore backup",
+          "status": "done",
+          "pr": 24
+        },
+        {
+          "id": "3.S",
+          "title": "Security: Firebase API key restricted by API",
+          "status": "done",
+          "pr": null
+        }
+      ]
+    },
+    {
+      "id": "phase-4",
+      "number": 4,
+      "name": "Design and navigation",
+      "status": "complete",
+      "tag": "v1-phase-4",
+      "goal": "The app's new look and the 7 destinations; Technique and DAILY behave identically (tests); phone page header at most 120 px; the app works complete without the BHGS pack (D113).",
+      "slices": [
+        {
+          "id": "4.0",
+          "title": "Design round: mockups",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "4.1",
+          "title": "Design system in CSS",
+          "status": "done",
+          "pr": 25
+        },
+        {
+          "id": "4.2a",
+          "title": "New navigation",
+          "status": "done",
+          "pr": 26
+        },
+        {
+          "id": "4.2b",
+          "title": "BHGS pack switch",
+          "status": "done",
+          "pr": 27
+        },
+        {
+          "id": "4.3",
+          "title": "TECHNIQUE page",
+          "status": "done",
+          "pr": 28
+        },
+        {
+          "id": "4.4",
+          "title": "Pillar rails",
+          "status": "done",
+          "pr": 29
+        },
+        {
+          "id": "4.5a",
+          "title": "Account & data",
+          "status": "done",
+          "pr": 30
+        },
+        {
+          "id": "4.5b",
+          "title": "App shell as drawn, desktop and common parts",
+          "status": "done",
+          "pr": 31
+        },
+        {
+          "id": "4.5b2",
+          "title": "App shell, phone",
+          "status": "done",
+          "pr": 32
+        },
+        {
+          "id": "4.5c",
+          "title": "HOME as drawn",
+          "status": "done",
+          "pr": 33
+        },
+        {
+          "id": "4.5d",
+          "title": "TECHNIQUE corrections to its boards",
+          "status": "done",
+          "pr": 34
+        },
+        {
+          "id": "4.6",
+          "title": "Design round on the canvas for screens without a board",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "4.6b",
+          "title": "Pillar header on the phone",
+          "status": "done",
+          "pr": 35
+        },
+        {
+          "id": "4.7",
+          "title": "DAILY as drawn, behaviour identical",
+          "status": "done",
+          "pr": 36
+        },
+        {
+          "id": "4.7b",
+          "title": "DAILY swipe between days on the phone",
+          "status": "done",
+          "pr": 37
+        },
+        {
+          "id": "4.7c",
+          "title": "HOME calendar fix and DAILY KEY circle corrections",
+          "status": "done",
+          "pr": 38
+        },
+        {
+          "id": "4.8",
+          "title": "IMPROV, LIBRARY, TOOLS, THEORY, Account & data (split into 4.8a–4.8e)",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "4.8a",
+          "title": "LIBRARY as drawn + Guide texts",
+          "status": "done",
+          "pr": 39
+        },
+        {
+          "id": "4.8b",
+          "title": "TOOLS · Guitar Setup as drawn",
+          "status": "done",
+          "pr": 40
+        },
+        {
+          "id": "4.8c",
+          "title": "IMPROVISATION as drawn",
+          "status": "done",
+          "pr": 41
+        },
+        {
+          "id": "4.8c2",
+          "title": "IMPROVISATION fixes",
+          "status": "done",
+          "pr": 42
+        },
+        {
+          "id": "4.8c3",
+          "title": "DAILY Improv \"Review\"",
+          "status": "done",
+          "pr": 43
+        },
+        {
+          "id": "4.8c4",
+          "title": "Typography and reading",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "4.8d",
+          "title": "THEORY as drawn",
+          "status": "done",
+          "pr": 44
+        },
+        {
+          "id": "4.8e",
+          "title": "Account & data as drawn",
+          "status": "done",
+          "pr": 45
+        },
+        {
+          "id": "4.9",
+          "title": "CSP without 'unsafe-inline' for styles",
+          "status": "done",
+          "pr": 46
+        },
+        {
+          "id": "4.10",
+          "title": "Mockup audit (split into 4.10a–4.10ad)",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "4.10a",
+          "title": "Docs sync + two bugs",
+          "status": "done",
+          "pr": 47
+        },
+        {
+          "id": "4.10b",
+          "title": "Notifications and no splash",
+          "status": "done",
+          "pr": 48
+        },
+        {
+          "id": "4.10c",
+          "title": "DAILY",
+          "status": "done",
+          "pr": 49
+        },
+        {
+          "id": "4.10d",
+          "title": "Desktop sidebar",
+          "status": "done",
+          "pr": 50
+        },
+        {
+          "id": "4.10e",
+          "title": "Progress cards and pillar headers",
+          "status": "done",
+          "pr": 51
+        },
+        {
+          "id": "4.10f",
+          "title": "HOME calendar",
+          "status": "done",
+          "pr": 52
+        },
+        {
+          "id": "4.10g",
+          "title": "App icon",
+          "status": "done",
+          "pr": 53
+        },
+        {
+          "id": "4.10h",
+          "title": "DAILY companion column and layout",
+          "status": "done",
+          "pr": 54
+        },
+        {
+          "id": "4.10i",
+          "title": "Account & data + profile panel",
+          "status": "done",
+          "pr": 55
+        },
+        {
+          "id": "4.10j",
+          "title": "HOME = direction A",
+          "status": "done",
+          "pr": 56
+        },
+        {
+          "id": "4.10k",
+          "title": "LIBRARY structure",
+          "status": "done",
+          "pr": 57
+        },
+        {
+          "id": "4.10l",
+          "title": "Optional Improv review on Mon / Thu / Sat",
+          "status": "done",
+          "pr": 58
+        },
+        {
+          "id": "4.10m",
+          "title": "HOME key, review fixes of 4.10j / 4.10k and owner's additions",
+          "status": "done",
+          "pr": 59
+        },
+        {
+          "id": "4.10n",
+          "title": "Finishing touches",
+          "status": "done",
+          "pr": 60
+        },
+        {
+          "id": "4.10o",
+          "title": "HOME on desktop, option A5",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "4.10p",
+          "title": "Mockup-audit fixes",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "4.10q",
+          "title": "LIBRARY",
+          "status": "done",
+          "pr": 63
+        },
+        {
+          "id": "4.10r",
+          "title": "Structure and type",
+          "status": "done",
+          "pr": 64
+        },
+        {
+          "id": "4.10s",
+          "title": "TECHNIQUE in four steps",
+          "status": "done",
+          "pr": 65
+        },
+        {
+          "id": "4.10t",
+          "title": "Touch and layout",
+          "status": "done",
+          "pr": 66
+        },
+        {
+          "id": "4.10u",
+          "title": "TOOLS · Guitar Setup re-laid out",
+          "status": "done",
+          "pr": 67
+        },
+        {
+          "id": "4.10v",
+          "title": "Texts and signs",
+          "status": "done",
+          "pr": 68
+        },
+        {
+          "id": "4.10w",
+          "title": "LIBRARY without the Listening Vault",
+          "status": "done",
+          "pr": 69
+        },
+        {
+          "id": "4.10x",
+          "title": "DAILY sub-headings",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "4.10y",
+          "title": "TECHNIQUE sub-pages",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "4.10y fix",
+          "title": "Follow-up of 4.10y",
+          "status": "done",
+          "pr": 72
+        },
+        {
+          "id": "4.10z",
+          "title": "Setup, Account, HOME and the desktop reading rule",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "4.10aa",
+          "title": "RULE notes in today's key",
+          "status": "done",
+          "pr": 74
+        },
+        {
+          "id": "4.10ab",
+          "title": "IMPROVISATION texts and phone layout, HOME This week, Practicing since",
+          "status": "done",
+          "pr": 75
+        },
+        {
+          "id": "4.10ac",
+          "title": "TECHNIQUE, closing pass",
+          "status": "done",
+          "pr": 76
+        },
+        {
+          "id": "4.10ad",
+          "title": "Notifications, Guitar Setup and MORE, closing pass",
+          "status": "done",
+          "pr": 77
+        },
+        {
+          "id": "Closing docs",
+          "title": "Closing docs: the move to Claude Code recorded",
+          "status": "done",
+          "pr": 78
+        }
+      ]
+    },
+    {
+      "id": "move-to-claude-code",
+      "number": null,
+      "name": "Move to Claude Code",
+      "status": "current",
+      "tag": null,
+      "goal": null,
+      "decision": "D187",
+      "slices": [
+        {
+          "id": "1",
+          "title": "Private repository SHRED-private on GitHub, cloned next to SHRED",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "2",
+          "title": "Inventory of everything that lives only in claude.ai",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "3",
+          "title": "HANDOVER.md in the private repository",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "4",
+          "title": "Claude Code opened in the desktop app",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "5",
+          "title": "Branch protection on main on GitHub",
+          "status": "done",
+          "pr": null
+        },
+        {
+          "id": "6",
+          "title": "First Claude Code session; project docs moved",
+          "status": "done",
+          "pr": 79
+        },
+        {
+          "id": "7",
+          "title": "CLAUDE.md written with the owner",
+          "status": "done",
+          "pr": 80
+        },
+        {
+          "id": "8",
+          "title": "Claude Code safety set-up, slice 5a",
+          "status": "done",
+          "pr": 81
+        },
+        {
+          "id": "9",
+          "title": "Claude Code helpers, slice 5b",
+          "status": "done",
+          "pr": 82
+        },
+        {
+          "id": "10",
+          "title": "Pilot slice: one GitHub Pages publisher",
+          "status": "done",
+          "pr": 83
+        },
+        {
+          "id": "11",
+          "title": "Roadmap side panel",
+          "status": "in_progress",
+          "pr": null
+        },
+        {
+          "id": "Later",
+          "title": "CHECKPOINT split, board snapshots",
+          "status": "planned",
+          "pr": null
+        }
+      ]
+    },
+    {
+      "id": "phase-5",
+      "number": 5,
+      "name": "Music engine",
+      "status": "planned",
+      "tag": null,
+      "goal": null,
+      "slices": []
+    },
+    {
+      "id": "phase-6",
+      "number": 6,
+      "name": "Theory v1",
+      "status": "planned",
+      "tag": null,
+      "goal": null,
+      "slices": []
+    },
+    {
+      "id": "phase-7",
+      "number": 7,
+      "name": "Musical Development + Improv v1",
+      "status": "planned",
+      "tag": null,
+      "goal": null,
+      "slices": []
+    },
+    {
+      "id": "phase-8",
+      "number": 8,
+      "name": "DAILY integrated",
+      "status": "planned",
+      "tag": null,
+      "goal": null,
+      "slices": []
+    },
+    {
+      "id": "tools-setup",
+      "number": null,
+      "name": "Tools · Setup series",
+      "status": "planned",
+      "tag": null,
+      "goal": null,
+      "decision": "D193",
+      "slices": [
+        {
+          "id": "1",
+          "title": "Preset guitar types",
+          "status": "planned",
+          "pr": null
+        },
+        {
+          "id": "2",
+          "title": "Your own guitars, from a preset",
+          "status": "planned",
+          "pr": null
+        }
+      ]
+    },
+    {
+      "id": "phase-9",
+      "number": 9,
+      "name": "Continuous content",
+      "status": "planned",
+      "tag": null,
+      "goal": null,
+      "slices": []
+    }
+  ]
+}
