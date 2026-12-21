@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// git-guard: a PreToolUse hook for Claude Code (D190).
+// git-guard: a PreToolUse hook for Claude Code (D190; privacy scan D191).
 // Reads the tool call as JSON on stdin and refuses shell commands that could
 // touch `main`, rewrite history, merge, tag, or lose work. Second line of
 // defence behind the permission rules in .claude/settings.json, which match
@@ -65,13 +65,62 @@ function toolCall(words) {
   return null;
 }
 
+// Privacy scan (D191 point 4): look for private markers in what is about to be
+// committed. Generic markers of the private handover are built from pieces so
+// this file never contains them whole; the private words live in the private
+// repository (../SHRED-private/private-patterns.txt), never in this one.
+const GENERIC_MARKERS = [
+  '[' + 'stated' + ']',
+  'sources: [' + 'cowork' + ']',
+  'sources: [' + 'chat' + ']',
+];
+const SELF = '.claude/hooks/git-guard.js';
+
+function privacyScan(cwd, all) {
+  const dir = cwd || process.cwd();
+  let top;
+  try {
+    top = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch (e) {
+    return null;
+  }
+  const markers = GENERIC_MARKERS.map((m) => ({ text: m.toLowerCase(), label: 'a memory marker of the private handover' }));
+  try {
+    const list = require('fs').readFileSync(require('path').resolve(top, '..', 'SHRED-private', 'private-patterns.txt'), 'utf8');
+    list.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
+      .forEach((l, i) => markers.push({ text: l.toLowerCase(), label: `private pattern no. ${i + 1} of SHRED-private/private-patterns.txt` }));
+  } catch (e) { /* no private list on this machine: generic markers only */ }
+
+  let diff = '';
+  try {
+    diff = execFileSync('git', ['diff', all ? 'HEAD' : '--cached', '-U0', '--no-color'], {
+      cwd: top, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024,
+    });
+  } catch (e) {
+    return null;
+  }
+  let file = '';
+  let line = 0;
+  for (const l of diff.split('\n')) {
+    if (l.startsWith('+++ ')) { file = l.replace(/^\+\+\+ (b\/)?/, '').trim(); continue; }
+    const h = l.match(/^@@ -\S+ \+(\d+)/);
+    if (h) { line = Number(h[1]); continue; }
+    if (!l.startsWith('+') || file === SELF) continue;
+    const low = l.slice(1).toLowerCase();
+    const m = markers.find((k) => low.includes(k.text));
+    if (m) return `Privacy scan: ${file} line ${line} contains ${m.label}. Nothing private may be committed (D187 point 3). Show the owner the line; the owner decides.`;
+    line++;
+  }
+  return null;
+}
+
 function isMainRef(arg) {
   const a = arg.replace(/^\+/, '');
   const dest = a.includes(':') ? a.split(':').pop() : a;
   return dest === 'main' || dest === 'refs/heads/main';
 }
 
-function check(tool, args, branch) {
+function check(tool, args, branch, cwd) {
   const sub = (args[0] || '').toLowerCase();
   const rest = args.slice(1);
   const has = (...flags) => rest.some((a) => flags.includes(a.toLowerCase()));
@@ -106,6 +155,12 @@ function check(tool, args, branch) {
     return null;
   }
   if (sub === 'commit' && branch === 'main') return ['deny', 'Never commit on main: create the slice branch first (D03).'];
+  if (sub === 'commit') {
+    const all = rest.some((a) => a === '--all' || /^-[a-z]*a/i.test(a) && !a.startsWith('--'));
+    const hit = privacyScan(cwd, all);
+    if (hit) return ['deny', hit];
+    return null;
+  }
   if ((sub === 'merge' || sub === 'rebase' || sub === 'cherry-pick' || sub === 'revert' || sub === 'am') && branch === 'main') {
     return ['deny', 'Never change main locally (D03).'];
   }
@@ -156,7 +211,7 @@ function main() {
   for (const words of segments(command)) {
     const call = toolCall(words);
     if (!call) continue;
-    const v = check(call.tool, call.args, branch);
+    const v = check(call.tool, call.args, branch, input.cwd);
     if (v && (!verdict || v[0] === 'deny')) verdict = v;
     if (verdict && verdict[0] === 'deny') break;
   }

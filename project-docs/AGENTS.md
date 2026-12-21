@@ -1,11 +1,11 @@
 # AGENTS — The Shred Roadmap
  
-How Claude (the lead) uses subagents in this project. Approved by the owner in D134 (2026-11-15); models D141; Learning-path reviewer D144; roles reviewed after slice 4.10 in D186 (2026-12-10).
+How Claude (the lead) uses subagents in this project. Approved by the owner in D134 (2026-11-15); models D141; Learning-path reviewer D144; roles reviewed after slice 4.10 in D186 (2026-12-10); extended and moved into Claude Code in D191 (2026-12-21).
 Context, not decisions: the decision itself lives in `DECISIONS.md`. Changes to the roles below are proposed to the owner and recorded there.
  
 ## Principles
  
-1. **The lead decides and announces.** Claude decides when a subagent is worth it; the owner never has to ask. Claude always tells the owner, in Portuguese: before launching (role, why, model) and in the delivery (what it found, what was changed because of it, what was dismissed and why).
+1. **The lead decides and announces.** Claude decides when a subagent is worth it; the owner never has to ask. Claude always tells the owner (in English since D189): before launching (role, why, model) and in the delivery (what it found, what was changed because of it, what was dismissed and why).
 2. **Read and report only.** A subagent never writes to the owner's folder, the repo, a branch, `CHECKPOINT.md`, `DECISIONS.md`, `IDEAS.md` or memory; never pushes, merges or decides. Only the lead integrates, tests and delivers (D01–D03).
 3. **Independent eyes.** Reviewers and verifiers get the result and the rules, not the lead's reasoning, so the work does not grade itself.
 4. **Worth the cost (D172 point 4).** A subagent starts cold and costs close to a new conversation. Use one only where independence or parallel work adds real value; never for something the lead can check quickly itself. Every delivery says why one was or was not used. No permanent "design / code / content" split: the lead builds every slice end to end.
@@ -23,6 +23,15 @@ Context, not decisions: the decision itself lives in `DECISIONS.md`. Changes to 
 | **Learning-path reviewer** (D144) | Judges whether the path makes sense for learning the instrument. **Viewpoint (owner):** a master of the guitar and of teaching it, who understands every concept and commands the instrument, puts itself in the student's place and decides critically what makes sense and what does not. Checks: order (prerequisites before use); retention (what was learned comes back: spiral, review, D143); transfer (nothing tied to one key, box, string or position, D142 point 4); realistic load (fits DAILY's minutes, light weekends, D32); clear success criteria (nothing Mastered from one go, D70); balance between pillars (Theory not daily, D30); relevance to the owner's styles and goals. Each finding: a concrete case + a proposal; says whether it rests on established practice principles (spaced, interleaved, varied practice) or on a teacher's judgement; no invented sources. Limit: never hears the owner play, so it judges the design of the path, not execution. Does not replace the lead's own critical analysis. | Every slice touching exercises, missions, curriculum, the DAILY session or the progress model; **mandatory** in the planning of Phases 6, 7 and 8, before building. | Opus |
 | **Mockup auditor** (dormant, D186) | One per screen (desktop / phone × BHGS pack on / off): compares the built screen (screenshots + DOM) with its approved board; lists every difference, marking those already approved. **Also carries the reading and UX checklist below** (from the retired UX & reading reviewer). | Only in a full design audit at the end of a visual phase. Run in parallel. | Sonnet (lighter, many in parallel) |
  
+**Extended in D191 (2026-12-21), on top of the table above:**
+- **Learning-path reviewer:** also **playability and practice health**, as a guitar master would judge them: realistic fingerings and stretches; the rate at which BPM targets rise; warm-up and rest in fast repetitive work; strain or overuse risk. Never medical claims.
+- **Slice reviewer:** also a **security** section (Firebase rules, auth, CSP, third-party scripts, secrets, what a public repository exposes). Claude Code's `/security-review` also runs on every slice touching auth, Firebase, Firestore rules, CSP or third-party scripts, and at the end of each phase.
+- **Music-theory verifier:** also the expected **fret and string positions** in Standard and Drop D for every fretboard diagram or shape.
+- **Content verifier:** also **copyright** (no lyrics, short attributed quotes only) and the **BHGS boundaries** (links only; the app complete without the pack, D113).
+- **Content writer:** used for batches and research-heavy content (sourced listening references and examples); other texts are drafted by the lead; the Content verifier checks every text with factual claims either way.
+- **In Claude Code** each role is a subagent file in `.claude/agents/` (read-only by its tool list; the writer and the verifier can also search the web). This file stays the source of the roles: a change here is mirrored there.
+- **Game-design reviewer:** deferred; Claude raises it with proposals at Phase 6 planning (`IDEAS.md` I23).
+
 **Retired (D186):** the UX & reading reviewer (D145) is no longer its own role. Its checklist lives in the Mockup auditor's briefing:
 - line breaks that split groups (notes, degrees, chords, number + unit, ids such as "G1·1");
 - a sentence's short opening words stranded at a line end; a single word alone on a last line;
@@ -46,7 +55,7 @@ For the **Learning-path reviewer**, add to the briefing: "You are a master guita
  
 ## Report to the owner
  
-In the delivery, a section **"Revisão independente"** (Portuguese): role and model used, findings and what happened to each (fixed / dismissed with reason), what the subagent could not check. When no subagent was used, one line saying why (D172 point 4).
+In the delivery, a section **"Independent review"** (English since D189; was "Revisão independente"): role and model used, findings and what happened to each (fixed / dismissed with reason), what the subagent could not check. When no subagent was used, one line saying why (D172 point 4).
  
 ## Conversations and models (D134 point 4)
  

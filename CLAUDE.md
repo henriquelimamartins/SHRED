@@ -28,6 +28,8 @@ Read the top of `CHECKPOINT.md` and only the sections the task needs, plus the d
 
 ## Slice routine
 
+Skills in `.claude/skills/` carry the steps (D191): `start-slice`, `run-tests`, `screenshots`, `bump-versions`, `check-crlf`, `deliver`. Subagents in `.claude/agents/` (roles: `project-docs/AGENTS.md`).
+
 1. Agree the scope with the owner; record the decision (next free D number) in `DECISIONS.md` before building. Any change to persistence, sync, auth, Firebase, Firestore paths or the localStorage key needs its entry **before** implementation.
 2. Build on the slice branch. Files keep CRLF line endings. When a JS or CSS file changes, bump its `?v=` and every `?v=` along the import chain up to `index.html`.
 3. Tests (D172, D188): during the slice only the touched specs plus `smoke.spec.js`, `npx playwright test <files> --workers=4`. The full suite runs on GitHub on the draft PR.
