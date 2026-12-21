@@ -676,13 +676,13 @@
         {
           "id": "5.0",
           "title": "Design round: Explorer, Chords mode, LIBRARY Reference, sound controls",
-          "status": "in_progress",
-          "pr": null
+          "status": "done",
+          "pr": 86
         },
         {
           "id": "5.1",
           "title": "Engine core: notes, spelling, intervals, scales, keys, diatonic chords",
-          "status": "planned",
+          "status": "in_progress",
           "pr": null
         },
         {

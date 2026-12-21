@@ -1,0 +1,324 @@
+// Music engine core (Phase 5, slice 5.1, D194, D196): notes, intervals, scales, keys and the chords of a key.
+// Pure functions: no state, nothing stored, no screen. Works from any root, never from one example key or position.
+// Notes are ASCII inside the engine ("F#", "Bb", "x" = double sharp, "bb" = double flat); noteText(), noteName(),
+// numeralText() and chordText() write them for the screen. Expected answers written blind by the music-theory
+// verifier: tests/music-engine.spec.js. logic/spell.js (D182) is a doorway to this module.
+
+// ---------- Notes ----------
+var LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+var MAJOR = [0, 2, 4, 5, 7, 9, 11]; // semitones of the natural letters above C, and of the major scale above its root
+var SOLFA = ['Dó', 'Ré', 'Mi', 'Fá', 'Sol', 'Lá', 'Si']; // fixed Dó: C is always Dó (D194 a)
+var ACC_VALUE = { 'bbb': -3, 'bb': -2, 'b': -1, '': 0, '#': 1, 'x': 2 };
+var ACC_NAME = { '-3': 'bbb', '-2': 'bb', '-1': 'b', '0': '', '1': '#', '2': 'x' };
+var ACC_SIGN = { 'bbb': '♭𝄫', 'bb': '𝄫', 'b': '♭', '': '', '#': '♯', 'x': '𝄪' };
+
+function mod(n, m){ return ((n % m) + m) % m; }
+// "Bb" → { li: 6, acc: -1 }; null for anything that is not a note name.
+function parse(name){
+  var m = /^([A-G])(bbb|bb|b|#|x)?$/.exec(name);
+  return m ? { li: LETTERS.indexOf(m[1]), acc: ACC_VALUE[m[2] || ''] } : null;
+}
+function need(name){
+  var n = parse(name);
+  if(!n) throw new Error('music: unknown note ' + name);
+  return n;
+}
+function write(li, acc){
+  var a = ACC_NAME[String(acc)];
+  if(a === undefined) throw new Error('music: no spelling with ' + acc + ' accidentals');
+  return LETTERS[li] + a;
+}
+// 0–11, C = 0.
+export function pitchClass(name){ var n = need(name); return mod(MAJOR[n.li] + n.acc, 12); }
+
+// A note name as shown on screen: ♯ ♭ 𝄪 𝄫. Anything that is not a note name comes back unchanged.
+export function noteText(name){
+  var n = parse(name);
+  return n ? LETTERS[n.li] + ACC_SIGN[ACC_NAME[n.acc]] : name;
+}
+// The same note as letters (default) or as fixed-Dó solfège: noteName('F#', 'solfa') = "Fá♯".
+export function noteName(name, system){
+  var n = need(name);
+  return (system === 'solfa' ? SOLFA : LETTERS)[n.li] + ACC_SIGN[ACC_NAME[n.acc]];
+}
+
+// ---------- Degrees and intervals ----------
+// "b3" → { steps: 2, acc: -1 }: letter steps above the root, and the difference from the major scale's degree.
+function parseDegree(degree){
+  var m = /^(bbb|bb|b|#|x)?([1-8])$/.exec(degree);
+  if(!m) throw new Error('music: unknown degree ' + degree);
+  return { steps: +m[2] - 1, acc: ACC_VALUE[m[1] || ''] };
+}
+// The note of `degree` above `root`, one letter per degree (strict spelling).
+export function spellDegree(root, degree){
+  var r = need(root), d = parseDegree(degree), li = (r.li + d.steps) % 7;
+  // Semitones the natural letter lies above the root's natural letter, against what the degree asks for.
+  var natural = MAJOR[li] - MAJOR[r.li] + (r.li + d.steps >= 7 ? 12 : 0);
+  var wanted = MAJOR[d.steps % 7] + (d.steps === 7 ? 12 : 0) + d.acc;
+  return write(li, r.acc + wanted - natural);
+}
+
+var ORDINAL = ['unison', '2nd', '3rd', '4th', '5th', '6th', '7th', 'octave'];
+var PERFECT = { 0: true, 3: true, 4: true, 7: true };
+var QUALITY_NAME = { P: 'perfect', M: 'major', m: 'minor', A: 'augmented', d: 'diminished', AA: 'doubly augmented', dd: 'doubly diminished' };
+var QUALITY_INVERTED = { P: 'P', M: 'm', m: 'M', A: 'd', d: 'A', AA: 'dd', dd: 'AA' };
+function interval(steps, acc){
+  var q = PERFECT[steps]
+    ? { '-2': 'dd', '-1': 'd', '0': 'P', '1': 'A', '2': 'AA' }[acc]
+    : { '-3': 'dd', '-2': 'd', '-1': 'm', '0': 'M', '1': 'A', '2': 'AA' }[acc];
+  if(!q) throw new Error('music: no interval name');
+  return {
+    steps: steps, semitones: (steps === 7 ? 12 : MAJOR[steps]) + acc,
+    name: QUALITY_NAME[q] + ' ' + ORDINAL[steps], short: q + (steps + 1),
+    inversion: QUALITY_INVERTED[q] + (8 - steps)
+  };
+}
+// The interval of a degree above the root: intervalOfDegree('b3') = minor 3rd, m3, 3 semitones, inversion M6.
+export function intervalOfDegree(degree){ var d = parseDegree(degree); return interval(d.steps, d.acc); }
+// The interval from one written note up to the next one above it (C–F♯ = A4, C–G♭ = d5).
+export function intervalBetween(low, high){
+  var a = need(low), b = need(high), steps = mod(b.li - a.li, 7);
+  var natural = MAJOR[b.li] - MAJOR[a.li] + (b.li < a.li ? 12 : 0);
+  var acc = natural + b.acc - a.acc - MAJOR[steps];
+  if(steps === 0 && acc < 0) steps = 7; // B up to B♭ is a diminished octave, not a "diminished unison"
+  return interval(steps, acc);
+}
+
+// ---------- Scales (D46; groups, names and formulas of the approved picker, D195 point 2) ----------
+export const SCALE_GROUPS = ['Everyday', 'Pentatonic & Blues', 'Greek Modes', 'Modes of Harmonic Minor', 'Modes of Melodic Minor', 'Symmetric'];
+// family + mode: the seven-note scale it is a mode of, and its place there (0 = the scale itself).
+// colour: the mode's colour note (D196 point 11); null where chords are read by function, and for Altered.
+function scale(id, name, group, formula, family, mode, colour){
+  return { id: id, name: name, group: SCALE_GROUPS[group], formula: formula.split(' '), family: family || null, mode: mode || 0, colour: colour || null };
+}
+export const SCALES = [
+  scale('major', 'Major', 0, '1 2 3 4 5 6 7', 'major', 0),
+  scale('natural-minor', 'Natural Minor', 0, '1 2 b3 4 5 b6 b7', 'major', 5),
+  scale('major-pentatonic', 'Major Pentatonic', 1, '1 2 3 5 6'),
+  scale('minor-pentatonic', 'Minor Pentatonic', 1, '1 b3 4 5 b7'),
+  scale('blues', 'Blues', 1, '1 b3 4 b5 5 b7'),
+  scale('ionian', 'Ionian', 2, '1 2 3 4 5 6 7', 'major', 0),
+  scale('dorian', 'Dorian', 2, '1 2 b3 4 5 6 b7', 'major', 1, '6'),
+  scale('phrygian', 'Phrygian', 2, '1 b2 b3 4 5 b6 b7', 'major', 2, 'b2'),
+  scale('lydian', 'Lydian', 2, '1 2 3 #4 5 6 7', 'major', 3, '#4'),
+  scale('mixolydian', 'Mixolydian', 2, '1 2 3 4 5 6 b7', 'major', 4, 'b7'),
+  scale('aeolian', 'Aeolian', 2, '1 2 b3 4 5 b6 b7', 'major', 5),
+  scale('locrian', 'Locrian', 2, '1 b2 b3 4 b5 b6 b7', 'major', 6, 'b5'),
+  scale('harmonic-minor', 'Harmonic Minor', 3, '1 2 b3 4 5 b6 7', 'harmonic-minor', 0),
+  scale('locrian-nat6', 'Locrian ♮6', 3, '1 b2 b3 4 b5 6 b7', 'harmonic-minor', 1, '6'),
+  scale('ionian-sharp5', 'Ionian ♯5', 3, '1 2 3 4 #5 6 7', 'harmonic-minor', 2, '#5'),
+  scale('dorian-sharp4', 'Dorian ♯4', 3, '1 2 b3 #4 5 6 b7', 'harmonic-minor', 3, '#4'),
+  scale('phrygian-dominant', 'Phrygian Dominant', 3, '1 b2 3 4 5 b6 b7', 'harmonic-minor', 4, '3'),
+  scale('lydian-sharp2', 'Lydian ♯2', 3, '1 #2 3 #4 5 6 7', 'harmonic-minor', 5, '#2'),
+  scale('ultralocrian', 'Ultralocrian', 3, '1 b2 b3 b4 b5 b6 bb7', 'harmonic-minor', 6, 'bb7'),
+  scale('melodic-minor', 'Melodic Minor', 4, '1 2 b3 4 5 6 7', 'melodic-minor', 0),
+  scale('dorian-flat2', 'Dorian ♭2', 4, '1 b2 b3 4 5 6 b7', 'melodic-minor', 1, 'b2'),
+  scale('lydian-augmented', 'Lydian Augmented', 4, '1 2 3 #4 #5 6 7', 'melodic-minor', 2, '#5'),
+  scale('lydian-dominant', 'Lydian Dominant', 4, '1 2 3 #4 5 6 b7', 'melodic-minor', 3, '#4'),
+  scale('mixolydian-flat6', 'Mixolydian ♭6', 4, '1 2 3 4 5 b6 b7', 'melodic-minor', 4, 'b6'),
+  scale('locrian-nat2', 'Locrian ♮2', 4, '1 2 b3 4 b5 b6 b7', 'melodic-minor', 5, '2'),
+  scale('altered', 'Altered', 4, '1 b2 b3 b4 b5 b6 b7', 'melodic-minor', 6),
+  scale('whole-tone', 'Whole Tone', 5, '1 2 3 #4 #5 b7'),
+  scale('half-whole', 'Diminished (Half–Whole)', 5, '1 b2 #2 3 #4 5 6 b7'),
+  scale('whole-half', 'Diminished (Whole–Half)', 5, '1 2 b3 4 b5 b6 6 7')
+];
+var SYMMETRIC = SCALE_GROUPS[5];
+export function getScale(id){
+  var s = SCALES.find(function(x){ return x.id === id; });
+  if(!s) throw new Error('music: unknown scale ' + id);
+  return s;
+}
+// A double sign written as the plain note (C𝄪 → D); single signs stay (D196 point 6).
+function simplify(name){
+  var n = parse(name);
+  if(Math.abs(n.acc) < 2) return name;
+  var up = n.acc > 0, li = mod(n.li + (up ? 1 : -1), 7);
+  return write(li, mod(pitchClass(name) - MAJOR[li] + 6, 12) - 6);
+}
+// The scale's notes: [{ degree, note }]. Intervals always come from the degree, never from a simplified letter.
+export function scaleNotes(root, id){
+  var s = getScale(id);
+  return s.formula.map(function(d){
+    var note = spellDegree(root, d);
+    return { degree: d, note: s.group === SYMMETRIC ? simplify(note) : note };
+  });
+}
+// Semitones from each note to the next, up to the octave: major = 2 2 1 2 2 2 1.
+export function scaleSteps(id){
+  var semis = getScale(id).formula.map(function(d){ return intervalOfDegree(d).semitones; });
+  return semis.map(function(n, i){ return (i + 1 < semis.length ? semis[i + 1] : 12) - n; });
+}
+
+// ---------- Keys ----------
+// The root names on offer. C♭ is reached from the circle of fifths only (D196 point 4).
+export const ROOTS = ['C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B'];
+export const CIRCLE_ONLY_ROOTS = ['Cb'];
+var SHARPS = ['F#', 'C#', 'G#', 'D#', 'A#', 'E#', 'B#'], FLATS = ['Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Cb', 'Fb'];
+var LINE = { F: -1, C: 0, G: 1, D: 2, A: 3, E: 4, B: 5 }; // fifths from C: + sharps, − flats
+function fifths(note){ var n = need(note); return LINE[LETTERS[n.li]] + 7 * n.acc; }
+
+// The scale this one is a mode of ({ root, scale }), or null for a scale that is not a mode of another.
+export function parentKey(root, id){
+  var s = getScale(id);
+  if(!s.family || s.mode === 0) return null;
+  return { root: scaleNotes(root, id)[7 - s.mode].note, scale: s.family };
+}
+// The major key whose signature is shown (D196 point 7); null for the symmetric scales.
+function signatureMajor(root, id){
+  var s = getScale(id);
+  if(s.group === SYMMETRIC) return null;
+  if(id === 'major-pentatonic') return root;
+  if(!s.family) return spellDegree(root, 'b3'); // minor pentatonic, blues
+  var parent = parentKey(root, id), tonic = parent ? parent.root : root;
+  return s.family === 'major' ? tonic : spellDegree(tonic, 'b3');
+}
+// { count, sign: '#' | 'b' | '', notes, standard }. More than 7 signs: standard false, no notes. Symmetric: null.
+export function keySignature(root, id){
+  var major = signatureMajor(root, id);
+  if(major === null) return null;
+  var f = fifths(major), n = Math.abs(f);
+  return { count: n, sign: f > 0 ? '#' : f < 0 ? 'b' : '', notes: n > 7 ? [] : (f > 0 ? SHARPS : FLATS).slice(0, n), standard: n <= 7 };
+}
+// For a key that needs more than 7 signs, the same scale on the practical root ("Ab" for G♯ major); otherwise null.
+export function practicalRoot(root, id){
+  var sig = keySignature(root, id);
+  if(!sig || sig.standard) return null;
+  return ROOTS.find(function(r){
+    return r !== root && pitchClass(r) === pitchClass(root) && keySignature(r, id).standard;
+  }) || null;
+}
+// A related key keeps its strict name; `practical` is the root to show first when that key does not exist.
+function related(root, id, sameNotes){
+  return { root: root, scale: id, sameNotes: sameNotes, practical: practicalRoot(root, id) };
+}
+// Relative: same notes. For harmonic and melodic minor only the signature is shared (sameNotes false). Null if none.
+export function relativeKey(root, id){
+  var s = getScale(id);
+  if(id === 'major-pentatonic') return related(spellDegree(root, '6'), 'minor-pentatonic', true);
+  if(id === 'minor-pentatonic') return related(spellDegree(root, 'b3'), 'major-pentatonic', true);
+  if(!s.family) return null;
+  var parent = parentKey(root, id);
+  if(parent) return related(parent.root, parent.scale, true);
+  if(s.family === 'major') return related(spellDegree(root, '6'), 'natural-minor', true);
+  return related(spellDegree(root, 'b3'), 'major', false);
+}
+// Parallel: same root, the other of major / minor. Null for scales without one.
+export function parallelKey(root, id){
+  var s = getScale(id);
+  if(id === 'major-pentatonic') return related(root, 'minor-pentatonic', false);
+  if(id === 'minor-pentatonic') return related(root, 'major-pentatonic', false);
+  if(!s.family || (s.family !== 'major' && s.mode !== 0)) return null;
+  var minorSide = s.formula[2] === 'b3', modal = s.colour !== null;
+  // Major and minor point at each other; a coloured mode points at the plain key of its own side.
+  return related(root, minorSide === modal ? 'natural-minor' : 'major', false);
+}
+// The seven modes that share these notes, from the parent scale up ({ root, scale }); [] for other scales.
+export function modesOfSameNotes(root, id){
+  var s = getScale(id);
+  if(!s.family) return [];
+  var parent = parentKey(root, id) || { root: root }, notes = scaleNotes(parent.root, s.family);
+  var modes = SCALES.filter(function(x){ return x.family === s.family && x.id !== 'major' && x.id !== 'natural-minor'; });
+  return notes.map(function(n, i){
+    return { root: n.note, scale: modes.find(function(m){ return m.mode === i; }).id };
+  });
+}
+
+// The circle of fifths, clockwise from C. Each slot is a major key and its true relative minor (same signature);
+// three slots have a second pair of names (D196 point 5).
+export const CIRCLE = [
+  { major: 'C', minor: 'A' }, { major: 'G', minor: 'E' }, { major: 'D', minor: 'B' }, { major: 'A', minor: 'F#' },
+  { major: 'E', minor: 'C#' }, { major: 'B', minor: 'G#', other: { major: 'Cb', minor: 'Ab' } },
+  { major: 'Gb', minor: 'Eb', other: { major: 'F#', minor: 'D#' } },
+  { major: 'Db', minor: 'Bb', other: { major: 'C#', minor: 'A#' } },
+  { major: 'Ab', minor: 'F' }, { major: 'Eb', minor: 'C' }, { major: 'Bb', minor: 'G' }, { major: 'F', minor: 'D' }
+];
+// The circle for a chosen scale: its 12 slots as they should be written ({ major, minor, other }, with the chosen
+// spelling first) and `index`, the slot that lights up (a mode lights its parent key); index null for symmetric scales.
+export function circleFor(root, id){
+  var major = signatureMajor(root, id), index = major === null ? null : mod(fifths(major), 12);
+  return {
+    index: index,
+    slots: CIRCLE.map(function(s, i){
+      var o = s.other || null;
+      return i === index && o && o.major === major
+        ? { major: o.major, minor: o.minor, other: { major: s.major, minor: s.minor } }
+        : { major: s.major, minor: s.minor, other: o };
+    })
+  };
+}
+
+// ---------- Chords of the key ----------
+// suffix: chord symbol after the root; numeral: what follows the Roman numeral; lower: lower-case numeral.
+export const CHORD_TYPES = {
+  'maj': { name: 'major', formula: ['1', '3', '5'], suffix: '', numeral: '', lower: false },
+  'min': { name: 'minor', formula: ['1', 'b3', '5'], suffix: 'm', numeral: '', lower: true },
+  'dim': { name: 'diminished', formula: ['1', 'b3', 'b5'], suffix: '°', numeral: '°', lower: true },
+  'aug': { name: 'augmented', formula: ['1', '3', '#5'], suffix: '+', numeral: '+', lower: false },
+  'maj7': { name: 'major 7', formula: ['1', '3', '5', '7'], suffix: 'maj7', numeral: 'maj7', lower: false },
+  '7': { name: 'dominant 7', formula: ['1', '3', '5', 'b7'], suffix: '7', numeral: '7', lower: false },
+  'm7': { name: 'minor 7', formula: ['1', 'b3', '5', 'b7'], suffix: 'm7', numeral: '7', lower: true },
+  'm7b5': { name: 'half-diminished', formula: ['1', 'b3', 'b5', 'b7'], suffix: 'm7b5', numeral: 'ø7', lower: true },
+  'dim7': { name: 'diminished 7', formula: ['1', 'b3', 'b5', 'bb7'], suffix: '°7', numeral: '°7', lower: true },
+  'mmaj7': { name: 'minor-major 7', formula: ['1', 'b3', '5', '7'], suffix: 'm(maj7)', numeral: '(maj7)', lower: true },
+  'augmaj7': { name: 'augmented major 7', formula: ['1', '3', '#5', '7'], suffix: '+maj7', numeral: '+maj7', lower: false }
+};
+export function chordNotes(root, type){
+  var t = CHORD_TYPES[type];
+  if(!t) throw new Error('music: unknown chord type ' + type);
+  return t.formula.map(function(d){ return spellDegree(root, d); });
+}
+// "Bbm7b5" for the screen: B♭m7♭5. "bIII+maj7" for the screen: ♭III+maj7.
+export function chordText(root, type){ return noteText(root) + CHORD_TYPES[type].suffix.replace('b5', '♭5'); }
+export function numeralText(numeral){
+  return numeral.replace(/^(bbb|bb|b|#|x)/, function(a){ return ACC_SIGN[a]; });
+}
+
+var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+// The chord built in thirds on step `i` of the scale. Every seven-note scale here gives only the types above.
+function stacked(notes, i, size){
+  var members = [];
+  for(var k = 0; k < size; k++) members.push(notes[(i + 2 * k) % 7]);
+  var from = members.map(function(m){ return intervalBetween(members[0].note, m.note).short; }).join(' ');
+  var type = Object.keys(CHORD_TYPES).find(function(id){
+    return CHORD_TYPES[id].formula.map(function(d){ return intervalOfDegree(d).short; }).join(' ') === from;
+  });
+  if(!type) throw new Error('music: no chord type for ' + from);
+  var t = CHORD_TYPES[type], d = parseDegree(notes[i].degree), roman = ROMAN[d.steps];
+  return {
+    root: members[0].note, type: type, notes: members.map(function(m){ return m.note; }),
+    degrees: members.map(function(m){ return m.degree; }), // the chord's notes as degrees of the scale
+    numeral: ACC_NAME[d.acc] + (t.lower ? roman.toLowerCase() : roman) + t.numeral
+  };
+}
+// Function: T tonic, PD predominant, D dominant. A second entry marks a debatable one with its other reading; the
+// wording shown to the reader is settled in slice 5.3 (D195 point 8, D196 point 10).
+var WEAK = 'weak: no leading note', REL = 'tonic of the relative major';
+var FUNCTIONS = {
+  'major': [['T'], ['PD'], ['T', 'D'], ['PD'], ['D'], ['T', 'PD'], ['D']],
+  'natural-minor': [['T'], ['PD'], ['T', REL], ['PD'], ['D', WEAK], ['PD', 'T'], ['D', 'PD, or V of ♭III']],
+  'harmonic-minor': [['T'], ['PD'], ['T', 'D'], ['PD'], ['D'], ['PD', 'T'], ['D']],
+  'melodic-minor': [['T'], ['PD'], ['T', 'D'], ['PD'], ['D'], ['T', 'PD'], ['D']]
+};
+FUNCTIONS.ionian = FUNCTIONS.major;
+FUNCTIONS.aeolian = FUNCTIONS['natural-minor'];
+// The seven chords of a seven-note scale: [{ degree, triad, seventh, function, otherReading, colour }]; [] for others.
+// Major and minor keys carry a function. Modes carry `colour` instead: whether the triad / the seventh holds the
+// mode's colour note (D195 point 7); null when the scale has none.
+export function chordsOfKey(root, id){
+  var s = getScale(id);
+  if(!s.family) return [];
+  var notes = scaleNotes(root, id), fn = FUNCTIONS[id];
+  return notes.map(function(n, i){
+    var triad = stacked(notes, i, 3), seventh = stacked(notes, i, 4);
+    return {
+      degree: n.degree, triad: triad, seventh: seventh,
+      function: fn ? fn[i][0] : null, otherReading: fn && fn[i][1] || null,
+      colour: s.colour ? { triad: triad.degrees.indexOf(s.colour) >= 0, seventh: seventh.degrees.indexOf(s.colour) >= 0 } : null
+    };
+  });
+}
+// What a natural-minor key borrows from harmonic minor: V / V7 and vii° / vii°7.
+export function borrowedChords(root){
+  var all = chordsOfKey(root, 'harmonic-minor');
+  return [all[4], all[6]];
+}
