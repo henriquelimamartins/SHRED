@@ -12,5 +12,6 @@ function moduleUrl(file, importer) {
 module.exports = {
   MUSIC: moduleUrl('js/logic/music.js', 'js/logic/spell.js'),
   SPELL: moduleUrl('js/logic/spell.js', 'js/views/improv.js'),
+  EXPLORER: moduleUrl('js/views/explorer.js', 'js/render.js'),
   PIECES: moduleUrl('js/views/pieces.js', 'js/views/daily-side.js'),
 };

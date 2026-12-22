@@ -74,7 +74,7 @@ test('pack off, phone: the bar has no LIBRARY; More lists it under Resources (4.
   test.skip(!isMobile, 'phone bar');
   await openApp(page, { bhgsPack: false });
   const views = await page.locator('#botnav [data-action="go"]').evaluateAll((b) => b.map((x) => x.dataset.view));
-  expect(views).toEqual(['home', 'daily', 'improv', 'dojo']);
+  expect(views).toEqual(['home', 'daily', 'improv', 'dojo', 'explorer']); // slice 5.3 (D198 point 10): the free slot
   await page.locator('#botnav [data-action="more"]').click();
   await expect(page.locator('#panel-more [data-view="library"]')).toHaveCount(1);
   await expect(page.locator('#panel-more [data-view="setup"]')).toHaveCount(1);

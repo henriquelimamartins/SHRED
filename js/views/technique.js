@@ -20,14 +20,14 @@
 import { PHASES, CHOP, TESTCATS, ESSENTIAL, ESSENTIAL_URL, PREREQ, WARMUP_URL } from "../data/bhgs.js?v=4";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { todayName } from "../logic/dates.js?v=8";
-import { MICRO_ICONS } from "./daily-side.js?v=42";
+import { MICRO_ICONS } from "./daily-side.js?v=43";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=63";
-import { linked, checkItem, watchItem, prereqItem, itemName } from "./components.js?v=63";
-import { pageHeader, backLink } from "./shell.js?v=46";
-import { renderRail, techniqueRail, progressCard } from "./rails.js?v=48";
+import { k, phasePercent, itemKeysForPhase } from "../logic/technique.js?v=64";
+import { linked, checkItem, watchItem, prereqItem, itemName } from "./components.js?v=64";
+import { pageHeader, backLink } from "./shell.js?v=47";
+import { renderRail, techniqueRail, progressCard } from "./rails.js?v=49";
 
 function plural(n, one, many){ return n + " " + (n === 1 ? one : many); }
 

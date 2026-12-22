@@ -97,7 +97,7 @@ test.describe('phone', () => {
     await expect(more.locator('.page-eyebrow')).toBeHidden();
     await expect(more.locator('[data-rail]')).toHaveCount(0);
     expect(await more.locator('.more-group').evaluateAll((g) => g.map((x) => x.dataset.group))).toEqual(['resources', 'tools', 'settings']);
-    expect(await rowTexts(more.locator('[data-group="resources"] .more-row'))).toEqual(['Library']);
+    expect(await rowTexts(more.locator('[data-group="resources"] .more-row'))).toEqual(['Library', 'Key & Scale Explorer']); // slice 5.3 (D198 point 10)
     expect(await rowTexts(more.locator('[data-group="tools"] .more-row'))).toEqual(['Guitar Setup']);
     // Slice 4.10ad (D185, point 112; changed on purpose, D107 point 4): one Account & data row under SETTINGS.
     expect(await rowTexts(more.locator('[data-group="settings"] .more-row'))).toEqual(['Account & data']);

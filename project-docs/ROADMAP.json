@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "note": "Public roadmap data for the Claude Code roadmap panel (D193). Mirrors CHECKPOINT.md and DECISIONS.md; if they disagree, CHECKPOINT wins. Never add invented slices, goals or dates.",
   "stages": [
     {
@@ -688,13 +688,13 @@
         {
           "id": "5.2",
           "title": "Reusable pieces: fretboard, circle of fifths, key card, chord box",
-          "status": "in_progress",
-          "pr": null
+          "status": "done",
+          "pr": 88
         },
         {
           "id": "5.3",
           "title": "Key & Scale Explorer, part 1",
-          "status": "planned",
+          "status": "in_progress",
           "pr": null
         },
         {

@@ -20,22 +20,25 @@
 // (view id `more`, phone only) instead of a sheet. Login / Logout live only on the Account & data page (D125 point 4).
 // Slice 4.10d (D152 points 1, 4, 8; D154 point 1): sidebar order logo, Search, the menu (HOME, DAILY, a thin line,
 // PILLARS, a thin line, RESOURCES), a thin line, the rails, the account row. The Today block and the sub-items leave.
+// Slice 5.3 (D198 point 10): the Key & Scale Explorer (view id `explorer`): a shortcut under Search on the desktop; on the
+// phone reached from the page headers and MORE, and in the bar only without the BHGS pack. It draws itself.
 import { ui } from "./ui.js?v=3";
 import { BHGS_PACK } from "./pack.js?v=1";
 import { ensureDailyReset } from "./logic/dates.js?v=8";
-import { initCalCarousel } from "./views/calendar.js?v=63";
-import { renderHome, watchHomeHeader } from "./views/home.js?v=63";
-import { renderTechnique, watchChopNames } from "./views/technique.js?v=49";
-import { renderDaily, watchDailyHeader } from "./views/daily.js?v=63";
-import { renderImprov } from "./views/improv.js?v=54";
-import { renderLibrary } from "./views/library.js?v=64";
-import { renderSetup, watchSetupVideo } from "./views/setup.js?v=53";
-import { renderDojoView } from "./views/dojo.js?v=54";
-import { renderRails } from "./views/rails.js?v=48";
-import { renderAccount, renderProfilePanel, watchMonths } from "./views/account.js?v=47";
+import { initCalCarousel } from "./views/calendar.js?v=64";
+import { renderHome, watchHomeHeader } from "./views/home.js?v=64";
+import { renderTechnique, watchChopNames } from "./views/technique.js?v=50";
+import { renderDaily, watchDailyHeader } from "./views/daily.js?v=64";
+import { renderImprov } from "./views/improv.js?v=55";
+import { renderLibrary } from "./views/library.js?v=65";
+import { renderSetup, watchSetupVideo } from "./views/setup.js?v=54";
+import { renderDojoView } from "./views/dojo.js?v=55";
+import { renderRails } from "./views/rails.js?v=49";
+import { renderAccount, renderProfilePanel, watchMonths } from "./views/account.js?v=48";
+import { drawExplorer } from "./views/explorer.js?v=1";
 import { currentUser } from "./firebase.js?v=6";
-import { renderMore } from "./views/more.js?v=46";
-import { icon, sidebarLogo, sidebarMenu, accountRow, syncState } from "./views/shell.js?v=46";
+import { renderMore } from "./views/more.js?v=47";
+import { icon, sidebarLogo, sidebarMenu, accountRow, syncState, explorerShortcut } from "./views/shell.js?v=47";
 
 // Slice 4.10r (D173, AUDIT point 56): the sidebar's middle part (menu + rails) scrolls between the fixed logo / Search
 // and the fixed account row. While it holds more than it shows, its last visible line fades (`is-overflow`); scrolled
@@ -85,12 +88,15 @@ export function initAppLayout() {
         <div class="view-panel" data-view-id="dojo" id="panel-dojo"></div>
         <div class="view-panel" data-view-id="library" id="panel-library"></div>
         <div class="view-panel" data-view-id="setup" id="panel-setup"></div>
+        <div class="view-panel" data-view-id="explorer" id="panel-explorer"></div>
         <div class="view-panel" data-view-id="account" id="panel-account"></div>
         <div class="view-panel" data-view-id="more" id="panel-more"></div>
       </div>
       <nav class="botnav" id="botnav"></nav>
     </main>
     <div id="profile-layer" class="profile-layer" hidden></div>
+    <div id="explorer-layer" class="xp-layer" hidden></div>
+    <div class="xp-sr" role="status"></div>
   `;
 }
 
@@ -108,7 +114,7 @@ const NAV_ITEMS = [
 function inMore(n){ return !!n.more; }
 // Slice 4.5a (D124): the Account & data page sits in More (phone) and in the account row (desktop), not in the menu.
 // On these pages (and on the MORE page itself) the phone bar shows MORE as active.
-const MORE_VIEWS = NAV_ITEMS.filter(inMore).map(function(n){ return n.view; }).concat(["account", "more"]);
+const MORE_VIEWS = NAV_ITEMS.filter(inMore).map(function(n){ return n.view; }).concat(["account", "more"], BHGS_PACK ? ["explorer"] : []);
 
 export function updateNav() {
   var sideHTML = sidebarMenu(NAV_ITEMS);
@@ -117,6 +123,7 @@ export function updateNav() {
 
   // Phone bottom bar (slice 4.5b2, D128): line icons and short labels, as drawn; MORE opens the MORE page.
   var barHTML = NAV_ITEMS.filter(function(n){ return !inMore(n); }).map(function(n){ return navBtn(n.view, n.short || n.label, n.cls); }).join("");
+  if(!BHGS_PACK) barHTML += navBtn("explorer", "Explorer"); // the free sixth slot (D117 point 3)
   var moreActive = MORE_VIEWS.indexOf(ui.view) >= 0;
   barHTML += '<button data-action="more" class="more-btn'+(moreActive ? ' active' : '')+'"'+(moreActive ? ' aria-current="page"' : '')+'>'+icon("more")+'<span class="bn-label">More</span></button>';
   var botnav = document.getElementById('botnav');
@@ -181,7 +188,7 @@ export function render(){
     var tops = {};
     document.querySelectorAll('.view-panel').forEach(function(p){ tops[p.id] = p.scrollTop; });
 
-    document.getElementById('sidebar-search').innerHTML = '<div class="side-search">' + icon("search") + '<span>Search\u2026</span></div>';
+    document.getElementById('sidebar-search').innerHTML = '<div class="side-search">' + icon("search") + '<span>Search\u2026</span></div>' + explorerShortcut();
     lastAccountRow = accountRow();
     document.getElementById('sidebar-account').innerHTML = lastAccountRow;
     var sideRails = document.getElementById('sidebar-rails');
@@ -209,6 +216,7 @@ export function render(){
        p.scrollTop = tops[p.id] || 0;
     });
     renderProfileLayer();
+    drawExplorer(); // after the panel is shown: it measures its room; empty while another page is open
     // Slice 4.10h (D162 point 4): DAILY shows its long title and date only where they fit on one line (measured).
     watchDailyHeader();
     watchSetupVideo(); // slice 4.10u (D176): long or short video title by measured room
