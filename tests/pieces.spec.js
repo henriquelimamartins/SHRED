@@ -101,7 +101,8 @@ test('every scale on every root draws in both tunings, and spells the neck as th
 });
 
 // ---------- Show ----------
-test('"Quiet fills": root red everywhere, chord notes light, the rest faint; labels change', async ({ page }) => {
+// D198 point 8 (changed on purpose): outside a chosen shape or position the root is faint with a red ring, no longer solid.
+test('"Quiet fills": root red, outside a position faint with a ring; chord notes light, the rest faint; labels change', async ({ page }) => {
   await openPieces(page);
   const got = await page.evaluate(() => {
     const m = window.m, notes = m.scaleNotes('F#', 'natural-minor'), c = m.borrowedChords('F#')[0].seventh;
@@ -109,11 +110,14 @@ test('"Quiet fills": root red everywhere, chord notes light, the rest faint; lab
     const names = (o) => { const d = window.show(window.p.fretboard({ notes, ...o })), r = {};
       d.querySelectorAll('.pc-dot').forEach((g) => { const k = g.classList[1]; (r[k] = r[k] || new Set()).add(g.textContent); });
       return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, [...v].sort()])); };
-    return { plain: names({}), chord: names({ chord }), position: names({ to: 4, position: m.onNeck(notes, 'standard', 2, 4) }), degrees: names({ labels: 'degrees' }), intervals: names({ labels: 'intervals' }) };
+    return { plain: names({}), chord: names({ chord }), position: names({ to: 9, position: m.onNeck(notes, 'standard', 2, 4) }),
+      shape: names({ chord, position: [{ string: 5, fret: 8 }, { string: 4, fret: 6 }, { string: 3, fret: 6 }] }), degrees: names({ labels: 'degrees' }), intervals: names({ labels: 'intervals' }) };
   });
   expect(got.plain).toEqual({ 'is-root': ['F♯'], 'is-scale': ['A', 'B', 'C♯', 'D', 'E', 'G♯'] });
   expect(got.chord).toEqual({ 'is-root': ['F♯'], 'is-chord': ['B', 'C♯', 'E♯', 'G♯'], 'is-faint': ['A', 'D', 'E'] });
-  expect(got.position['is-faint']).toEqual(['A', 'B', 'D', 'E', 'G♯']); // open strings and fret 1
+  expect(got.position['is-faint']).toEqual(['A', 'B', 'C♯', 'D', 'E', 'G♯']);
+  expect([got.position['is-root'], got.position['is-far-root']]).toEqual([['F♯'], ['F♯']]);
+  expect(got.shape).toEqual({ 'is-chord': ['C♯', 'E♯', 'G♯'], 'is-far-root': ['F♯'], 'is-faint': ['A', 'B', 'C♯', 'D', 'E', 'E♯', 'G♯'] });
   expect(got.degrees['is-scale']).toEqual(['2', '4', '5', '♭3', '♭6', '♭7'].sort());
   expect(got.intervals['is-scale']).toEqual(['M2', 'P4', 'P5', 'm3', 'm6', 'm7'].sort());
 });

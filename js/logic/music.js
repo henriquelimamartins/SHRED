@@ -1,5 +1,5 @@
-// Music engine core (Phase 5, slices 5.1 and 5.2, D194, D196, D197): notes, intervals, scales, keys, the chords of a key
-// and the neck (Standard and Drop D).
+// Music engine core (Phase 5, slices 5.1 to 5.3, D194, D196 to D198): notes, intervals, scales, keys, the chords of a key,
+// the neck (Standard and Drop D) and close shapes of a chord on neighbouring strings.
 // Pure functions: no state, nothing stored, no screen. Works from any root, never from one example key or position.
 // Notes are ASCII inside the engine ("F#", "Bb", "x" = double sharp, "bb" = double flat); noteText(), noteName(),
 // numeralText() and chordText() write them for the screen. Expected answers written blind by the music-theory
@@ -298,7 +298,9 @@ export const CHORD_TYPES = {
   'm7b5': { name: 'half-diminished', formula: ['1', 'b3', 'b5', 'b7'], suffix: 'm7b5', numeral: 'ø7', lower: true },
   'dim7': { name: 'diminished 7', formula: ['1', 'b3', 'b5', 'bb7'], suffix: '°7', numeral: '°7', lower: true },
   'mmaj7': { name: 'minor-major 7', formula: ['1', 'b3', '5', '7'], suffix: 'm(maj7)', numeral: '(maj7)', lower: true },
-  'augmaj7': { name: 'augmented major 7', formula: ['1', '3', '#5', '7'], suffix: '+maj7', numeral: '+maj7', lower: false }
+  'augmaj7': { name: 'augmented major 7', formula: ['1', '3', '#5', '7'], suffix: '+maj7', numeral: '+maj7', lower: false },
+  '7#5': { name: 'dominant 7 ♯5', formula: ['1', '3', '#5', 'b7'], suffix: '7#5', numeral: '7♯5', lower: false },
+  '7b5': { name: 'dominant 7 ♭5', formula: ['1', '3', 'b5', 'b7'], suffix: '7b5', numeral: '7♭5', lower: false }
 };
 export function chordNotes(root, type){
   var t = CHORD_TYPES[type];
@@ -306,7 +308,7 @@ export function chordNotes(root, type){
   return t.formula.map(function(d){ return spellDegree(root, d); });
 }
 // "Bbm7b5" for the screen: B♭m7♭5. "bIII+maj7" for the screen: ♭III+maj7.
-export function chordText(root, type){ return noteText(root) + CHORD_TYPES[type].suffix.replace('b5', '♭5'); }
+export function chordText(root, type){ return noteText(root) + CHORD_TYPES[type].suffix.replace('b5', '♭5').replace('#5', '♯5'); }
 export function numeralText(numeral){
   return numeral.replace(/^(bbb|bb|b|#|x)/, function(a){ return ACC_SIGN[a]; });
 }
@@ -328,18 +330,23 @@ function stacked(notes, i, size){
     numeral: ACC_NAME[d.acc] + (t.lower ? roman.toLowerCase() : roman) + t.numeral
   };
 }
-// Function: T tonic, PD predominant, D dominant. A second entry marks a debatable one with its other reading; the
-// wording shown to the reader is settled in slice 5.3 (D195 point 8, D196 point 10).
-var WEAK = 'weak: no leading note', REL = 'tonic of the relative major';
+// Function: T tonic, PD predominant, D dominant. A second entry marks a debatable one ("*") and says why, in the words
+// the reader sees (checked by the Content verifier, D198 point 12).
+var FLAT6 = 'Shares two notes with iv and two with i, so it works as a predominant or stands in for the tonic.';
+var AUG3 = 'Shares two notes with i and two with V. It holds the leading tone, so it often acts like a dominant.';
 var FUNCTIONS = {
-  'major': [['T'], ['PD'], ['T', 'D'], ['PD'], ['D'], ['T', 'PD'], ['D']],
-  'natural-minor': [['T'], ['PD'], ['T', REL], ['PD'], ['D', WEAK], ['PD', 'T'], ['D', 'PD, or V of ♭III']],
-  'harmonic-minor': [['T'], ['PD'], ['T', 'D'], ['PD'], ['D'], ['PD', 'T'], ['D']],
-  'melodic-minor': [['T'], ['PD'], ['T', 'D'], ['PD'], ['D'], ['T', 'PD'], ['D']]
+  'major': [['T'], ['PD'], ['T', 'Shares two notes with I, so it can stand in for it. It also shares two notes with V.'], ['PD'], ['D'],
+    ['T', 'Shares two notes with I, so it can stand in for it. It often leads on to ii or IV as a predominant.'], ['D']],
+  'natural-minor': [['T'], ['PD'], ['T', 'Shares two notes with i. It is also the home chord of the relative major.'], ['PD'],
+    ['D', "Sits in the dominant's place, but its pull is weak: it has no leading tone. V from harmonic minor pulls harder."], ['PD', FLAT6],
+    ['D', 'Leads to i with a softer pull, because it has no leading tone. It can also come before V, or act as V of ♭III.']],
+  'harmonic-minor': [['T'], ['PD'], ['D', AUG3], ['PD'], ['D'], ['PD', FLAT6], ['D']],
+  'melodic-minor': [['T'], ['PD'], ['D', AUG3], ['PD'], ['D'],
+    ['T', 'Shares two notes with i and two with IV, so it can stand in for either. It is diminished, so it sounds unstable.'], ['D']]
 };
 FUNCTIONS.ionian = FUNCTIONS.major;
 FUNCTIONS.aeolian = FUNCTIONS['natural-minor'];
-// The seven chords of a seven-note scale: [{ degree, triad, seventh, function, otherReading, colour }]; [] for others.
+// The seven chords of a seven-note scale: [{ degree, triad, seventh, function, why, colour }]; [] for others.
 // Major and minor keys carry a function. Modes carry `colour` instead: whether the triad / the seventh holds the
 // mode's colour note (D195 point 7); null when the scale has none.
 export function chordsOfKey(root, id){
@@ -350,7 +357,7 @@ export function chordsOfKey(root, id){
     var triad = stacked(notes, i, 3), seventh = stacked(notes, i, 4);
     return {
       degree: n.degree, triad: triad, seventh: seventh,
-      function: fn ? fn[i][0] : null, otherReading: fn && fn[i][1] || null,
+      function: fn ? fn[i][0] : null, why: fn && fn[i][1] || null,
       colour: s.colour ? { triad: triad.degrees.indexOf(s.colour) >= 0, seventh: seventh.degrees.indexOf(s.colour) >= 0 } : null
     };
   });
@@ -359,6 +366,32 @@ export function chordsOfKey(root, id){
 export function borrowedChords(root){
   var all = chordsOfKey(root, 'harmonic-minor');
   return [all[4], all[6]];
+}
+// The five- and six-note scales have no chords of their own: they use the ones of the major or minor key on the same root.
+export function chordScale(id){
+  return id === 'major-pentatonic' ? 'major' : id === 'minor-pentatonic' || id === 'blues' ? 'natural-minor' : id;
+}
+// Are all of a chord's notes in the scale?
+export function fitsScale(notes, root, id){
+  var own = scaleNotes(root, id).map(function(n){ return pitchClass(n.note); });
+  return notes.every(function(n){ return own.indexOf(pitchClass(n)) >= 0; });
+}
+// Every triad (size 3) or seventh (size 4) a symmetric scale contains, by root: [{ root, type, notes, degrees }]. The notes
+// keep the scale's own names, so a chord is not always written in thirds (D+ in D Whole Tone: D F♯ B♭).
+export function chordsInside(root, id, size){
+  var scale = scaleNotes(root, id), out = [];
+  scale.forEach(function(from){
+    Object.keys(CHORD_TYPES).forEach(function(type){
+      var formula = CHORD_TYPES[type].formula;
+      if(formula.length !== size) return;
+      var found = formula.map(function(d){
+        var pc = mod(pitchClass(from.note) + intervalOfDegree(d).semitones, 12);
+        return scale.find(function(n){ return pitchClass(n.note) === pc; });
+      });
+      if(found.every(Boolean)) out.push({ root: from.note, type: type, notes: found.map(function(n){ return n.note; }), degrees: found.map(function(n){ return n.degree; }) });
+    });
+  });
+  return out;
 }
 
 // ---------- The neck (slice 5.2, D197) ----------
@@ -400,5 +433,29 @@ export function shapeNotes(root, type, frets, tuning){
     return { string: string, fret: fret, degree: formula[at], note: names[at], bass: false };
   });
   out.forEach(function(n){ if(n) n.bass = n.string === lowest.string; });
+  return out;
+}
+// Every close shape of a chord on neighbouring strings, from `low` (the lowest string) up: its notes as near each other as
+// possible, one per string, in every inversion, up to the last fret. [{ frets (low string to high, null = not played),
+// inversion (0 = root position), wide }], from the nut up. wide: the fretting hand has to span 5 or more frets.
+// Slice 5.3 needs triads only; the voicing engine (5.5) takes this over (D198 point 7).
+export function closeShapes(root, type, low, tuning){
+  var pcs = CHORD_TYPES[type].formula.map(function(d){ return mod(pitchClass(root) + intervalOfDegree(d).semitones, 12); }), size = pcs.length, out = [];
+  if(low < size) return out;
+  for(var fret = 0; fret <= LAST_FRET; fret++){
+    var pitch = pitchAt(tuning, low, fret), inversion = pcs.indexOf(mod(pitch, 12));
+    if(inversion < 0) continue;
+    var frets = [null, null, null, null, null, null], ok = true;
+    frets[6 - low] = fret;
+    for(var k = 1; k < size; k++){
+      pitch += mod(pcs[(inversion + k) % size] - pitch, 12);
+      var f = pitch - pitchAt(tuning, low - k, 0);
+      if(f < 0 || f > LAST_FRET) ok = false;
+      frets[6 - low + k] = f;
+    }
+    if(!ok) continue;
+    var held = frets.filter(function(x){ return x; }); // an open string needs no finger
+    out.push({ frets: frets, inversion: inversion, wide: held.length > 1 && Math.max.apply(null, held) - Math.min.apply(null, held) >= 5 });
+  }
   return out;
 }

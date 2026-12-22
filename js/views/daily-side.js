@@ -13,9 +13,10 @@ import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { BHGS_PACK } from "../pack.js?v=1";
 import { todayName, isWeekendDay, localISO } from "../logic/dates.js?v=8";
-import { improvKeyOfDay } from "./improv.js?v=54";
-import { CIRCLE, noteText, scaleNotes } from "../logic/music.js?v=2";
-import { circleOfFifths } from "./pieces.js?v=1";
+import { improvKeyOfDay } from "./improv.js?v=55";
+import { CIRCLE, noteText, scaleNotes } from "../logic/music.js?v=3";
+import { circleOfFifths } from "./pieces.js?v=2";
+import { explorerLink } from "./shell.js?v=47";
 
 function svg(path, cls){
   return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"></path></svg>';
@@ -91,6 +92,11 @@ export function chordRow(sel){
   }).join('') + '</div>';
 }
 
+// Slice 5.3 (D198 point 11): the key on screen, opened in the Explorer (HOME and DAILY).
+export function keyExplorerLink(sel){
+  return explorerLink(RING[sel.m][sel.i], sel.m === 'maj' ? 'major' : 'natural-minor', keyLabel(sel.m, sel.i));
+}
+
 // Slice 4.10m (D167; owner, 2026-11-23): HOME's circle is interactive, as DAILY's, on desktop and phone. HOME keeps its
 // own choice (ui.homeKey, page state, never saved), so a tap on HOME never changes DAILY. Its own path ids (prefix
 // "hkc"), so DAILY's and HOME's circles never share an id. Replaces the static circle of slice 4.10j.
@@ -110,7 +116,7 @@ function keyCard(){
     '<div class="dc-keyname">' + keyLabel(sel.m, sel.i) + '</div>' +
     circleOfFifths({ look: 'slices', sel: sel, action: 'keypick', prefix: 'kc', label: false });
   html += chordRow(sel);
-  html += '<p class="dc-foot dc-center">Tap a key on the circle to see its notes and chords.</p>';
+  html += '<p class="dc-foot dc-center">Tap a key on the circle to see its notes and chords.</p>' + keyExplorerLink(sel);
   return html + '</section>';
 }
 

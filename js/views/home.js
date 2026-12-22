@@ -20,18 +20,18 @@ import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { hasFirebase, currentUser } from "../firebase.js?v=6";
 import { BHGS_PACK } from "../pack.js?v=1";
-import { renderRails } from "./rails.js?v=48";
-import { streakLine, streakPill } from "./streak.js?v=27";
-import { icon, sidebarLogo, avatar, syncState } from "./shell.js?v=46";
+import { renderRails } from "./rails.js?v=49";
+import { streakLine, streakPill } from "./streak.js?v=28";
+import { icon, sidebarLogo, avatar, syncState, explorerIcon } from "./shell.js?v=47";
 import { DAY_FULL } from "../data/days.js?v=1";
 import { ESSENTIAL } from "../data/bhgs.js?v=4";
 import { todayName, todayISO, activeDay, isWeekendDay, localISO, currentStreak, totalStreak } from "../logic/dates.js?v=8";
-import { renderStreakCalendar } from "./calendar.js?v=63";
+import { renderStreakCalendar } from "./calendar.js?v=64";
 import { IMPROV_GATES } from "../data/improv.js?v=8";
-import { sessionPlan, isBlockPracticed } from "../logic/daily.js?v=63";
-import { improvKeyOfDay, improvDayContext, boxFrets } from "./improv.js?v=54";
-import { todayKey, keyLabel, homeCircle, chordRow, RING, spellKey, pretty, NUMERALS, QUALITY } from "./daily-side.js?v=42";
-import { loggedDays, longestStreak, sinceText } from "./account.js?v=47";
+import { sessionPlan, isBlockPracticed } from "../logic/daily.js?v=64";
+import { improvKeyOfDay, improvDayContext, boxFrets } from "./improv.js?v=55";
+import { todayKey, keyLabel, homeCircle, chordRow, keyExplorerLink, RING, spellKey, pretty, NUMERALS, QUALITY } from "./daily-side.js?v=43";
+import { loggedDays, longestStreak, sinceText } from "./account.js?v=48";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 function svg(path, cls){
@@ -68,7 +68,7 @@ function accountButton(){
 
 function homeHeader(){
   var d = new Date(), dn = todayName(), m = MONTHS[d.getMonth()], tail = ordinal(d.getDate()) + ', ' + d.getFullYear();
-  return '<div class="home-brand-row">' + sidebarLogo("home-logo") + accountButton() + '</div>' +
+  return '<div class="home-brand-row">' + sidebarLogo("home-logo") + '<div class="home-brand-right">' + explorerIcon() + accountButton() + '</div></div>' +
     '<header class="page-head home-head"><div class="page-head-main">' +
     '<time class="eyebrow page-eyebrow home-date" datetime="' + todayISO() + '">' +
     '<span class="home-date-long">' + DAY_FULL[dn] + ' &middot; ' + m + ' ' + tail + '</span>' +
@@ -208,7 +208,7 @@ function todayKeyCard(){
   return '<section class="card home-key" aria-labelledby="home-key-label">' +
     '<div class="hk-head"><span class="hk-label" id="home-key-label">' + (isToday || !sel ? 'Today\'s key' : 'Key') + '</span>' + aside + '</div>' +
     '<p class="hk-name">' + esc(name) + '</p>' +
-    (sel ? homeCircle(sel) + chordRow(sel) : '') +
+    (sel ? homeCircle(sel) + chordRow(sel) + keyExplorerLink(sel) : '') +
     '<div class="hk-tiles">' +
       '<div class="hk-tile"><span class="hk-tile-label">' + esc(box) + '</span><span class="hk-tile-val">Box ' + c.box + ' · frets ' + from + '–' + to + '</span></div>' +
       '<div class="hk-tile"><span class="hk-tile-label">' + esc(oneString) + '</span><span class="hk-tile-val">' + c.oneString + ' string</span></div>' +

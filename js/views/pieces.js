@@ -6,11 +6,12 @@
 import {
   CIRCLE, LAST_FRET, chordText, circleMarks, getScale, getTuning, intervalOfDegree, isMode, keySignature, listedRoot, modesOfSameNotes,
   noteText, onNeck, parallelKey, parentKey, pitchAt, pitchClass, practicalRoot, relativeKey, scaleNotes, scaleSteps, shapeNotes
-} from "../logic/music.js?v=2";
+} from "../logic/music.js?v=3";
+import { SOUND } from "../data/scales.js?v=1";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 // "b3" → "♭3", "bb7" → "𝄫7".
-function degreeText(d){ return noteText('C' + d.replace(/\d/, '')).slice(1) + d.replace(/\D/g, ''); }
+export function degreeText(d){ return noteText('C' + d.replace(/\d/, '')).slice(1) + d.replace(/\D/g, ''); }
 function labelOf(n, labels){
   return labels === 'degrees' ? degreeText(n.degree) : labels === 'intervals' ? intervalOfDegree(n.degree).short : noteText(n.note);
 }
@@ -20,23 +21,24 @@ function markAt(marks, test){ return (marks || []).find(test) || null; }
 function markText(m){ return m.text ? noteText(m.text) : MARK_SIGN[m.state]; }
 
 // ---------- Fretboard ----------
-// o: { tuning, from, to, layout: 'flat' (desktop) | 'tall' (phone), mode: 'show' | 'ask', title }
+// o: { tuning, from, to, layout: 'flat' (desktop) | 'tall' (phone), big (flat with places of 44 px, for half the neck), mode: 'show' | 'ask', title }
 // Show: notes [{ degree, note }] of the scale; chord [{ degree, note }] or position [{ string, fret }] on top;
-//       band { from, to } draws the frame around a position; labels: 'notes' | 'degrees' | 'intervals'.
+//       chord and position together: a chord shape; band { from, to } draws the frame around a position; labels: 'notes' | 'degrees' | 'intervals'.
 // Ask:  marks [{ string, fret, state, text }].
-// Shading "Quiet fills" (D195 point 3): root red; scale grey; chord notes light; everything else faint.
+// Shading "Quiet fills" (D195 point 3): root red; scale grey; chord notes light; everything else faint. Outside a chosen
+// shape or position the root is faint too, with a thin red ring (D198 point 8).
 const INLAYS = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24];
-function neckPlan(tall, from, to){
+function neckPlan(tall, from, to, big){
   var first = Math.max(1, from), n = to - first + 1, open = from === 0;
-  var cell = tall ? 44 : 41, gap = tall ? 46 : 28, start = open ? (tall ? 40 : 64) : (tall ? 10 : 26);
+  var cell = tall || big ? 44 : 41, gap = tall ? 46 : big ? 44 : 28, top = big ? 22 : 16, start = open ? (tall ? 40 : 64) : (tall ? 10 : 26);
   var along = function(f){ return f === 0 ? start - 26 : start + (f - first + 0.5) * cell; };
-  var across = function(string){ return tall ? 54 + (6 - string) * gap : 16 + (string - 1) * gap; };
+  var across = function(string){ return tall ? 54 + (6 - string) * gap : top + (string - 1) * gap; };
   var end = start + n * cell;
   return {
     first: first, open: open, cell: cell, gap: gap, start: start, end: end, across: across,
     at: function(string, f){ return tall ? { x: across(string), y: along(f) } : { x: along(f), y: across(string) }; },
     wire: function(f){ return start + (f - first + 1) * cell; },
-    w: tall ? 308 : end + 4, h: tall ? end + 26 : 194
+    w: tall ? 308 : end + 4, h: tall ? end + 26 : top + 5 * gap + 38
   };
 }
 function line(cls, x1, y1, x2, y2){ return '<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"></line>'; }
@@ -51,16 +53,16 @@ function shaded(o){
   var root = o.notes && o.notes.length ? pitchClass(o.notes[0].note) : null;
   return onNeck(notes, o.tuning, o.from, o.to).map(function(n){
     var pc = pitchClass(n.note);
-    var cls = pc === root ? 'is-root'
-      : chord ? (inChord.indexOf(pc) >= 0 ? 'is-chord' : 'is-faint')
-      : pos ? (pos.some(function(p){ return p.string === n.string && p.fret === n.fret; }) ? 'is-scale' : 'is-faint')
-      : 'is-scale';
+    var inside = !pos || pos.some(function(p){ return p.string === n.string && p.fret === n.fret; });
+    var cls = !inside ? (pc === root ? 'is-far-root' : 'is-faint')
+      : pc === root ? 'is-root'
+      : chord ? (inChord.indexOf(pc) >= 0 ? 'is-chord' : 'is-faint') : 'is-scale';
     return { string: n.string, fret: n.fret, cls: cls, text: labelOf(n, o.labels) };
   });
 }
 export function fretboard(options){
   var o = Object.assign({ tuning: 'standard', from: 0, to: LAST_FRET, layout: 'flat', mode: 'show', labels: 'notes' }, options);
-  var tall = o.layout === 'tall', ask = o.mode === 'ask', t = getTuning(o.tuning), p = neckPlan(tall, o.from, o.to), r = tall ? 14 : 12;
+  var tall = o.layout === 'tall', big = !tall && !!o.big, ask = o.mode === 'ask', t = getTuning(o.tuning), p = neckPlan(tall, o.from, o.to, big), r = tall || big ? 14 : 12;
   var lo = p.across(6), hi = p.across(1), a = Math.min(lo, hi), b = Math.max(lo, hi), mid = (a + b) / 2, svg = '', f, s, at;
   // `across` runs over the strings, `along` runs along the neck; swapped when the neck stands up.
   var seg = function(cls, along1, across1, along2, across2){ return tall ? line(cls, across1, along1, across2, along2) : line(cls, along1, across1, along2, across2); };
@@ -101,7 +103,7 @@ export function fretboard(options){
     }
   }
   var name = (o.title ? o.title + ', ' : '') + t.name + ' tuning, frets ' + o.from + ' to ' + o.to;
-  return '<svg class="pc-neck pc-neck-' + (tall ? 'tall' : 'flat') + '" data-piece="neck" data-tuning="' + o.tuning + '" viewBox="0 0 ' + p.w + ' ' + p.h + '" width="' + p.w + '" height="' + p.h +
+  return '<svg class="pc-neck pc-neck-' + (tall ? 'tall' : 'flat') + (big ? ' pc-neck-big' : '') + '" data-piece="neck" data-tuning="' + o.tuning + '" viewBox="0 0 ' + p.w + ' ' + p.h + '" width="' + p.w + '" height="' + p.h +
     '" role="' + (ask ? 'group' : 'img') + '" aria-label="' + esc(ask ? name + '. Tap a place on the neck.' : name) + '">' + svg + '</svg>';
 }
 
@@ -165,9 +167,10 @@ export function circleOfFifths(options){
     });
   });
   // The names in use travel with the piece, so a tap reports the name that was on screen (F♯, not G♭).
-  return '<div class="kc' + (slices ? '' : ' kc-discs' + (ask ? ' kc-ask' : '')) + (o.cls ? ' ' + o.cls : '') + '"' +
+  // The Explorer's circle grows with its box, up to 340 px (D198 point 9).
+  return (slices ? '' : '<div class="kc-box">') + '<div class="kc' + (slices ? '' : ' kc-discs' + (ask ? ' kc-ask' : '')) + (o.cls ? ' ' + o.cls : '') + '"' +
     (slices ? '' : ' data-piece="circle"' + (ask ? '' : ' data-root="' + o.root + '" data-scale="' + o.scale + '"')) +
-    (o.label === false ? '' : ' role="group" aria-label="Circle of fifths"') + '>' + svg + keys + '</div>';
+    (o.label === false ? '' : ' role="group" aria-label="Circle of fifths"') + '>' + svg + keys + '</div>' + (slices ? '' : '</div>');
 }
 // The line under the Explorer's circle: what each mark means.
 export function circleLegend(root, scale){
@@ -207,8 +210,12 @@ function signatureText(root, scale){
   var easy = practicalRoot(root, scale);
   return count + from + ': more than 7, so not used in practice' + (easy ? '. Same sound: ' + keyLink(easy, scale) : '');
 }
+function soundText(root, scale){
+  var notes = scaleNotes(root, scale);
+  return SOUND[scale].replace(/\{([b#]*\d)\}/g, function(m, d){ return noteText(notes.find(function(n){ return n.degree === d; }).note); });
+}
 function keyRows(root, scale){
-  var rows = [['Formula', getScale(scale).formula.map(degreeText).join(' ')], ['Steps', stepsText(scale)], ['Signature', signatureText(root, scale)]];
+  var rows = [['Formula', getScale(scale).formula.map(degreeText).join(' ')], ['Steps', stepsText(scale)], ['Signature', signatureText(root, scale)], ['Sound', soundText(root, scale)]];
   if(isMode(scale)){
     var parent = parentKey(root, scale), twin = parent.scale === 'major' ? relativeKey(parent.root, 'major') : null;
     rows.push(['Same notes', relatedLink({ root: parent.root, scale: parent.scale, practical: practicalRoot(parent.root, parent.scale) }) + (twin ? ' · ' + relatedLink(twin) : '')]);
@@ -249,7 +256,7 @@ export function keyCard(options){
 // ---------- Chord box ----------
 // Show: { root, type, frets (low string to high, null = not played), tuning, labels }. Ask: { tuning, first, rows, marks }.
 // The D117 style: root red, a ring on the lowest note, × and o above the strings, the first fret's number at the side.
-const BOX_X = 48, BOX_Y = 40, BOX_S = 35, BOX_F = 50;
+const BOX_X = 48, BOX_Y = 48, BOX_S = 44, BOX_F = 50, BOX_OPEN = 26; // places of at least 44 px (D198 point 9)
 export function chordBox(options){
   var o = Object.assign({ mode: 'show', tuning: 'standard', labels: 'notes', first: 1, rows: 4 }, options), ask = o.mode === 'ask', t = getTuning(o.tuning);
   var notes = ask ? [] : shapeNotes(o.root, o.type, o.frets, o.tuning), first = o.first, rows = o.rows, svg = '', i, s, m;
@@ -267,7 +274,7 @@ export function chordBox(options){
     : line('pc-wire', BOX_X, BOX_Y, right, BOX_Y) + word('pc-num is-marked', 14, y(first), first + 'fr');
   if(ask){
     for(s = 6; s >= 1; s--) for(i = 0; i <= rows; i++){
-      var f = i === 0 ? 0 : first + i - 1, cy = i === 0 ? 17 : y(f), h = i === 0 ? 34 : BOX_F;
+      var f = i === 0 ? 0 : first + i - 1, cy = i === 0 ? 22 : y(f), h = i === 0 ? 44 : BOX_F;
       m = markAt(o.marks, function(k){ return k.string === s && k.fret === f; });
       svg += '<g class="pc-spot" role="button" tabindex="' + (s === 6 && i === 0 ? 0 : -1) + '" data-tap="box" data-string="' + s + '" data-fret="' + f + '" aria-label="String ' + s + ', ' + (f === 0 ? 'open' : 'fret ' + f) +
         (m ? ', ' + MARK_WORD[m.state] : '') + '"><rect rx="6" x="' + (x(s) - BOX_S / 2) + '" y="' + (cy - h / 2) + '" width="' + BOX_S + '" height="' + h + '"></rect>' +
@@ -275,8 +282,8 @@ export function chordBox(options){
     }
   } else notes.forEach(function(n, k){
     s = 6 - k;
-    if(!n) svg += word('pc-open', x(s), 24, '×');
-    else if(n.fret === 0) svg += (n.bass ? '<circle class="pc-bass" cx="' + x(s) + '" cy="24" r="10"></circle>' : '') + word('pc-open' + (n.degree === '1' ? ' is-root' : ''), x(s), 24, 'o');
+    if(!n) svg += word('pc-open', x(s), BOX_OPEN, '×');
+    else if(n.fret === 0) svg += (n.bass ? '<circle class="pc-bass" cx="' + x(s) + '" cy="' + BOX_OPEN + '" r="10"></circle>' : '') + word('pc-open' + (n.degree === '1' ? ' is-root' : ''), x(s), BOX_OPEN, 'o');
     else {
       if(n.bass) svg += '<circle class="pc-bass" cx="' + x(s) + '" cy="' + y(n.fret) + '" r="17"></circle>';
       svg += disc(n.degree === '1' ? 'is-root' : 'is-tone', x(s), y(n.fret), 14, labelOf(n, o.labels));

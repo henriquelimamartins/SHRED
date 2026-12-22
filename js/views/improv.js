@@ -19,9 +19,10 @@
 import { IMPROV_GATES } from "../data/improv.js?v=8";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
-import { pageHeader } from "./shell.js?v=46";
-import { spellDegree, noteText } from "../logic/spell.js?v=3";
-import { improvPageRail, improvCard, improvSub } from "./rails.js?v=48";
+import { pageHeader, explorerLink } from "./shell.js?v=47";
+import { spellDegree, noteText } from "../logic/spell.js?v=4";
+import { SCALES } from "../logic/music.js?v=3";
+import { improvPageRail, improvCard, improvSub } from "./rails.js?v=49";
 
 // The Daily Transposition Target (one key per day of the year). Slice 4.5c (D129): moved out of renderImprov()
 // unchanged so HOME's "Today's Improv" card shows the same key as this page.
@@ -225,6 +226,12 @@ function lineText(ex, field){
   if(field === 'scale') return rootText() + '\u00a0' + ex.scale;
   return improvText(ex[field]);
 }
+// Slice 5.3 (D198 point 11): the exercise's scale on today's root, opened in the Explorer. On this page only: DAILY's Review
+// and Bonus round draw the same lines without the link.
+function scaleLink(ex){
+  var s = ex.scale && SCALES.find(function(x){ return x.name.toLowerCase() === ex.scale.toLowerCase(); }), name = rootText() + '\u00a0' + ex.scale;
+  return s ? explorerLink(improvDayContext().root, s.id, name, 'Open ' + name + ' in Explorer') : '';
+}
 export function exerciseLines(ex){
   var html = '<dl class="ex-lines">';
   EX_LINES.forEach(function(l){
@@ -264,6 +271,7 @@ function targetCard(tKey){
     // Slice 4.10ab (D183, AUDIT-4.10 point 94): two short lines, phone and desktop.
     '<p class="improv-target-help"><span class="improv-target-line">Play every exercise on today\'s root, <b>' + rootText() + '</b>.</span> ' +
     '<span class="improv-target-line">Notes in the rules are counted from <b>' + rootText() + '</b>.</span></p>' +
+    explorerLink(tKey.k.split(' ')[0], tKey.k.split(' ')[1] === 'major' ? 'major' : 'natural-minor', keyText(tKey.k)) +
     '</section>';
 }
 
@@ -281,7 +289,7 @@ function gateCard(g, i){
       // Slice 4.10ab (D183, point 97): the button after the listening box in the page order (read last on the phone,
       // where it shows full width at the end); on desktop CSS grid puts it beside the title.
       '<div class="ex-head"><h3 class="ex-title">' + ex.t + '</h3></div>' +
-      exerciseLines(ex) + listenBox(ex) + '<div class="ex-btn">' + masteryButton(i, j) + '</div></li>';
+      exerciseLines(ex) + scaleLink(ex) + listenBox(ex) + '<div class="ex-btn">' + masteryButton(i, j) + '</div></li>';
   }).join('');
   var html = '<section class="improv-gate" data-gate="' + i + '">' +
     // Slice 4.10ab (D183, points 95, 96): "Gate 1 · …" on desktop, "G1 · …" on the phone (G1 in white); on the phone

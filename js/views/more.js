@@ -1,11 +1,11 @@
 // MORE page on the phone (slice 4.5b2, DECISIONS D126 point 1, D128), as drawn on the 4.0 canvas:
 // the title with the account photo (opens Account & data), then rows grouped as RESOURCES, TOOLS and SETTINGS
 // (slice 4.10ad, D185: one Account & data row). Rows only open pages; showing this page writes nothing.
-// Not drawn yet, so left out: Key & Scale Explorer (Phase 5) and Metronome (Phase 8). No rails here (D125 point 1).
+// Slice 5.3 (D198 point 10): the Key & Scale Explorer row. Not drawn yet, so left out: Metronome (Phase 8). No rails here (D125 point 1).
 import { state } from "../store.js?v=6";
 import { BHGS_PACK } from "../pack.js?v=1";
 import { setupData } from "../data/setup.js?v=2";
-import { pageHeader, avatar } from "./shell.js?v=46";
+import { pageHeader, avatar } from "./shell.js?v=47";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 
@@ -37,7 +37,8 @@ export function renderMore(){
 
   // Slice 4.10k (D165): LIBRARY is in More with or without the pack. Slice 4.10w (D178): no Listening Vault any more.
   html += group("resources", "Resources", [
-    row('data-action="go" data-view="library"', "Library", BHGS_PACK ? "Guide &amp; BHGS pack" : "Guide")
+    row('data-action="go" data-view="library"', "Library", BHGS_PACK ? "Guide &amp; BHGS pack" : "Guide"),
+    row('data-action="go" data-view="explorer"', "Key & Scale Explorer", "Scales, modes, chords and triads on the neck")
   ]);
   html += group("tools", "Tools", [
     row('data-action="go" data-view="setup"', "Guitar Setup", esc(setupLine()))

@@ -21,12 +21,13 @@
 import { defaultState, defaultDojoState, saveState, state, replaceState, backupBeforeReplace, migrate, newerSchema, NEWER_SCHEMA_MSG } from "./store.js?v=6";
 import { hasFirebase, auth, db, googleProvider, currentUser, cloudReady, cloudReadFailed, CLOUD_READ_FAILED_MSG, requestCloudWrite, loadFromCloud, signInWithPopup, signOut } from "./firebase.js?v=6";
 import { ui, showToast } from "./ui.js?v=3";
-import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJump, cancelPhaseJumpBack } from "./logic/technique.js?v=63";
-import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=63";
-import { changeCalMonth, calCanGo } from "./views/calendar.js?v=63";
-import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=54";
-import { updateNav, render, updateAccountRow } from "./render.js?v=64";
-import { initDailySwipe } from "./views/daily-swipe.js?v=41";
+import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJump, cancelPhaseJumpBack } from "./logic/technique.js?v=64";
+import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=64";
+import { changeCalMonth, calCanGo } from "./views/calendar.js?v=64";
+import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=55";
+import { updateNav, render, updateAccountRow } from "./render.js?v=65";
+import { readExplorerAddress, explorerPageChange, chooseInExplorer } from "./views/explorer.js?v=1";
+import { initDailySwipe } from "./views/daily-swipe.js?v=42";
 import { buildBackupFile, backupFileName, listDeviceBackups, parseBackupFile, isNewerCopy, restoredState, formatLocalTime, reasonLabel, MAX_BACKUP_FILE_BYTES, INVALID_BACKUP_MSG, NEWER_BACKUP_MSG } from "./logic/backup.js?v=3";
 
 // Slice 4.8e (D149): Restore and Reset open in place on the same page, so opening one closes the other.
@@ -197,12 +198,30 @@ function openPage(view){
   if(view==="technique") ui.techSub=null; // slice 4.5d: the bar always opens the main TECHNIQUE page
   ui.profileOpen=false; // slice 4.10i: the profile panel closes when the page changes
   ui.phaseJumpPending=null; // slice 4.10y (D180 point 2): leaving TECHNIQUE's Phase settings closes a pick
+  explorerPageChange(ui.view, view); // slice 5.3 (D198 point 4): the Explorer's page address
   ui.view=view;
   var panel = document.getElementById('panel-' + ui.view);
   if(panel) panel.scrollTo({top: 0, behavior: 'smooth'});
   updateNav();
   render();
 }
+
+// Slice 5.3 (D198 point 4): the browser's Back and Forward buttons, and an address typed by hand, between the keys of the
+// Explorer and the page it was opened from. Page state only, nothing written.
+var cameFrom = "home";
+window.addEventListener("popstate", function(e){
+  var before = ui.view, to = e.state && e.state.view;
+  if(readExplorerAddress(location.hash, e.state)){
+    if(before !== "explorer") cameFrom = before; // an address typed over another page: Back returns there
+    ui.view = "explorer";
+  }
+  else if(typeof to === "string" && /^[a-z]+$/.test(to) && document.getElementById("panel-" + to)) ui.view = to;
+  else if(ui.view === "explorer") ui.view = cameFrom;
+  ui.profileOpen = false;
+  if(ui.view !== before) ui.phaseJumpPending = null; // as openPage: leaving TECHNIQUE closes an unconfirmed pick
+  render();
+  if(ui.view !== before){ var p = document.getElementById("panel-" + ui.view); if(p) p.scrollTop = 0; }
+});
 
 // Slice 4.8e: after Restore / Reset open or close in place, keyboard focus goes to the panel's first control,
 // or back to the row's button.
@@ -294,6 +313,7 @@ document.addEventListener("click",function(e){
   
   if(a==="more"){ openPage("more"); return; }
   if(a==="go"){ openPage(t.dataset.view); return; }
+  if(a==="explore"){ chooseInExplorer(t.dataset.root, t.dataset.scale); openPage("explorer"); return; }
   if(a==="profile"){ openProfile(); return; }
   if(a==="closeprofile"){ closeProfile(); return; }
   // Slice 4.10a: DAILY's "Open Phase test" opens the TECHNIQUE page at its Phase test.

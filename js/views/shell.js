@@ -11,7 +11,7 @@ import { BHGS_PACK } from "../pack.js?v=1";
 import { PHASES } from "../data/bhgs.js?v=4";
 import { IMPROV_GATES } from "../data/improv.js?v=8";
 import { activeDay } from "../logic/dates.js?v=8";
-import { sessionPlan } from "../logic/daily.js?v=63";
+import { sessionPlan } from "../logic/daily.js?v=64";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 
@@ -28,7 +28,9 @@ const ICONS = {
   person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
   flame: 'M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z',
   tick: 'M5 12l5 5 9-10',
-  more: 'M5 12h.01M12 12h.01M19 12h.01'
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  explorer: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',
+  close: 'M6 6l12 12M18 6L6 18'
 };
 export function icon(name, cls){
   return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICONS[name] + '"></path></svg>';
@@ -60,10 +62,23 @@ export function backToMore(){
   return backLink('More', 'data-action="more"', 'page-back');
 }
 
+// Phase 5, slice 5.3 (D198 points 10, 11): the ways into the Key & Scale Explorer: the shortcut under Search (desktop), the
+// icon in every page header (phone, CSS) and "Open in Explorer" on a key or scale (`name` is what it opens, as read aloud).
+export function explorerShortcut(){
+  var on = ui.view === 'explorer';
+  return '<button type="button" class="side-explorer' + (on ? ' active' : '') + '" data-action="go" data-view="explorer"' + (on ? ' aria-current="page"' : '') + '>' + icon('explorer') + '<span>Key &amp; Scale Explorer</span></button>';
+}
+export function explorerIcon(){
+  return ui.view === 'explorer' ? '' : '<button type="button" class="head-explorer" data-action="go" data-view="explorer" aria-label="Key &amp; Scale Explorer">' + icon('explorer') + '</button>';
+}
+export function explorerLink(root, scale, name, text){
+  return '<button type="button" class="xp-link" data-action="explore" data-root="' + root + '" data-scale="' + scale + '" ' + (text ? '' : 'aria-label="Open in Explorer: ' + name + '"') + '>' + icon('explorer') + (text || 'Open in Explorer') + '</button>';
+}
+
 // Page header as drawn: muted eyebrow + large title, optional detail on the right.
 export function pageHeader(eyebrow, title, right){
   return '<header class="page-head"><div class="page-head-main"><div class="eyebrow page-eyebrow">' + eyebrow + '</div>' +
-    '<h1 class="page-title">' + title + '</h1></div>' + (right ? '<div class="page-head-right">' + right + '</div>' : '') + '</header>';
+    '<h1 class="page-title">' + title + '</h1></div>' + (right ? '<div class="page-head-right">' + right + '</div>' : '') + explorerIcon() + '</header>';
 }
 
 // ---------- sidebar menu ----------

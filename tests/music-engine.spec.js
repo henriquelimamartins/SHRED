@@ -264,13 +264,13 @@ test('chord names and numerals as shown on screen', async ({ page }) => {
     chords: Object.keys(m.CHORD_TYPES).map((t) => m.chordText('Bb', t)),
     numerals: ['bIII', 'iiø7', 'bbVIImaj7', '#iv°', 'V7'].map((n) => m.numeralText(n)),
   }));
-  expect(got.chords.sort()).toEqual(['B♭', 'B♭m', 'B♭°', 'B♭+', 'B♭maj7', 'B♭7', 'B♭m7', 'B♭m7♭5', 'B♭°7', 'B♭m(maj7)', 'B♭+maj7'].sort());
+  expect(got.chords.sort()).toEqual(['B♭', 'B♭m', 'B♭°', 'B♭+', 'B♭maj7', 'B♭7', 'B♭m7', 'B♭m7♭5', 'B♭°7', 'B♭m(maj7)', 'B♭+maj7', 'B♭7♯5', 'B♭7♭5'].sort());
   expect(got.numerals).toEqual(['♭III', 'iiø7', '\u{1D12B}VIImaj7', '♯iv°', 'V7']);
 });
 
 test('function in major and minor keys; colour-note chords in modes', async ({ page }) => {
   const got = await engine(page, (m) => {
-    const fn = (id) => m.chordsOfKey('D', id).map((c) => c.function + (c.otherReading ? '*' : '')).join(' ');
+    const fn = (id) => m.chordsOfKey('D', id).map((c) => c.function + (c.why ? '*' : '')).join(' ');
     const colour = (id, size) => m.chordsOfKey('F#', id).filter((c) => c.colour[size]).map((c) => c[size].numeral).join(' ');
     const coloured = m.SCALES.filter((s) => s.colour);
     return {
@@ -286,7 +286,8 @@ test('function in major and minor keys; colour-note chords in modes', async ({ p
   expect(got.fn).toEqual({
     'major': 'T PD T* PD D T* D', 'ionian': 'T PD T* PD D T* D',
     'natural-minor': 'T PD T* PD D* PD* D*', 'aeolian': 'T PD T* PD D* PD* D*',
-    'harmonic-minor': 'T PD T* PD D PD* D', 'melodic-minor': 'T PD T* PD D T* D',
+    // D198 point 12 (changed on purpose): ♭III+ is D*, no longer T*: it holds the leading tone.
+    'harmonic-minor': 'T PD D* PD D PD* D', 'melodic-minor': 'T PD D* PD D T* D',
   });
   expect(got.colours).toEqual({
     'dorian': '6', 'phrygian': 'b2', 'lydian': '#4', 'mixolydian': 'b7', 'locrian': 'b5',
