@@ -3,6 +3,8 @@
 // micro-dose (Mon-Fri from Phase 1); none on Saturday, Sunday or in Phase 0; the Friday card without its last sentence.
 // Slice 4.10j (D164 point 5): the circle, the chord row and the key helpers are also used by HOME.
 // Slice 4.10m (D167): HOME's circle is interactive too (homeCircle); DAILY's markup is unchanged.
+// Phase 5, slice 5.2 (D197 point 8): the circle is the reusable one of views/pieces.js and the notes come from the music
+// engine; look, keys, taps, names and chords are the same as before.
 // Desktop only (hidden on the phone by CSS, D133 point 2). Everything here only reads the state; the key picked
 // on the circle lives in `ui.dailyKey` (page state, back to today's key on reload) and is never saved.
 import { PHASES, ESSENTIAL, ESSENTIAL_URL } from "../data/bhgs.js?v=4";
@@ -11,7 +13,9 @@ import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { BHGS_PACK } from "../pack.js?v=1";
 import { todayName, isWeekendDay, localISO } from "../logic/dates.js?v=8";
-import { improvKeyOfDay } from "./improv.js?v=53";
+import { improvKeyOfDay } from "./improv.js?v=54";
+import { CIRCLE, noteText, scaleNotes } from "../logic/music.js?v=2";
+import { circleOfFifths } from "./pieces.js?v=1";
 
 function svg(path, cls){
   return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"></path></svg>';
@@ -62,26 +66,14 @@ function microCard(day){
 }
 
 // ---------- KEY: circle of fifths (D133 point 5) ----------
-const LETTERS = 'CDEFGAB', NATURAL = [0, 2, 4, 5, 7, 9, 11];
-const SCALE = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10] };
 export const NUMERALS = { maj: ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'], min: ['i', 'ii°', 'III', 'iv', 'v', 'VI', 'VII'] };
 export const QUALITY = { maj: ['', 'm', 'm', '', '', 'm', '°'], min: ['m', '°', '', 'm', 'm', '', ''] };
-// Clockwise from the top. The minor ring is spelled as the app's key list (E♭ minor, B♭ minor); slice 4.7c (D136):
-// position 7 is G♭ major / E♭ minor, so each major sits with its relative minor (same key signature, 6 flats).
-export const RING = {
-  maj: ["C", "G", "D", "A", "E", "B", "Gb", "Db", "Ab", "Eb", "Bb", "F"],
-  min: ["A", "E", "B", "F#", "C#", "G#", "Eb", "Bb", "F", "C", "G", "D"]
-};
-export function pretty(n){ return n.replace(/#/g, '♯').replace(/([A-G])b/g, '$1♭'); }
+// Clockwise from the top, as the engine's circle: position 7 is G♭ major / E♭ minor (D136, D196 point 5).
+export const RING = { maj: CIRCLE.map(function(s){ return s.major; }), min: CIRCLE.map(function(s){ return s.minor; }) };
+export function pretty(n){ return noteText(n); }
 // The seven notes of a key, each letter used once (e.g. E♭ minor: E♭ F G♭ A♭ B♭ C♭ D♭).
 export function spellKey(tonic, mode){
-  var li = LETTERS.indexOf(tonic[0]), acc = tonic[1] === '#' ? 1 : (tonic[1] === 'b' ? -1 : 0);
-  var root = (NATURAL[li] + acc + 12) % 12;
-  return SCALE[mode].map(function(step, k){
-    var l = (li + k) % 7, pc = (root + step) % 12, d = (pc - NATURAL[l] + 12) % 12;
-    if(d > 6) d -= 12;
-    return LETTERS[l] + (d === 1 ? '#' : d === -1 ? 'b' : d === 2 ? '##' : d === -2 ? 'bb' : '');
-  });
+  return scaleNotes(tonic, mode === 'maj' ? 'major' : 'natural-minor').map(function(n){ return n.note; });
 }
 // Today's key (the Improv key of the day) as a position on the circle; null if it is not on it.
 export function todayKey(){
@@ -91,45 +83,6 @@ export function todayKey(){
 }
 export function keyLabel(m, i){ return pretty(RING[m][i]) + (m === 'min' ? ' minor' : ' major'); }
 
-// Slice 4.7c (D136): the chosen key (and its relative) is marked by its slice of the ring, not by a circle:
-// curved inner and outer edges on the ring lines, straight sides between keys. Drawn as SVG paths (no inline style).
-const C = 140, R_OUT = 135.5, R_MID = 97.5, R_IN = 47.5;
-function pt(r, deg){ var a = deg * Math.PI / 180; return (C + r * Math.cos(a)).toFixed(2) + ' ' + (C + r * Math.sin(a)).toFixed(2); }
-function sector(r0, r1, i){
-  var a0 = i * 30 - 90 - 15, a1 = a0 + 30;
-  return 'M' + pt(r1, a0) + ' A' + r1 + ' ' + r1 + ' 0 0 1 ' + pt(r1, a1) + ' L' + pt(r0, a1) + ' A' + r0 + ' ' + r0 + ' 0 0 0 ' + pt(r0, a0) + ' Z';
-}
-// An arc inside the inner ring from angle a0 to a1 (degrees, 0 = right, clockwise positive) with an arrowhead at a1.
-function arrowArc(a0, a1, clockwise){
-  var r = 38, sweep = clockwise ? 1 : 0;
-  var d = 'M' + pt(r, a0) + ' A' + r + ' ' + r + ' 0 0 ' + sweep + ' ' + pt(r, a1);
-  // Arrowhead: two short strokes at the end, pointing along the direction of travel.
-  var t = (a1 + (clockwise ? 90 : -90)) * Math.PI / 180, e = a1 * Math.PI / 180;
-  var ex = C + r * Math.cos(e), ey = C + r * Math.sin(e), L = 6;
-  var h = function(da){ var a = t + Math.PI + da; return (ex + L * Math.cos(a)).toFixed(2) + ' ' + (ey + L * Math.sin(a)).toFixed(2); };
-  d += ' M' + h(0.5) + ' L' + ex.toFixed(2) + ' ' + ey.toFixed(2) + ' L' + h(-0.5);
-  return '<path class="kc-arrow" d="' + d + '"></path>';
-}
-function circleSvg(sel, pfx){
-  pfx = pfx || 'kc';
-  var svg = '<svg class="kc-svg" viewBox="0 0 280 280" aria-hidden="true">';
-  [['maj', R_MID, R_OUT], ['min', R_IN, R_MID]].forEach(function(ring){
-    for(var i = 0; i < 12; i++){
-      var on = sel.m === ring[0] && sel.i === i, rel = !on && sel.i === i;
-      if(on || rel) svg += '<path class="kc-sector' + (on ? ' on' : ' rel') + '" data-ring="' + ring[0] + '" d="' + sector(ring[1], ring[2], i) + '"></path>';
-    }
-  });
-  [R_OUT, R_MID, R_IN].forEach(function(r){ svg += '<circle class="kc-line" cx="' + C + '" cy="' + C + '" r="' + r + '"></circle>'; });
-  // Centre (owner, slice 4.7c): clockwise = fifths (upper arrow), anticlockwise = fourths (lower arrow).
-  svg += arrowArc(-140, -40, true) + arrowArc(140, 40, false);
-  // The words follow the arrows (owner): along an arc inside each one, read left to right.
-  svg += '<path id="' + pfx + '-fifths-path" class="kc-guide" d="M' + pt(25, -155) + ' A25 25 0 0 1 ' + pt(25, -25) + '"></path>';
-  svg += '<path id="' + pfx + '-fourths-path" class="kc-guide" d="M' + pt(31, 155) + ' A31 31 0 0 0 ' + pt(31, 25) + '"></path>';
-  svg += '<text class="kc-dir"><textPath href="#' + pfx + '-fifths-path" startOffset="50%" text-anchor="middle">Fifths</textPath></text>';
-  svg += '<text class="kc-dir"><textPath href="#' + pfx + '-fourths-path" startOffset="50%" text-anchor="middle">Fourths</textPath></text>';
-  return svg + '</svg>';
-}
-
 // The key's diatonic chords with their degrees (the row under the circle). Slice 4.10j: shared with HOME (D164 point 5).
 export function chordRow(sel){
   var notes = spellKey(RING[sel.m][sel.i], sel.m);
@@ -138,25 +91,11 @@ export function chordRow(sel){
   }).join('') + '</div>';
 }
 
-// The 24 key buttons over the circle. `action` names what a tap does: DAILY "keypick" (ui.dailyKey), HOME
-// "homekeypick" (ui.homeKey, slice 4.10m). The same markup on both pages.
-function keyButtons(sel, action){
-  var html = '';
-  ['maj', 'min'].forEach(function(m){
-    RING[m].forEach(function(t, i){
-      var on = sel.m === m && sel.i === i, rel = !on && sel.i === i;
-      html += '<button type="button" class="kc-key kc-' + m + ' kc-' + m + '-' + i + (on ? ' on' : '') + (rel ? ' rel' : '') + '" data-action="' + action + '" data-mode="' + m + '" data-i="' + i + '"' +
-        ' aria-label="' + keyLabel(m, i) + '" aria-pressed="' + on + '">' + pretty(t) + (m === 'min' ? 'm' : '') + '</button>';
-    });
-  });
-  return html;
-}
-
 // Slice 4.10m (D167; owner, 2026-11-23): HOME's circle is interactive, as DAILY's, on desktop and phone. HOME keeps its
 // own choice (ui.homeKey, page state, never saved), so a tap on HOME never changes DAILY. Its own path ids (prefix
 // "hkc"), so DAILY's and HOME's circles never share an id. Replaces the static circle of slice 4.10j.
 export function homeCircle(sel){
-  return '<div class="kc kc-home" role="group" aria-label="Circle of fifths">' + circleSvg(sel, 'hkc') + keyButtons(sel, 'homekeypick') + '</div>';
+  return circleOfFifths({ look: 'slices', sel: sel, action: 'homekeypick', prefix: 'hkc', cls: 'kc-home' });
 }
 
 function keyCard(){
@@ -169,8 +108,7 @@ function keyCard(){
       : (today ? '<button type="button" class="dc-today" data-action="keytoday">' + svg(BACK) + 'Today: ' + keyLabel(today.m, today.i) + '</button>' : '')) +
     '</div>' +
     '<div class="dc-keyname">' + keyLabel(sel.m, sel.i) + '</div>' +
-    '<div class="kc">' + circleSvg(sel) + keyButtons(sel, 'keypick');
-  html += '</div>';
+    circleOfFifths({ look: 'slices', sel: sel, action: 'keypick', prefix: 'kc', label: false });
   html += chordRow(sel);
   html += '<p class="dc-foot dc-center">Tap a key on the circle to see its notes and chords.</p>';
   return html + '</section>';

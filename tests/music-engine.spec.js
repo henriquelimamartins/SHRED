@@ -2,13 +2,14 @@
 // The expected answers (support/theory-tables.js) were written blind by the music-theory verifier. The other tests
 // check rules over every scale on every root, so nothing depends on one example key.
 const { test, expect } = require('@playwright/test');
+const { MUSIC, SPELL } = require('./support/module-url');
 const { openApp, localSaved } = require('./support/app');
 const T = require('./support/theory-tables');
 
 // Runs fn(engine, arg) in the page and returns its result.
 async function engine(page, fn, arg) {
   await openApp(page);
-  await page.evaluate(async () => { window.__music = await import('/js/logic/music.js?v=1'); });
+  await page.evaluate(async (url) => { window.__music = await import(url); }, MUSIC);
   return page.evaluate(`(${fn})(window.__music, ${JSON.stringify(arg)})`);
 }
 const roots = (table) => Object.fromEntries(Object.entries(table).map(([id, rows]) => [id, Object.keys(rows)]));
@@ -310,14 +311,14 @@ test('function in major and minor keys; colour-note chords in modes', async ({ p
 test('unknown names are refused, the old spelling module is the engine, and nothing is written', async ({ page }) => {
   await openApp(page);
   const before = await localSaved(page);
-  const got = await page.evaluate(async () => {
-    const m = await import('/js/logic/music.js?v=1'), s = await import('/js/logic/spell.js?v=2');
+  const got = await page.evaluate(async ([music, spell]) => {
+    const m = await import(music), s = await import(spell);
     const refuses = (f) => { try { f(); return false; } catch (e) { return true; } };
     return {
       refused: [() => m.spellDegree('H', '3'), () => m.spellDegree('C', '9'), () => m.scaleNotes('C', 'nope'), () => m.chordNotes('C', 'nope'), () => m.noteName('')].map(refuses),
       same: s.spellDegree === m.spellDegree && s.noteText === m.noteText, plain: m.noteText('Tonic'),
     };
-  });
+  }, [MUSIC, SPELL]);
   expect(got.refused).toEqual([true, true, true, true, true]);
   expect(got.same).toBe(true);
   expect(got.plain).toBe('Tonic');

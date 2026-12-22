@@ -1,0 +1,20 @@
+/* Test page of the reusable music pieces (slice 5.2, D197 point 7). Removed with pieces.html at the phase close (5.10). */
+.pp{position:fixed;inset:0;overflow-y:auto;padding:24px 20px calc(48px + env(safe-area-inset-bottom));}
+.pp-in{max-width:1144px;margin:0 auto;display:flex;flex-direction:column;gap:16px;}
+.pp h1{font-size:28px;}
+.pp h2{font-size:15px;letter-spacing:.1em;font-weight:600;}
+.pp .card{margin:0;padding:16px 20px;display:flex;flex-direction:column;gap:12px;min-width:0;}
+.pp-row{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;}
+.pp-row.is-box{grid-template-columns:340px minmax(0,1fr);}
+.pp-controls, .pp .card.pp-controls{display:flex;flex-direction:row;flex-wrap:wrap;gap:10px 14px;}
+.pp-controls label{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-sm);color:var(--muted);}
+.pp-controls select, .pp-btn{min-height:44px;padding:0 12px;border:1px solid var(--ctl-line);border-radius:var(--r-lg);background:var(--card2);color:var(--text);font:600 14px var(--font-body);}
+.pp-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.pp-btn:disabled{color:var(--box-line);cursor:default;}
+.pp-say{min-height:21px;color:var(--text-2);}
+@media (max-width: 767px){
+  .pp{padding:20px 12px calc(48px + env(safe-area-inset-bottom));}
+  .pp-row, .pp-row.is-box{grid-template-columns:minmax(0,1fr);}
+  .pp .card{padding:12px;}
+  .pp-controls label{flex:1 1 140px;}
+}
