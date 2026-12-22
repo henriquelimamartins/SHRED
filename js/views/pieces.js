@@ -6,8 +6,8 @@
 import {
   CIRCLE, LAST_FRET, chordText, circleMarks, getScale, getTuning, intervalOfDegree, isMode, keySignature, listedRoot, modesOfSameNotes,
   noteText, onNeck, parallelKey, parentKey, pitchAt, pitchClass, practicalRoot, relativeKey, scaleNotes, scaleSteps, shapeNotes
-} from "../logic/music.js?v=3";
-import { SOUND } from "../data/scales.js?v=1";
+} from "../logic/music.js?v=4";
+import { SOUND } from "../data/scales.js?v=2";
 
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 // "b3" → "♭3", "bb7" → "𝄫7".
@@ -23,7 +23,7 @@ function markText(m){ return m.text ? noteText(m.text) : MARK_SIGN[m.state]; }
 // ---------- Fretboard ----------
 // o: { tuning, from, to, layout: 'flat' (desktop) | 'tall' (phone), big (flat with places of 44 px, for half the neck), mode: 'show' | 'ask', title }
 // Show: notes [{ degree, note }] of the scale; chord [{ degree, note }] or position [{ string, fret }] on top;
-//       chord and position together: a chord shape; band { from, to } draws the frame around a position; labels: 'notes' | 'degrees' | 'intervals'.
+//       chord and position together: a chord shape, or the chord inside a scale position (its other notes stay grey); band { from, to } draws the frame around a position; labels: 'notes' | 'degrees' | 'intervals'.
 // Ask:  marks [{ string, fret, state, text }].
 // Shading "Quiet fills" (D195 point 3): root red; scale grey; chord notes light; everything else faint. Outside a chosen
 // shape or position the root is faint too, with a thin red ring (D198 point 8).
@@ -56,7 +56,7 @@ function shaded(o){
     var inside = !pos || pos.some(function(p){ return p.string === n.string && p.fret === n.fret; });
     var cls = !inside ? (pc === root ? 'is-far-root' : 'is-faint')
       : pc === root ? 'is-root'
-      : chord ? (inChord.indexOf(pc) >= 0 ? 'is-chord' : 'is-faint') : 'is-scale';
+      : chord ? (inChord.indexOf(pc) >= 0 ? 'is-chord' : pos ? 'is-scale' : 'is-faint') : 'is-scale';
     return { string: n.string, fret: n.fret, cls: cls, text: labelOf(n, o.labels) };
   });
 }

@@ -21,13 +21,13 @@
 import { defaultState, defaultDojoState, saveState, state, replaceState, backupBeforeReplace, migrate, newerSchema, NEWER_SCHEMA_MSG } from "./store.js?v=6";
 import { hasFirebase, auth, db, googleProvider, currentUser, cloudReady, cloudReadFailed, CLOUD_READ_FAILED_MSG, requestCloudWrite, loadFromCloud, signInWithPopup, signOut } from "./firebase.js?v=6";
 import { ui, showToast } from "./ui.js?v=3";
-import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJump, cancelPhaseJumpBack } from "./logic/technique.js?v=64";
-import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=64";
-import { changeCalMonth, calCanGo } from "./views/calendar.js?v=64";
-import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=55";
-import { updateNav, render, updateAccountRow } from "./render.js?v=65";
-import { readExplorerAddress, explorerPageChange, chooseInExplorer } from "./views/explorer.js?v=1";
-import { initDailySwipe } from "./views/daily-swipe.js?v=42";
+import { toggleCheck, setChop, setTest, setBonusLevel, handlePhaseSelect, confirmPhaseJump, cancelPhaseJumpBack } from "./logic/technique.js?v=65";
+import { toggleBlockPracticed, setActiveDay, resetActiveDay } from "./logic/daily.js?v=65";
+import { changeCalMonth, calCanGo } from "./views/calendar.js?v=65";
+import { currentMinigame, startArchitectGame, handleDojoAnswer, renderCodexList, renderCodexReader, focusSubTitle } from "./views/dojo.js?v=56";
+import { updateNav, render, updateAccountRow } from "./render.js?v=66";
+import { readExplorerAddress, explorerPageChange, chooseInExplorer } from "./views/explorer.js?v=2";
+import { initDailySwipe } from "./views/daily-swipe.js?v=43";
 import { buildBackupFile, backupFileName, listDeviceBackups, parseBackupFile, isNewerCopy, restoredState, formatLocalTime, reasonLabel, MAX_BACKUP_FILE_BYTES, INVALID_BACKUP_MSG, NEWER_BACKUP_MSG } from "./logic/backup.js?v=3";
 
 // Slice 4.8e (D149): Restore and Reset open in place on the same page, so opening one closes the other.

@@ -1,7 +1,7 @@
 // Test page of the reusable music pieces (Phase 5, slice 5.2, D197 point 7). Not part of the app: it imports only the
 // music engine and the pieces, reads and stores nothing. Removed with pieces.html at the phase close (5.10).
-import { CHORD_TYPES, CIRCLE, CIRCLE_ONLY_ROOTS, ROOTS, SCALES, SCALE_GROUPS, TUNINGS, borrowedChords, chordNotes, chordText, chordsOfKey, noteText, onNeck, pitchClass, scaleNotes } from "./logic/music.js?v=3";
-import { chordBox, circleLegend, circleOfFifths, fretboard, keyCard, keyName, wirePieces } from "./views/pieces.js?v=2";
+import { CHORD_TYPES, CIRCLE, CIRCLE_ONLY_ROOTS, ROOTS, SCALES, SCALE_GROUPS, TUNINGS, borrowedChords, chordNotes, chordText, chordsOfKey, noteText, onNeck, pitchClass, scaleNotes } from "./logic/music.js?v=4";
+import { chordBox, circleLegend, circleOfFifths, fretboard, keyCard, keyName, wirePieces } from "./views/pieces.js?v=3";
 
 const page = document.getElementById('pieces'), phone = window.matchMedia('(max-width: 767px)');
 var ui = {
