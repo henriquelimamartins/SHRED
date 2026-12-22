@@ -19,10 +19,10 @@
 import { IMPROV_GATES } from "../data/improv.js?v=8";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
-import { pageHeader, explorerLink } from "./shell.js?v=47";
-import { spellDegree, noteText } from "../logic/spell.js?v=4";
-import { SCALES } from "../logic/music.js?v=3";
-import { improvPageRail, improvCard, improvSub } from "./rails.js?v=49";
+import { pageHeader, explorerLink } from "./shell.js?v=48";
+import { spellDegree, noteText } from "../logic/spell.js?v=5";
+import { SCALES } from "../logic/music.js?v=4";
+import { improvPageRail, improvCard, improvSub } from "./rails.js?v=50";
 
 // The Daily Transposition Target (one key per day of the year). Slice 4.5c (D129): moved out of renderImprov()
 // unchanged so HOME's "Today's Improv" card shows the same key as this page.

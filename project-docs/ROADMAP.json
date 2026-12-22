@@ -694,13 +694,13 @@
         {
           "id": "5.3",
           "title": "Key & Scale Explorer, part 1",
-          "status": "in_progress",
-          "pr": null
+          "status": "done",
+          "pr": 89
         },
         {
           "id": "5.4",
           "title": "Explorer, part 2: CAGED, 3NPS, 4NPS",
-          "status": "planned",
+          "status": "in_progress",
           "pr": null
         },
         {

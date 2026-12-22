@@ -130,7 +130,7 @@ test('ways in: desktop shortcut; phone icon on every page and MORE; no dead butt
     await expect(page.locator('.side-explorer')).toHaveAttribute('aria-current', 'page');
   }
   await expect(x(page)).toHaveClass(/active/);
-  for (const word of ['CAGED', '3NPS', 'Drone', 'Play', 'Learn', 'Practice', 'Phase 6']) await expect(x(page).getByText(word, { exact: false })).toHaveCount(0);
+  for (const word of ['Drone', 'Play', 'Learn', 'Practice', 'Phase 6']) await expect(x(page).getByText(word, { exact: false })).toHaveCount(0);
 });
 
 test('without the BHGS pack the Explorer has its own place in the phone bar', async ({ page, isMobile }) => {

@@ -1,5 +1,5 @@
-// Music engine core (Phase 5, slices 5.1 to 5.3, D194, D196 to D198): notes, intervals, scales, keys, the chords of a key,
-// the neck (Standard and Drop D) and close shapes of a chord on neighbouring strings.
+// Music engine core (Phase 5, slices 5.1 to 5.4, D194, D196 to D199): notes, intervals, scales, keys, the chords of a key,
+// the neck (Standard and Drop D), close shapes of a chord on neighbouring strings, and scale positions.
 // Pure functions: no state, nothing stored, no screen. Works from any root, never from one example key or position.
 // Notes are ASCII inside the engine ("F#", "Bb", "x" = double sharp, "bb" = double flat); noteText(), noteName(),
 // numeralText() and chordText() write them for the screen. Expected answers written blind by the music-theory
@@ -458,4 +458,122 @@ export function closeShapes(root, type, low, tuning){
     out.push({ frets: frets, inversion: inversion, wide: held.length > 1 && Math.max.apply(null, held) - Math.min.apply(null, held) >= 5 });
   }
   return out;
+}
+
+// ---------- Positions (slice 5.4, D199): CAGED, 3NPS and 4NPS ----------
+export const SYSTEMS = { 'caged': 'CAGED', '3nps': '3NPS', '4nps': '4NPS' };
+// The systems that suit a scale (D199 point 1).
+export function systemsFor(id){
+  var s = getScale(id);
+  if(s.group === SYMMETRIC) return s.formula.length === 6 ? ['3nps'] : ['3nps', '4nps'];
+  return s.family ? ['caged', '3nps', '4nps'] : ['caged', '3nps'];
+}
+// The five CAGED shapes in the order they climb the neck, and the strings each one has its root on.
+var SHAPES = ['E', 'D', 'C', 'A', 'G'], ROOT_STRINGS = { E: '641', D: '42', C: '52', A: '53', G: '631' };
+// Where each shape's five frets start, counted from the root's fret on the low string (Standard).
+var CAGED = {
+  'major': [-1, 1, 4, 6, 8], 'harmonic-minor': [0, 2, 4, 7, 9], 'melodic-minor': [-2, 2, 4, 6, 8],
+  'minor-pentatonic': [0, 2, 4, 7, 9], 'blues': [0, 2, 4, 7, 9]
+};
+var STRING_STEPS = [0, 5, 10, 15, 19, 24]; // semitones of each open string above the low one, Standard
+// The scale's notes as semitones above its root.
+function semitonesOf(id){ return getScale(id).formula.map(function(d){ return mod(intervalOfDegree(d).semitones, 12); }); }
+// Frets between the first and the last fretted note of a string. An open string needs no finger.
+function reach(frets){ var held = frets.filter(function(f){ return f > 0; }); return held.length ? held[held.length - 1] - held[0] : 0; }
+// Every note of a scale in the five frets from `low`, once: [frets of each string], low string first.
+function fiveFrets(semitones, rootFret, low){
+  var rows = STRING_STEPS.map(function(up){
+    return [0, 1, 2, 3, 4].map(function(i){ return low + i; }).filter(function(f){ return semitones.indexOf(mod(up + f - rootFret, 12)) >= 0; });
+  });
+  if(rows[3].indexOf(low + 4) < 0) return rows;
+  // The last fret of the G string sounds the same as the first of the B string: one of the two goes (D199 point 3).
+  var onG = rows.slice(), onB = rows.slice();
+  onG[4] = rows[4].slice(1); onB[3] = rows[3].slice(0, -1);
+  if(low === 0) return onB;
+  var cost = function(r){
+    return [r.filter(function(x){ return x.length > 3; }).length, r.filter(function(x){ return reach(x) > 3; }).length, reach(r[3]) + reach(r[4])];
+  };
+  var g = cost(onG), b = cost(onB), i = [0, 1, 2].find(function(k){ return g[k] !== b[k]; });
+  return i !== undefined && b[i] < g[i] ? onB : onG;
+}
+// The scale whose five positions this one uses, and the fret of its root when this root is at fret 0.
+function cagedParent(id){
+  var s = getScale(id);
+  if(id === 'major-pentatonic') return { id: 'minor-pentatonic', up: 9 };
+  return s.family ? { id: s.family, up: mod(-semitonesOf(s.family)[s.mode], 12) } : { id: id, up: 0 };
+}
+// How far the letters turn for a mode: each shape named by the strings its own root falls on. In a few modes one root lies
+// between two shapes; the turn with the most matches is taken, so the five letters always stay in order.
+function shapeTurn(id){
+  var parent = cagedParent(id), semitones = semitonesOf(parent.id), best = { turn: 0, hits: -1 };
+  var strings = CAGED[parent.id].map(function(from){
+    return fiveFrets(semitones, 12 + parent.up, 12 + parent.up + from).map(function(frets, k){
+      return frets.some(function(f){ return mod(STRING_STEPS[k] + f, 12) === 0; }) ? 6 - k : '';
+    }).join('');
+  });
+  SHAPES.forEach(function(x, turn){
+    var hits = strings.filter(function(on, i){ return ROOT_STRINGS[SHAPES[(i + turn) % 5]] === on; }).length;
+    if(hits > best.hits) best = { turn: turn, hits: hits };
+  });
+  return best.turn;
+}
+function cagedRows(root, id){
+  var parent = cagedParent(id), semitones = semitonesOf(parent.id), turn = shapeTurn(id);
+  var rootFret = mod(pitchClass(root) - pitchClass('E') + parent.up, 12), all = [];
+  [-24, -12, 0, 12, 24].forEach(function(octave){
+    CAGED[parent.id].forEach(function(from, i){ all.push({ name: SHAPES[(i + turn) % 5], from: rootFret + octave + from }); });
+  });
+  var first = all.findIndex(function(p){ return p.from >= 0; }), out = all.slice(first);
+  if(out[0].from > 0){
+    // The position that would start below the nut, from fret 0, when it has at least two open strings.
+    var rows = fiveFrets(semitones, rootFret, 0);
+    if(rows.filter(function(r){ return r[0] === 0; }).length > 1) out.unshift({ name: all[first - 1].name, from: 0 });
+  }
+  return out.map(function(p){ return { name: p.name, rows: fiveFrets(semitones, rootFret, p.from), nut: p.from === 0 }; });
+}
+// `per` notes on each string in scale order, from every scale note on the low string.
+function npsRows(root, id, per, drop){
+  var formula = getScale(id).formula, semitones = semitonesOf(id), size = semitones.length, rootFret = mod(pitchClass(root) - pitchClass('E'), 12), out = [];
+  formula.forEach(function(degree, start){
+    var whole = false, first = null;
+    [-24, -12, 0, 12, 24].forEach(function(octave){
+      var k = start, rows = STRING_STEPS.map(function(up, i){
+        var frets = [];
+        for(var n = 0; n < per; n++, k++) frets.push(semitones[k % size] + 12 * Math.floor(k / size) - up + rootFret + octave + (drop && i === 0 ? 2 : 0));
+        return frets;
+      });
+      var all = [].concat.apply([], rows), p = { name: degree, rows: rows, cut: 0 };
+      if(Math.min.apply(null, all) < 0) return;
+      if(!first) first = p;
+      if(Math.max.apply(null, all) <= LAST_FRET){ whole = true; out.push(p); }
+    });
+    if(whole || !first) return;
+    first.rows = first.rows.map(function(r){ return r.filter(function(f){ return f <= LAST_FRET; }); });
+    first.cut = 6 * per - [].concat.apply([], first.rows).length;
+    out.push(first);
+  });
+  return out.sort(function(a, b){ return a.rows[0][0] - b.rows[0][0]; });
+}
+// Every position of a scale, from the nut to fret 24: [{ name, rows, low, high, wide, cut }].
+// name: the CAGED shape, or the degree the position starts on. rows: the frets of each string, low string first.
+// wide: a string asks for a wide stretch. cut: how many notes lie past fret 24 and are left out.
+export function positions(root, id, system, tuning){
+  if(systemsFor(id).indexOf(system) < 0) throw new Error('music: no ' + system + ' for ' + id);
+  var drop = getTuning(tuning).pitch[0] === TUNINGS.standard.pitch[0] - 2, own = scaleNotes(root, id).map(function(n){ return pitchClass(n.note); });
+  var list = system === 'caged' ? cagedRows(root, id) : npsRows(root, id, +system[0], drop);
+  if(drop && system === 'caged') list.forEach(function(p){
+    // The same notes two frets higher; at the nut also the open low string and fret 1.
+    p.rows[0] = p.rows[0].map(function(f){ return f + 2; });
+    if(p.nut) p.rows[0] = [0, 1].filter(function(f){ return own.indexOf(mod(pitchAt(tuning, 6, f), 12)) >= 0; }).concat(p.rows[0]);
+  });
+  return list.map(function(p){
+    var all = [].concat.apply([], p.rows);
+    return {
+      name: p.name, rows: p.rows, low: Math.min.apply(null, all), high: Math.max.apply(null, all), cut: p.cut || 0,
+      wide: system !== '4nps' && (system === '3nps' && !getScale(id).family && getScale(id).group !== SYMMETRIC || p.rows.some(function(r){
+        var held = r.filter(function(f){ return f > 0; });
+        return reach(r) >= 5 || reach(r) === 4 && held[0] <= 2;
+      }))
+    };
+  }).filter(function(p){ return p.high <= LAST_FRET; });
 }

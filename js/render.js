@@ -25,20 +25,20 @@
 import { ui } from "./ui.js?v=3";
 import { BHGS_PACK } from "./pack.js?v=1";
 import { ensureDailyReset } from "./logic/dates.js?v=8";
-import { initCalCarousel } from "./views/calendar.js?v=64";
-import { renderHome, watchHomeHeader } from "./views/home.js?v=64";
-import { renderTechnique, watchChopNames } from "./views/technique.js?v=50";
-import { renderDaily, watchDailyHeader } from "./views/daily.js?v=64";
-import { renderImprov } from "./views/improv.js?v=55";
-import { renderLibrary } from "./views/library.js?v=65";
-import { renderSetup, watchSetupVideo } from "./views/setup.js?v=54";
-import { renderDojoView } from "./views/dojo.js?v=55";
-import { renderRails } from "./views/rails.js?v=49";
-import { renderAccount, renderProfilePanel, watchMonths } from "./views/account.js?v=48";
-import { drawExplorer } from "./views/explorer.js?v=1";
+import { initCalCarousel } from "./views/calendar.js?v=65";
+import { renderHome, watchHomeHeader } from "./views/home.js?v=65";
+import { renderTechnique, watchChopNames } from "./views/technique.js?v=51";
+import { renderDaily, watchDailyHeader } from "./views/daily.js?v=65";
+import { renderImprov } from "./views/improv.js?v=56";
+import { renderLibrary } from "./views/library.js?v=66";
+import { renderSetup, watchSetupVideo } from "./views/setup.js?v=55";
+import { renderDojoView } from "./views/dojo.js?v=56";
+import { renderRails } from "./views/rails.js?v=50";
+import { renderAccount, renderProfilePanel, watchMonths } from "./views/account.js?v=49";
+import { drawExplorer } from "./views/explorer.js?v=2";
 import { currentUser } from "./firebase.js?v=6";
-import { renderMore } from "./views/more.js?v=47";
-import { icon, sidebarLogo, sidebarMenu, accountRow, syncState, explorerShortcut } from "./views/shell.js?v=47";
+import { renderMore } from "./views/more.js?v=48";
+import { icon, sidebarLogo, sidebarMenu, accountRow, syncState, explorerShortcut } from "./views/shell.js?v=48";
 
 // Slice 4.10r (D173, AUDIT point 56): the sidebar's middle part (menu + rails) scrolls between the fixed logo / Search
 // and the fixed account row. While it holds more than it shows, its last visible line fades (`is-overflow`); scrolled

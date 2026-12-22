@@ -4,9 +4,9 @@
 import { initFirebase } from "./firebase.js?v=6";
 import { ui, showToast } from "./ui.js?v=3";
 import { ensureDailyReset } from "./logic/dates.js?v=8";
-import { render } from "./render.js?v=65";
-import "./events.js?v=63";
-import { readExplorerAddress } from "./views/explorer.js?v=1";
+import { render } from "./render.js?v=66";
+import "./events.js?v=64";
+import { readExplorerAddress } from "./views/explorer.js?v=2";
 import { newerSchema, NEWER_SCHEMA_MSG } from "./store.js?v=6";
 
 initFirebase(render, showToast);

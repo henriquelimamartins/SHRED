@@ -31,6 +31,27 @@ export const SOUND = {
   'half-whole': 'Half and whole steps in turn; often used over dominant 7 chords',
   'whole-half': 'Whole and half steps in turn; often used over diminished 7 chords'
 };
+// Positions (slice 5.4, D199), checked by the Content verifier. SYSTEM_WHY: why a scale has fewer systems.
+export const SYSTEM_WHY = {
+  'major-pentatonic': 'No 4NPS: four notes per string would run off the neck.',
+  'minor-pentatonic': 'No 4NPS: four notes per string would run off the neck.',
+  'blues': 'No 4NPS: four notes per string would cover almost the whole neck.',
+  'whole-tone': 'No CAGED: this scale repeats every 2 frets, so it does not divide into five different shapes. No 4NPS: four notes per string would cover almost the whole neck.',
+  'half-whole': 'No CAGED: this scale repeats every 3 frets, so it does not divide into five different shapes.',
+  'whole-half': 'No CAGED: this scale repeats every 3 frets, so it does not divide into five different shapes.'
+};
+export const POSITION_TEXT = {
+  caged: 'The letter names an open major chord. Its root usually sits on the same strings as the root here; near the nut and in a few modes it only roughly matches. The letter is not the key, and not a chord to play.',
+  three: '3NPS means three notes on every string.',
+  four: '4NPS means four notes on every string.',
+  slide: 'Most strings are too wide to hold at once: slide with the first finger (for example 1–1–2–4 or 1–1–3–4) or with the fourth (1–2–4–4 or 1–3–4–4).',
+  bluesPairs: 'Each pair of strings (6–5, 4–3, 2–1) holds all six notes, so the same fingering repeats on each pair, one octave higher each time.',
+  oneShape: 'There is only one shape: moved 2 frets, it gives the same scale.',
+  twoShapes: 'There are only two shapes: moved 3 frets, each one gives the same scale.',
+  dropD: 'Drop D: the low string plays the same notes two frets higher, so the hand moves up for it.',
+  dropDNut: 'At the nut it also adds the lower notes that Drop D makes possible.',
+  wide: 'Wide stretch: learn it high up the neck, where the frets are closer together. Shift the hand instead of forcing the reach, and stop if it hurts.'
+};
 // Other established names (two sources each), shown small in the picker and found by its search.
 export const OTHER_NAMES = {
   'locrian-nat6': ['Locrian ♯6'],
