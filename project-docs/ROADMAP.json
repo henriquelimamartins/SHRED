@@ -682,13 +682,13 @@
         {
           "id": "5.1",
           "title": "Engine core: notes, spelling, intervals, scales, keys, diatonic chords",
-          "status": "in_progress",
-          "pr": null
+          "status": "done",
+          "pr": 87
         },
         {
           "id": "5.2",
           "title": "Reusable pieces: fretboard, circle of fifths, key card, chord box",
-          "status": "planned",
+          "status": "in_progress",
           "pr": null
         },
         {

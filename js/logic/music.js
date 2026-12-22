@@ -1,4 +1,5 @@
-// Music engine core (Phase 5, slice 5.1, D194, D196): notes, intervals, scales, keys and the chords of a key.
+// Music engine core (Phase 5, slices 5.1 and 5.2, D194, D196, D197): notes, intervals, scales, keys, the chords of a key
+// and the neck (Standard and Drop D).
 // Pure functions: no state, nothing stored, no screen. Works from any root, never from one example key or position.
 // Notes are ASCII inside the engine ("F#", "Bb", "x" = double sharp, "bb" = double flat); noteText(), noteName(),
 // numeralText() and chordText() write them for the screen. Expected answers written blind by the music-theory
@@ -187,6 +188,14 @@ export function practicalRoot(root, id){
     return r !== root && pitchClass(r) === pitchClass(root) && keySignature(r, id).standard;
   }) || null;
 }
+// The name to use for a root that is not on offer (E♯, B♯, F𝄪, B𝄫…): the listed root with the same sound, with a standard
+// signature where there is one. E♯ Locrian (from F♯ major) opens as F Locrian. A listed root comes back unchanged.
+export function listedRoot(root, id){
+  var all = ROOTS.concat(CIRCLE_ONLY_ROOTS);
+  if(all.indexOf(root) >= 0) return root;
+  var same = ROOTS.filter(function(r){ return pitchClass(r) === pitchClass(root); });
+  return same.find(function(r){ var sig = keySignature(r, id); return !sig || sig.standard; }) || same[0];
+}
 // A related key keeps its strict name; `practical` is the root to show first when that key does not exist.
 function related(root, id, sameNotes){
   return { root: root, scale: id, sameNotes: sameNotes, practical: practicalRoot(root, id) };
@@ -245,6 +254,35 @@ export function circleFor(root, id){
         : { major: s.major, minor: s.minor, other: o };
     })
   };
+}
+// Which keys the circle lights for a chosen scale (D197 point 4): { slots, lit, relative, neighbours, rootMark }.
+// A key on the circle is { ring: 'maj' | 'min', i: slot }. A major or minor key lights itself, its relative and its two
+// neighbours. A mode lights its parent key and marks its own root, when its home chord is major or minor (Locrian: null).
+export function isMode(id){ return parentKey('C', id) !== null && id !== 'natural-minor' && id !== 'aeolian'; }
+// A slot takes its second pair of names when that is how the key needs it written (beside F♯ major, C♯ and not D♭).
+function writeSlot(slots, i, side, name){
+  var s = slots[i];
+  if(s.other && s.other[side] === name) slots[i] = { major: s.other.major, minor: s.other.minor, other: { major: s.major, minor: s.minor } };
+}
+export function circleMarks(root, id){
+  var circle = circleFor(root, id), slots = circle.slots, i = circle.index;
+  var out = { slots: slots, lit: null, relative: null, neighbours: [], rootMark: null };
+  if(i === null) return out;
+  if(!isMode(id)){
+    var ring = getScale(id).formula.indexOf('b3') >= 0 ? 'min' : 'maj';
+    out.lit = { ring: ring, i: i };
+    out.relative = { ring: ring === 'min' ? 'maj' : 'min', i: i };
+    out.neighbours = [{ ring: ring, i: mod(i - 1, 12) }, { ring: ring, i: mod(i + 1, 12) }];
+    ['4', '5'].forEach(function(d, k){ writeSlot(slots, out.neighbours[k].i, ring === 'min' ? 'minor' : 'major', spellDegree(root, d)); });
+    return out;
+  }
+  out.lit = { ring: getScale(id).family === 'major' ? 'maj' : 'min', i: i };
+  var home = stacked(scaleNotes(root, id), 0, 3).type;
+  if(home !== 'maj' && home !== 'min') return out;
+  var at = mod(fifths(home === 'maj' ? root : spellDegree(root, 'b3')), 12);
+  if(at !== i) writeSlot(slots, at, home === 'maj' ? 'major' : 'minor', root); // D♯ Phrygian marks D♯ minor
+  out.rootMark = { ring: home, i: at };
+  return out;
 }
 
 // ---------- Chords of the key ----------
@@ -321,4 +359,46 @@ export function chordsOfKey(root, id){
 export function borrowedChords(root){
   var all = chordsOfKey(root, 'harmonic-minor');
   return [all[4], all[6]];
+}
+
+// ---------- The neck (slice 5.2, D197) ----------
+// Strings are numbered as guitarists do: 1 = high E, 6 = the low string. Lists run from the low string up.
+// pitch: MIDI number of the open string (middle C = 60).
+export const TUNINGS = {
+  'standard': { name: 'Standard', open: ['E', 'A', 'D', 'G', 'B', 'E'], pitch: [40, 45, 50, 55, 59, 64] },
+  'drop-d': { name: 'Drop D', open: ['D', 'A', 'D', 'G', 'B', 'E'], pitch: [38, 45, 50, 55, 59, 64] }
+};
+export const LAST_FRET = 24;
+export function getTuning(id){
+  if(!Object.prototype.hasOwnProperty.call(TUNINGS, id)) throw new Error('music: unknown tuning ' + id);
+  return TUNINGS[id];
+}
+export function pitchAt(tuning, string, fret){ return getTuning(tuning).pitch[6 - string] + fret; }
+// Every place where these notes ([{ degree, note }]) fall between two frets: [{ string, fret, degree, note }].
+// The note keeps the name it was given, so the neck always spells as the scale or chord does.
+export function onNeck(notes, tuning, from, to){
+  var byPitch = {}, out = [];
+  notes.forEach(function(n){ byPitch[pitchClass(n.note)] = n; });
+  for(var string = 6; string >= 1; string--){
+    for(var fret = from; fret <= to; fret++){
+      var n = byPitch[mod(pitchAt(tuning, string, fret), 12)];
+      if(n) out.push({ string: string, fret: fret, degree: n.degree, note: n.note });
+    }
+  }
+  return out;
+}
+// The notes of a chord shape. frets: low string to high, null = not played. Same order back: null or
+// { string, fret, degree, note, bass } (bass: the lowest-sounding note). A fret outside the chord is refused.
+export function shapeNotes(root, type, frets, tuning){
+  var names = chordNotes(root, type), formula = CHORD_TYPES[type].formula, lowest = null;
+  var out = frets.map(function(fret, k){
+    if(fret === null) return null;
+    var string = 6 - k, pitch = pitchAt(tuning, string, fret);
+    var at = names.findIndex(function(n){ return pitchClass(n) === mod(pitch, 12); });
+    if(at < 0) throw new Error('music: string ' + string + ', fret ' + fret + ' is not in ' + root + ' ' + type);
+    if(lowest === null || pitch < lowest.pitch) lowest = { string: string, pitch: pitch };
+    return { string: string, fret: fret, degree: formula[at], note: names[at], bass: false };
+  });
+  out.forEach(function(n){ if(n) n.bass = n.string === lowest.string; });
+  return out;
 }

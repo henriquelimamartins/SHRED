@@ -20,10 +20,10 @@ import { hasFirebase, currentUser } from "../firebase.js?v=6";
 import { state } from "../store.js?v=6";
 import { ui } from "../ui.js?v=3";
 import { listDeviceBackups, formatLocalTime, reasonLabel } from "../logic/backup.js?v=3";
-import { pageHeader, avatar, accountName, syncState, backToMore } from "./shell.js?v=45";
+import { pageHeader, avatar, accountName, syncState, backToMore } from "./shell.js?v=46";
 import { totalStreak, currentStreak, localISO } from "../logic/dates.js?v=8";
-import { renderRail, techniqueRail, improvRail, theoryRail } from "./rails.js?v=47";
-import { phaseSummary } from "./technique.js?v=48";
+import { renderRail, techniqueRail, improvRail, theoryRail } from "./rails.js?v=48";
+import { phaseSummary } from "./technique.js?v=49";
 import { PHASES } from "../data/bhgs.js?v=4";
 import { BHGS_PACK } from "../pack.js?v=1";
 
